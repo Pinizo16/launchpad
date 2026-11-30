@@ -1,0 +1,21 @@
+# Este .htaccess sustituye al de la raíz en esta carpeta (mod_rewrite no hereda reglas
+# del directorio padre), así que repite aquí el bloqueo de módulos internos y configuración.
+RewriteEngine On
+
+# Módulos internos (_lib.php, _ai.php…), configuración y librerías: nunca por URL
+RewriteRule ^(_[a-z0-9_]+|config[^/]*|secrets[^/]*)\.php$ - [F,L]
+RewriteRule ^lib(/|$) - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php?path=$1 [QSA,L]
+
+# Segunda barrera por si mod_rewrite no está activo
+<FilesMatch "^(_.*|config.*|secrets.*)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

@@ -1,0 +1,18 @@
+Asunto: Launchpad — Actualización de términos y privacidad
+
+Hola,
+
+Te informamos de que el {{fecha_vigencia}} entran en vigor una nueva versión de los Términos de uso y de la Política de privacidad de Launchpad.
+
+Resumen de cambios:
+{{resumen_cambios}}
+
+Puedes consultarlos aquí:
+- Privacidad: {{url_privacidad}}
+- Términos: {{url_terminos}}
+
+Si no deseas continuar bajo las nuevas condiciones, puedes dejar de usar el servicio, cerrar sesión y revocar el acceso de la aplicación en tu cuenta de Google:
+https://myaccount.google.com/permissions
+
+— Launchpad
+{{url_panel}}

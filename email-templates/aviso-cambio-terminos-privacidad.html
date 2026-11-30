@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <title>Actualización de términos y privacidad — Launchpad</title>
+  <!--
+    Plantilla de aviso legal (transaccional).
+    Sustituye los marcadores {{...}} antes de enviar.
+    Compatible con la mayoría de clientes de correo (tablas + estilos en línea).
+  -->
+</head>
+<body style="margin:0;padding:0;background:#0f1115;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e8eaed;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0f1115;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:560px;background:#1a1d24;border:1px solid #2a2f3a;border-radius:16px;overflow:hidden;">
+          <!-- Cabecera -->
+          <tr>
+            <td style="padding:22px 28px;border-bottom:1px solid #2a2f3a;">
+              <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#8b93a7;font-weight:600;">Launchpad</div>
+              <div style="margin-top:8px;font-size:22px;font-weight:700;color:#f3f4f6;line-height:1.3;">
+                Hemos actualizado los términos y la privacidad
+              </div>
+            </td>
+          </tr>
+
+          <!-- Cuerpo -->
+          <tr>
+            <td style="padding:28px 28px 8px;">
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#c5cad3;">
+                Hola{{#nombre}} {{nombre}}{{/nombre}},
+              </p>
+              <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#c5cad3;">
+                Te escribimos para informarte de que el
+                <strong style="color:#f3f4f6;">{{fecha_vigencia}}</strong>
+                entran en vigor una nueva versión de los
+                <strong style="color:#f3f4f6;">Términos de uso</strong>
+                y de la
+                <strong style="color:#f3f4f6;">Política de privacidad</strong>
+                de Launchpad en esta instancia.
+              </p>
+              <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#c5cad3;">
+                Te recomendamos leer los documentos actualizados. El uso continuado del servicio a partir de esa fecha implica que puedes consultar y aceptar las condiciones publicadas.
+              </p>
+
+              <!-- Resumen opcional -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 22px;background:#12151b;border:1px solid #2a2f3a;border-radius:12px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <div style="font-size:12px;color:#8b93a7;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;font-weight:600;">
+                      Qué cambia (resumen)
+                    </div>
+                    <div style="font-size:14px;line-height:1.55;color:#c5cad3;">
+                      {{resumen_cambios}}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Botones -->
+              <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 8px;">
+                <tr>
+                  <td style="padding:0 10px 12px 0;">
+                    <a href="{{url_privacidad}}" target="_blank" rel="noopener"
+                       style="display:inline-block;padding:12px 18px;border-radius:10px;background:#6366f1;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;">
+                      Ver privacidad
+                    </a>
+                  </td>
+                  <td style="padding:0 0 12px 0;">
+                    <a href="{{url_terminos}}" target="_blank" rel="noopener"
+                       style="display:inline-block;padding:12px 18px;border-radius:10px;background:#2a2f3a;color:#f3f4f6;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #3a4150;">
+                      Ver términos
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#8b93a7;">
+                Enlaces directos:<br />
+                Privacidad:
+                <a href="{{url_privacidad}}" style="color:#8b9cff;word-break:break-all;">{{url_privacidad}}</a><br />
+                Términos:
+                <a href="{{url_terminos}}" style="color:#8b9cff;word-break:break-all;">{{url_terminos}}</a>
+              </p>
+
+              <p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#8b93a7;">
+                Si no deseas continuar bajo las nuevas condiciones, puedes dejar de usar el servicio, cerrar sesión y revocar el acceso de la aplicación en tu
+                <a href="https://myaccount.google.com/permissions" style="color:#8b9cff;">cuenta de Google</a>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Pie -->
+          <tr>
+            <td style="padding:18px 28px 24px;border-top:1px solid #2a2f3a;">
+              <p style="margin:0 0 6px;font-size:12px;line-height:1.45;color:#6b7280;">
+                Este mensaje es informativo y se envía a los usuarios de Launchpad en relación con un cambio de condiciones del servicio.
+              </p>
+              <p style="margin:0;font-size:12px;line-height:1.45;color:#6b7280;">
+                — Equipo Launchpad · {{nombre_instancia}}<br />
+                <a href="{{url_panel}}" style="color:#6b7280;text-decoration:underline;">{{url_panel}}</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+
+        <p style="max-width:560px;margin:16px auto 0;font-size:11px;line-height:1.45;color:#5c6578;text-align:center;">
+          Si no utilizas Launchpad, puedes ignorar este correo.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

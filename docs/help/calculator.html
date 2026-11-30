@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Calculadora — Launchpad" data-title-en="Help — Calculator — Launchpad">Ayuda — Calculadora — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+            <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" class="active" data-i18n-es>Calculadora</a><a href="calculator.html" class="active" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Calculadora</h1>
+    <h1 data-i18n-en>Calculator</h1>
+    <div data-i18n-es>
+
+      <p>Calculadora integrada para operaciones rápidas sin salir del panel.</p>
+
+      <h2>Uso básico</h2>
+      <ul>
+        <li>Escribe con el teclado o pulsa los botones de la calculadora.</li>
+        <li>Enter (o el botón de calcular) evalúa la expresión.</li>
+        <li>Puedes copiar el resultado y pegar texto desde el portapapeles.</li>
+        <li><strong>ANS</strong> reutiliza el último resultado en la siguiente expresión (por ejemplo <code>ANS * 2</code>).</li>
+      </ul>
+
+      <h2>Operaciones</h2>
+      <ul>
+        <li>Suma, resta, multiplicación y división: <code>+</code> <code>-</code> <code>*</code> <code>/</code></li>
+        <li>Paréntesis para agrupar: <code>(1 + 2) * 3</code></li>
+        <li>Potencias: según la interfaz, con <code>^</code> o funciones equivalentes.</li>
+      </ul>
+
+      <h2>Funciones</h2>
+      <ul>
+        <li><strong>Trigonometría</strong> (ángulos en radianes salvo que la UI indique grados):
+          <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>.</li>
+        <li><strong>Logaritmos y exponenciales:</strong>
+          <code>ln</code> (logaritmo natural), <code>log</code> (logaritmo en base 10), <code>exp</code> (e elevado a x).</li>
+        <li><strong>Raíces:</strong>
+          <code>sqrt</code> (raíz cuadrada), <code>cbrt</code> (raíz cúbica), <code>nroot(x, n)</code> (raíz n-ésima de x).</li>
+        <li><strong>Valor absoluto:</strong> <code>abs</code>.</li>
+      </ul>
+
+      <h2>Constantes</h2>
+      <ul>
+        <li><code>π</code> o <code>pi</code>: número pi (~3,1416).</li>
+        <li><code>e</code>: base del logaritmo natural (~2,7183).</li>
+        <li><code>ANS</code>: último resultado calculado.</li>
+      </ul>
+
+      <h2>Ejemplos</h2>
+      <ul>
+        <li><code>sqrt(2)</code> → raíz cuadrada de 2</li>
+        <li><code>sin(pi/2)</code> → 1</li>
+        <li><code>nroot(27, 3)</code> → 3</li>
+        <li><code>log(100)</code> → 2</li>
+        <li>Tras un resultado, <code>ANS + 10</code> suma 10 al valor anterior</li>
+      </ul>
+
+    </div>
+    <div data-i18n-en>
+
+      <p>Built-in calculator for quick math without leaving the panel.</p>
+
+      <h2>Basic use</h2>
+      <ul>
+        <li>Type with the keyboard or tap the calculator keys.</li>
+        <li>Enter (or the equals button) evaluates the expression.</li>
+        <li>You can copy the result and paste from the clipboard.</li>
+        <li><strong>ANS</strong> reuses the last result in the next expression (e.g. <code>ANS * 2</code>).</li>
+      </ul>
+
+      <h2>Operations</h2>
+      <ul>
+        <li>Add, subtract, multiply, divide: <code>+</code> <code>-</code> <code>*</code> <code>/</code></li>
+        <li>Parentheses: <code>(1 + 2) * 3</code></li>
+        <li>Powers: via <code>^</code> or equivalent functions, depending on the UI.</li>
+      </ul>
+
+      <h2>Functions</h2>
+      <ul>
+        <li><strong>Trigonometry</strong> (radians unless the UI says degrees):
+          <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>.</li>
+        <li><strong>Logs and exponentials:</strong>
+          <code>ln</code> (natural log), <code>log</code> (base 10), <code>exp</code> (e to the power of x).</li>
+        <li><strong>Roots:</strong>
+          <code>sqrt</code> (square root), <code>cbrt</code> (cube root), <code>nroot(x, n)</code> (n-th root of x).</li>
+        <li><strong>Absolute value:</strong> <code>abs</code>.</li>
+      </ul>
+
+      <h2>Constants</h2>
+      <ul>
+        <li><code>π</code> or <code>pi</code>: pi (~3.1416).</li>
+        <li><code>e</code>: base of natural logarithms (~2.7183).</li>
+        <li><code>ANS</code>: last calculated result.</li>
+      </ul>
+
+      <h2>Examples</h2>
+      <ul>
+        <li><code>sqrt(2)</code> → square root of 2</li>
+        <li><code>sin(pi/2)</code> → 1</li>
+        <li><code>nroot(27, 3)</code> → 3</li>
+        <li><code>log(100)</code> → 2</li>
+        <li>After a result, <code>ANS + 10</code> adds 10 to the previous value</li>
+      </ul>
+
+    </div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

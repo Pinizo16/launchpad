@@ -1,0 +1,24 @@
+/* Estilos de las páginas legales (antes en un <style> en línea; la CSP ya no lo admite) */
+:root { --bg:#090b10; --text:#f4f5f7; --muted:#9aa3b2; --accent:#6366f1; --border:#2a2f3a; --font:Inter,system-ui,sans-serif; }
+@media (prefers-color-scheme: light) {
+  :root { --bg:#f4f5f8; --text:#12141a; --muted:#5c6578; --accent:#4f46e5; --border:#d8dde8; }
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); line-height:1.65; }
+.wrap { max-width:740px; margin:0 auto; padding:48px 20px 80px; }
+a { color:var(--accent); }
+h1 { font-size:1.75rem; margin-bottom:8px; letter-spacing:-0.02em; }
+h2 { font-size:1.12rem; margin:32px 0 12px; color:var(--text); }
+h3 { font-size:1rem; margin:20px 0 8px; color:var(--text); font-weight:600; }
+p, li { color:var(--muted); margin-bottom:12px; }
+ul, ol { padding-left:1.25rem; margin-bottom:14px; }
+li { margin-bottom:8px; }
+.meta { font-size:.85rem; color:var(--muted); margin-bottom:28px; }
+.back { display:inline-block; margin-bottom:24px; text-decoration:none; font-weight:600; }
+code { font-size:.88em; padding:0.1em 0.35em; border-radius:4px; background:color-mix(in srgb, var(--text) 8%, transparent); }
+.note { border-left:3px solid var(--accent); padding:10px 14px; margin:16px 0 20px; background:color-mix(in srgb, var(--accent) 8%, transparent); border-radius:0 8px 8px 0; }
+.note p { margin:0; }
+table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:0.92rem; }
+th, td { text-align:left; padding:10px 12px; border:1px solid var(--border); vertical-align:top; }
+th { color:var(--text); font-weight:600; }
+.meta.meta-end { margin-top: 36px; }

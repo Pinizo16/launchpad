@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" />
+  <title>Launchpad</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="css/styles.css?v=caf616335c" />
+</head>
+<body class="theme-dark">
+  <div id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <img src="../assets/logo.svg" alt="" class="logo-img" width="28" height="28" />
+          <span class="logo-text">Launchpad</span>
+        </div>
+        <button class="icon-btn" id="sidebarToggle" title="Ocultar barra lateral" data-i18n-title="app.hideSidebar" aria-label="Ocultar barra lateral" data-i18n-aria="app.hideSidebar">
+          <span class="material-symbols-outlined">menu_open</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="home" title="Inicio" data-i18n-title="nav.home">
+          <span class="material-symbols-outlined">home</span>
+          <span class="nav-label" data-i18n="nav.home">Inicio</span>
+        </button>
+        <button class="nav-item" data-view="groups" title="Grupos de pestañas" data-i18n-title="groups.title">
+          <span class="material-symbols-outlined">tab_group</span>
+          <span class="nav-label" data-i18n="nav.groups">Grupos</span>
+        </button>
+        <button class="nav-item" data-view="files" title="Archivos" data-i18n-title="nav.files">
+          <span class="material-symbols-outlined">folder</span>
+          <span class="nav-label" data-i18n="nav.files">Archivos</span>
+        </button>
+        <button class="nav-item" data-view="ai" title="IAs" data-i18n-title="nav.ai">
+          <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+          <span class="nav-label" data-i18n="nav.ai">IAs</span>
+        </button>
+        <button class="nav-item" data-view="stats" title="Actividad" data-i18n-title="nav.activity" hidden>
+          <span class="material-symbols-outlined">insights</span>
+          <span class="nav-label" data-i18n="nav.activity">Actividad</span>
+        </button>
+        <button class="nav-item" data-view="calculator" title="Calculadora" data-i18n-title="nav.calculator">
+          <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+          <span class="nav-label" data-i18n="nav.calculator">Calculadora</span>
+        </button>
+        <button class="nav-item" data-view="clock" title="Organización" data-i18n-title="nav.clock" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+          <span class="nav-label" data-i18n="nav.clock">Organización</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section pinned-section" data-section="pinned">
+        <button type="button" class="section-toggle" data-section="pinned" aria-expanded="true">
+          <span class="material-symbols-outlined">push_pin</span>
+          <span data-i18n="nav.pinned">Fijadas</span>
+          <span class="material-symbols-outlined chev">expand_more</span>
+        </button>
+        <div class="sidebar-list-wrap">
+          <div class="sidebar-list" id="pinnedList"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section most-used-section" data-section="mostused">
+        <button type="button" class="section-toggle" data-section="mostused" aria-expanded="true">
+          <span class="material-symbols-outlined">trending_up</span>
+          <span data-i18n="nav.mostUsed">Más usadas</span>
+          <span class="material-symbols-outlined chev">expand_more</span>
+        </button>
+        <div class="sidebar-list-wrap">
+          <div class="sidebar-list" id="mostUsedList"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn sidebar-reopen" id="sidebarReopen" title="Mostrar menú" data-i18n-title="app.showMenu" aria-label="Mostrar menú" data-i18n-aria="app.showMenu" hidden>
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="search-global">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="search" id="globalSearch" placeholder="Buscar enlaces, grupos, archivos..." data-i18n-placeholder="app.globalSearch" autocomplete="off" />
+          <kbd class="search-hint">Ctrl K</kbd>
+        </div>
+        <div class="topbar-actions">
+          <div class="clock" id="clock">00:00</div>
+          <div id="userProfile" class="user-profile"></div>
+          <button class="icon-btn" id="settingsBtn" title="Ajustes" data-i18n-title="settings.title" aria-label="Ajustes" data-i18n-aria="settings.title">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          <button class="icon-btn" id="editModeBtn" title="Modo edición" data-i18n-title="edit.mode" aria-label="Edición" data-i18n-aria="settings.keyEdit">
+            <span class="material-symbols-outlined">edit</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <!-- HOME VIEW -->
+        <section class="view active" id="view-home" aria-label="Inicio" data-i18n-aria="nav.home">
+          <div class="search-box">
+            <div class="search-modes">
+              <button class="mode-btn active" data-mode="web">Web</button>
+              <button class="mode-btn" data-mode="imagenes"><span data-i18n="search.images">Imágenes</span></button>
+              <button class="mode-btn" data-mode="video"><span data-i18n="search.video">Vídeo</span></button>
+            </div>
+            <div class="search-row">
+              <input type="text" id="searchQuery" placeholder="Busca en la Web..." data-i18n-placeholder="search.web" />
+              <button id="searchBtn" class="primary-btn" data-i18n="search.go">Ir</button>
+            </div>
+            <div class="autocomplete" id="autocomplete"></div>
+            <div class="category-tabs" id="categoryTabs"></div>
+          </div>
+
+          <div class="categories" id="categoriesContainer"></div>
+        </section>
+
+        <!-- GROUPS VIEW -->
+        <section class="view" id="view-groups">
+          <div class="view-header">
+            <h1 class="u-title-help"><span data-i18n="groups.title">Grupos de pestañas</span> <a href="../docs/help/groups.html" target="_blank" rel="noopener" class="icon-btn icon-btn-28" title="Ayuda" data-i18n-title="common.help" aria-label="Ayuda" data-i18n-aria="common.help"><span class="material-symbols-outlined u-fs-20">help</span></a></h1>
+            <button class="primary-btn" id="createGroupBtn">
+              <span class="material-symbols-outlined">add</span> <span data-i18n="groups.new">Nuevo grupo</span>
+            </button>
+          </div>
+          <div class="groups-grid" id="groupsGrid"></div>
+        </section>
+
+        <!-- FILES VIEW -->
+        <section class="view" id="view-files">
+          <div class="view-header">
+            <h1 class="u-title-help"><span data-i18n="nav.files">Archivos</span> <a href="../docs/help/files.html" target="_blank" rel="noopener" class="icon-btn icon-btn-28" title="Ayuda" data-i18n-title="common.help" aria-label="Ayuda" data-i18n-aria="common.help"><span class="material-symbols-outlined u-fs-20">help</span></a></h1>
+            <div class="files-toolbar">
+              <input type="search" id="filesSearch" placeholder="Buscar en esta carpeta..." data-i18n-placeholder="files.searchFolder" />
+              <select id="filesSort" class="files-sort" title="Ordenar" data-i18n-title="files.sort">
+                <option value="name" data-i18n="common.name">Nombre</option>
+                <option value="modified" data-i18n="files.date">Fecha</option>
+                <option value="size" data-i18n="files.size">Tamaño</option>
+              </select>
+              <button class="secondary-btn" id="newFolderBtn">
+                <span class="material-symbols-outlined">create_new_folder</span> <span data-i18n="files.newFolder">Nueva carpeta</span>
+              </button>
+              <button class="secondary-btn" id="refreshDriveBtn" title="Actualizar" data-i18n-title="files.refresh">
+                <span class="material-symbols-outlined">refresh</span>
+              </button>
+              <button class="primary-btn" id="uploadBtn">
+                <span class="material-symbols-outlined">upload</span> <span data-i18n="common.upload">Subir</span>
+              </button>
+              <input type="file" id="fileInput" multiple hidden />
+            </div>
+          </div>
+          <div class="files-selection-bar" id="filesSelectionBar" hidden>
+            <span id="filesSelectionCount">0 seleccionados</span>
+            <button type="button" class="secondary-btn" id="selOpenBtn"><span data-i18n="files.openPreview">Abrir / Vista previa</span></button>
+            <button type="button" class="secondary-btn" id="selDownloadBtn"><span data-i18n="common.download">Descargar</span></button>
+            <button type="button" class="secondary-btn" id="selRenameBtn"><span data-i18n="common.rename">Renombrar</span></button>
+            <button type="button" class="secondary-btn" id="selConvertBtn"><span data-i18n="conv.convert">Convertir a…</span></button>
+            <button type="button" class="secondary-btn" id="selCompressBtn"><span data-i18n="conv.compress">Comprimir…</span></button>
+            <button type="button" class="danger-btn" id="selDeleteBtn"><span data-i18n="common.delete">Eliminar</span></button>
+            <button type="button" class="secondary-btn" id="selSelectAllBtn"><span data-i18n="files.selectAll">Seleccionar todos</span></button>
+            <button type="button" class="secondary-btn" id="selClearBtn"><span data-i18n="files.clearSelection">Quitar selección</span></button>
+          </div>
+          <nav class="files-breadcrumb" id="filesBreadcrumb" aria-label="Ruta de carpetas" data-i18n-aria="files.breadcrumb"></nav>
+          <div class="drop-zone" id="dropZone">
+            <span class="material-symbols-outlined">cloud_upload</span>
+            <p><span data-i18n="files.dropHint">Arrastra archivos aquí o haz clic en Subir</span></p>
+          </div>
+          <div class="files-table-wrap">
+            <table class="files-table" id="filesTable">
+              <thead>
+                <tr>
+                  <th><span data-i18n="common.name">Nombre</span></th>
+                  <th><span data-i18n="files.size">Tamaño</span></th>
+                  <th><span data-i18n="files.date">Fecha</span></th>
+                  <th><span data-i18n="files.actions">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="filesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- STATS / HISTORY -->
+        <section class="view" id="view-ai" aria-label="IAs" data-i18n-aria="nav.ai"></section>
+        <section class="view" id="view-calculator" aria-label="Calculadora" data-i18n-aria="nav.calculator"></section>
+
+        <section class="view" id="view-clock" aria-label="Organización" data-i18n-aria="nav.clock"></section>
+
+        <section class="view" id="view-stats">
+          <div class="view-header">
+            <h1 class="u-title-help"><span data-i18n="nav.activity">Actividad</span> <a href="../docs/help/activity.html" target="_blank" rel="noopener" class="icon-btn icon-btn-28" title="Ayuda" data-i18n-title="common.help" aria-label="Ayuda" data-i18n-aria="common.help"><span class="material-symbols-outlined u-fs-20">help</span></a></h1>
+          </div>
+          <div class="stats-grid" id="statsGrid"></div>
+          <h2 class="section-title section-title-recent"><span data-i18n="stats.recentHistory">Historial reciente</span></h2>
+          <div class="history-list" id="historyList"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button type="button" class="icon-btn modal-close" id="modalClose" aria-label="Cerrar" data-i18n-aria="common.close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/util.js?v=caf616335c"></script>
+  <script src="js/i18n.js?v=caf616335c"></script>
+  <script src="js/loader.js?v=caf616335c"></script>
+  <script src="js/convert.js?v=caf616335c"></script>
+  <script src="js/app.js?v=caf616335c"></script>
+</body>
+</html>

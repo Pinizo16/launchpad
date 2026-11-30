@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — IAs — Launchpad" data-title-en="Help — AI — Launchpad">Ayuda — IAs — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+
+    <div class="nav-tabs">
+      <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" class="active" data-i18n-es>IAs</a><a href="ai.html" class="active" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+
+    <h1 data-i18n-es>Pestaña IAs</h1>
+    <h1 data-i18n-en>AI tab</h1>
+    <p class="meta" data-i18n-es>Cómo conectar proveedores, chatear, adjuntar archivos y usar personalidades, biblioteca y parámetros.</p>
+    <p class="meta" data-i18n-en>How to connect providers, chat, attach files, and use personalities, library and parameters.</p>
+
+    <div class="toc">
+      <strong data-i18n-es>Contenido</strong><strong data-i18n-en>Contents</strong>
+      <a href="#providers" data-i18n-es>1. Proveedores y cómo obtener la API key</a><a href="#providers" data-i18n-en>1. Providers and how to get an API key</a>
+      <a href="#models" data-i18n-es>2. Modelos</a><a href="#models" data-i18n-en>2. Models</a>
+      <a href="#chats" data-i18n-es>3. Chats</a><a href="#chats" data-i18n-en>3. Chats</a>
+      <a href="#files" data-i18n-es>4. Archivos adjuntos</a><a href="#files" data-i18n-en>4. Attachments</a>
+      <a href="#library" data-i18n-es>5. Biblioteca</a><a href="#library" data-i18n-en>5. Library</a>
+      <a href="#prompts" data-i18n-es>6. Prompts</a><a href="#prompts" data-i18n-en>6. Prompts</a>
+      <a href="#personalities" data-i18n-es>7. Personalidades</a><a href="#personalities" data-i18n-en>7. Personalities</a>
+      <a href="#parameters" data-i18n-es>8. Parámetros</a><a href="#parameters" data-i18n-en>8. Parameters</a>
+      <a href="#data" data-i18n-es>9. Datos</a><a href="#data" data-i18n-en>9. Data</a>
+      <a href="#tools" data-i18n-es>10. Herramientas de la IA</a><a href="#tools" data-i18n-en>10. AI tools</a>
+      <a href="#memory" data-i18n-es>11. Memoria y chat privado</a><a href="#memory" data-i18n-en>11. Memory and private chat</a>
+      <a href="#otros" data-i18n-es>12. Otros: APIs no oficiales y «Simplificar entrada»</a><a href="#otros" data-i18n-en>12. Others: unofficial APIs and “Simplify input”</a>
+      <a href="#progress" data-i18n-es>13. Respuesta rápida, modo complejo y progreso</a><a href="#progress" data-i18n-en>13. Quick answers, complex mode and progress</a>
+    </div>
+
+    <section id="providers" class="section">
+      <h2 data-i18n-es>1. Proveedores y cómo obtener la API key</h2>
+      <h2 data-i18n-en>1. Providers and how to get an API key</h2>
+      <div data-i18n-es>
+        <p>Launchpad no incluye una IA propia. Tú eliges el proveedor, creas una API key en su web y la pegas en Launchpad. La clave se guarda <strong>cifrada en tu servidor</strong> y no vuelve a mostrarse en el navegador.</p>
+        <p><strong>Pasos generales en Launchpad:</strong></p>
+        <ol>
+          <li>Abre la pestaña <strong>IAs</strong>.</li>
+          <li>Si no tienes ningún proveedor, verás la pantalla «Conecta tu primera IA». Elige un preset (OpenAI, Anthropic, Gemini, OpenRouter, etc.) o «Personalizado».</li>
+          <li>Pega la API key, revisa la URL base si hace falta y pulsa <strong>Guardar y probar</strong>.</li>
+          <li>Si la prueba va bien, ya puedes chatear. Más tarde puedes añadir más proveedores desde el engranaje → pestaña <strong>Proveedores</strong>.</li>
+        </ol>
+        <h3>OpenRouter (recomendado si quieres empezar rápido)</h3>
+        <ul>
+          <li>Web de keys: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></li>
+          <li>Crea una cuenta, genera una key y pégala en Launchpad.</li>
+          <li>Con una sola key tienes acceso a modelos gratis y de pago de muchos proveedores.</li>
+          <li>En Launchpad puedes dejar la lista en «Modelos gratis» o cambiar a «Todos los modelos».</li>
+          <li>Modelo por defecto útil: <code>openrouter/free</code> (Automático) — el servicio elige un modelo gratuito disponible.</li>
+        </ul>
+        <h3>OpenAI</h3>
+        <ul>
+          <li>Keys: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a></li>
+          <li>Necesitas una cuenta con método de pago (salvo créditos gratuitos puntuales).</li>
+          <li>Modelos habituales: <code>gpt-4o</code>, <code>gpt-4o-mini</code>.</li>
+          <li>Tipo de API en Launchpad: Compatible OpenAI. URL base: <code>https://api.openai.com/v1</code>.</li>
+        </ul>
+        <h3>Anthropic (Claude)</h3>
+        <ul>
+          <li>Keys: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a></li>
+          <li>Modelos típicos: <code>claude-sonnet-4-5</code>, <code>claude-opus-4-5</code>, <code>claude-haiku-4-5</code> (los nombres exactos pueden variar; usa «Guardar y probar» para listar los disponibles).</li>
+          <li>Tipo de API: Anthropic (Messages). Soporta PDF e imágenes en muchos modelos.</li>
+        </ul>
+        <h3>Google Gemini</h3>
+        <ul>
+          <li>Keys: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+          <li>Modelos habituales: <code>gemini-2.5-flash</code>, <code>gemini-2.5-pro</code>.</li>
+          <li>Tipo de API: Google Gemini. Buen soporte de imágenes y PDF.</li>
+        </ul>
+        <h3>Otros (Mistral, DeepSeek, xAI/Grok, Groq, Together, Perplexity)</h3>
+        <ul>
+          <li>Mistral: <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai/api-keys</a></li>
+          <li>DeepSeek: <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com/api_keys</a> — modelos como <code>deepseek-chat</code>, <code>deepseek-reasoner</code>.</li>
+          <li>xAI (Grok): <a href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a></li>
+          <li>Groq: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> — muy rápido, a menudo con cuota gratuita.</li>
+          <li>Together AI: <a href="https://api.together.ai/settings/api-keys" target="_blank" rel="noopener">api.together.ai</a></li>
+          <li>Perplexity: <a href="https://www.perplexity.ai/settings/api" target="_blank" rel="noopener">perplexity.ai/settings/api</a> — modelos <code>sonar</code>, <code>sonar-pro</code>.</li>
+        </ul>
+        <p>Todos estos (salvo Anthropic y Gemini) usan el tipo <strong>Compatible OpenAI</strong>. Si eliges «Personalizado», indica la URL base HTTPS de tu servidor compatible.</p>
+        <p>¿Tu proveedor no es oficial ni compatible con OpenAI (por ejemplo, una API que envuelve la web de un chat)? Usa el preset <strong>Otros</strong>: ver la <a href="#otros">sección 12</a>.</p>
+      </div>
+      <div data-i18n-en>
+        <p>Launchpad does not ship with a built-in AI. You pick a provider, create an API key on their site and paste it into Launchpad. The key is stored <strong>encrypted on your server</strong> and is never shown again in the browser.</p>
+        <p><strong>General steps in Launchpad:</strong></p>
+        <ol>
+          <li>Open the <strong>AI</strong> tab.</li>
+          <li>If you have no providers yet, you see “Connect your first AI”. Pick a preset (OpenAI, Anthropic, Gemini, OpenRouter, etc.) or “Custom”.</li>
+          <li>Paste the API key, check the base URL if needed and press <strong>Save &amp; test</strong>.</li>
+          <li>If the test succeeds you can chat. Later you can add more providers from the gear → <strong>Providers</strong> tab.</li>
+        </ol>
+        <h3>OpenRouter (best to start quickly)</h3>
+        <ul>
+          <li>Keys: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></li>
+          <li>Create an account, generate a key and paste it in Launchpad.</li>
+          <li>One key unlocks free and paid models from many providers.</li>
+          <li>In Launchpad you can keep “Free models” or switch to “All models”.</li>
+          <li>Useful default: <code>openrouter/free</code> (Automatic) — the service picks an available free model.</li>
+        </ul>
+        <h3>OpenAI</h3>
+        <ul>
+          <li>Keys: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a></li>
+          <li>Usually requires a paid account (unless you have free credits).</li>
+          <li>Common models: <code>gpt-4o</code>, <code>gpt-4o-mini</code>.</li>
+          <li>API type: OpenAI-compatible. Base URL: <code>https://api.openai.com/v1</code>.</li>
+        </ul>
+        <h3>Anthropic (Claude)</h3>
+        <ul>
+          <li>Keys: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a></li>
+          <li>Typical models: <code>claude-sonnet-4-5</code>, <code>claude-opus-4-5</code>, <code>claude-haiku-4-5</code> (exact ids may change; use Save &amp; test to list them).</li>
+          <li>API type: Anthropic (Messages). Supports PDF and images on many models.</li>
+        </ul>
+        <h3>Google Gemini</h3>
+        <ul>
+          <li>Keys: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+          <li>Common models: <code>gemini-2.5-flash</code>, <code>gemini-2.5-pro</code>.</li>
+          <li>API type: Google Gemini. Strong image and PDF support.</li>
+        </ul>
+        <h3>Others (Mistral, DeepSeek, xAI/Grok, Groq, Together, Perplexity)</h3>
+        <ul>
+          <li>Mistral: <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai/api-keys</a></li>
+          <li>DeepSeek: <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com/api_keys</a> — e.g. <code>deepseek-chat</code>, <code>deepseek-reasoner</code>.</li>
+          <li>xAI (Grok): <a href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a></li>
+          <li>Groq: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> — very fast, often with a free tier.</li>
+          <li>Together AI: <a href="https://api.together.ai/settings/api-keys" target="_blank" rel="noopener">api.together.ai</a></li>
+          <li>Perplexity: <a href="https://www.perplexity.ai/settings/api" target="_blank" rel="noopener">perplexity.ai/settings/api</a> — <code>sonar</code>, <code>sonar-pro</code>.</li>
+        </ul>
+        <p>All of these (except Anthropic and Gemini) use the <strong>OpenAI-compatible</strong> type. For “Custom”, enter the HTTPS base URL of your compatible server.</p>
+        <p>Is your provider unofficial and not OpenAI-compatible (for example, an API that wraps a chat website)? Use the <strong>Others</strong> preset: see <a href="#otros">section 12</a>.</p>
+      </div>
+    </section>
+
+    <section id="models" class="section">
+      <h2 data-i18n-es>2. Modelos</h2>
+      <h2 data-i18n-en>2. Models</h2>
+      <div data-i18n-es>
+        <p>Cada chat tiene un modelo concreto. Lo cambias desde el botón de modelo de la cabecera del chat (icono de robot).</p>
+        <ul>
+          <li>Si el proveedor devolvió lista al probar, verás sugerencias y un desplegable.</li>
+          <li>Si no, escribe el id del modelo a mano (por ejemplo <code>gpt-4o-mini</code>).</li>
+          <li>En OpenRouter, «Automático» deja que el servicio elija un modelo gratis disponible en ese momento.</li>
+          <li>Puedes pulsar «Actualizar modelos» en el mismo menú para volver a pedir el catálogo.</li>
+        </ul>
+      </div>
+      <div data-i18n-en>
+        <p>Each chat uses a specific model. Change it from the model button in the chat header (robot icon).</p>
+        <ul>
+          <li>If the provider returned a list when testing, you will see suggestions and a dropdown.</li>
+          <li>Otherwise type the model id by hand (e.g. <code>gpt-4o-mini</code>).</li>
+          <li>On OpenRouter, “Automatic” lets the service pick an available free model.</li>
+          <li>Use “Refresh models” in the same menu to fetch the catalog again.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="chats" class="section">
+      <h2 data-i18n-es>3. Chats</h2>
+      <h2 data-i18n-en>3. Chats</h2>
+      <div data-i18n-es>
+        <p>Un chat guarda proveedor, modelo, personalidad (si la hay) e historial de mensajes.</p>
+        <ul>
+          <li><strong>Nuevo chat</strong>: desde la lista lateral de chats.</li>
+          <li><strong>Renombrar / fijar / eliminar / exportar Markdown</strong>: menú de tres puntos del chat.</li>
+          <li><strong>Editar un mensaje tuyo</strong>: regenera a partir de ahí (se descartan las respuestas posteriores).</li>
+          <li><strong>Regenerar</strong> la última respuesta de la IA o <strong>detener</strong> la generación en curso.</li>
+          <li>El título se puede generar automáticamente tras los primeros mensajes (opción en Parámetros).</li>
+        </ul>
+      </div>
+      <div data-i18n-en>
+        <p>A chat stores provider, model, personality (if any) and message history.</p>
+        <ul>
+          <li><strong>New chat</strong>: from the side chat list.</li>
+          <li><strong>Rename / pin / delete / export Markdown</strong>: three-dot menu on the chat.</li>
+          <li><strong>Edit one of your messages</strong>: regenerates from that point (later replies are discarded).</li>
+          <li><strong>Regenerate</strong> the last AI reply or <strong>stop</strong> an ongoing generation.</li>
+          <li>The title can be generated automatically after the first messages (option in Parameters).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="files" class="section">
+      <h2 data-i18n-es>4. Archivos adjuntos</h2>
+      <h2 data-i18n-en>4. Attachments</h2>
+      <div data-i18n-es>
+        <p>En la barra del cuadro de mensaje hay un botón de <strong>clip / adjuntar</strong>. Con él eliges archivos del ordenador (máximo 8 por mensaje). También puedes adjuntar algo ya guardado en la biblioteca.</p>
+        <p>Qué acepta cada tipo de API:</p>
+        <ul>
+          <li><strong>Texto, código, Markdown, JSON, CSV, logs…</strong> — casi todos los proveedores. Se envían como texto; si el archivo es muy largo se recorta (alrededor de 200.000 caracteres).</li>
+          <li><strong>Imágenes</strong> (PNG, JPEG, WebP, GIF…) — modelos con visión: GPT-4o y variantes, Claude, Gemini y muchos de OpenRouter marcados como visión.</li>
+          <li><strong>PDF</strong> — Anthropic (Claude) y Google Gemini. En el resto de proveedores el PDF no se envía; verás un aviso.</li>
+        </ul>
+        <p>Si el proveedor no admite un tipo, Launchpad te lo indica y no lo incluye en la petición.</p>
+      </div>
+      <div data-i18n-en>
+        <p>In the message box toolbar there is an <strong>attach / paperclip</strong> button. Use it to pick files from your computer (max 8 per message). You can also attach something already saved in the library.</p>
+        <p>What each API type accepts:</p>
+        <ul>
+          <li><strong>Text, code, Markdown, JSON, CSV, logs…</strong> — almost all providers. Sent as text; very long files are truncated (around 200,000 characters).</li>
+          <li><strong>Images</strong> (PNG, JPEG, WebP, GIF…) — vision models: GPT-4o and variants, Claude, Gemini and many OpenRouter vision models.</li>
+          <li><strong>PDF</strong> — Anthropic (Claude) and Google Gemini. On other providers the PDF is not sent; you will see a notice.</li>
+        </ul>
+        <p>If the provider does not support a type, Launchpad tells you and skips it in the request.</p>
+      </div>
+    </section>
+
+    <section id="library" class="section">
+      <h2 data-i18n-es>5. Biblioteca</h2>
+      <h2 data-i18n-en>5. Library</h2>
+      <div data-i18n-es>
+        <p>La biblioteca está en tu Google Drive, dentro de la carpeta <strong>Launchpad/AI</strong> (la misma donde la IA guarda su memoria y sus archivos), ordenada en subcarpetas: <strong>prompts</strong>, <strong>notes</strong> (notas, chats guardados y documentos) e <strong>images</strong>. Si tenías material en la antigua carpeta «Launchpad IA», se mueve solo la próxima vez que abras la biblioteca. Sirve para guardar material reutilizable y no perder contexto entre chats.</p>
+        <ul>
+          <li><strong>Prompt</strong>: texto de instrucciones que puedes insertar en el cuadro de mensaje escribiendo <code>/</code>. Ideal para plantillas largas (revisión de código, tono de marca, checklist…).</li>
+          <li><strong>Nota</strong>: texto libre de referencia (apuntes, resúmenes, datos que quieras tener a mano).</li>
+          <li><strong>Chat</strong>: conversación exportada o guardada para consultar después.</li>
+          <li><strong>Archivo</strong>: documento subido (PDF, imagen, código…) para adjuntarlo más tarde como contexto.</li>
+        </ul>
+        <p>Desde una respuesta de la IA puedes usar «Guardar en la biblioteca». Puedes filtrar por tipo y subir archivos nuevos (las imágenes van a <em>images</em> y el resto a <em>notes</em>). Si eliges tu propia carpeta de Drive para la biblioteca, se respeta y todo va ahí.</p>
+        <p><strong>Inserción rápida:</strong> al abrir la pestaña Biblioteca, el contenido de tus prompts y notas se va cargando en segundo plano (primero los que usaste más recientemente), así que al pulsar el botón de insertar se añaden al instante. Si todavía no estaba cargado, o es una imagen, verás el aviso «Cargando…» y después «Insertado». Al pasar a Chats o a otra pestaña de Launchpad, la carga se detiene y lo cargado se descarta.</p>
+      </div>
+      <div data-i18n-en>
+        <p>The library lives in your Google Drive inside the <strong>Launchpad/AI</strong> folder (the same one where the AI keeps its memory and files), organised in subfolders: <strong>prompts</strong>, <strong>notes</strong> (notes, saved chats and documents) and <strong>images</strong>. If you had material in the old “Launchpad IA” folder, it is moved automatically the next time you open the library. Use it for reusable material and to keep context across chats.</p>
+        <ul>
+          <li><strong>Prompt</strong>: instruction text you can insert in the message box by typing <code>/</code>. Ideal for long templates (code review, brand tone, checklists…).</li>
+          <li><strong>Note</strong>: free-form reference text (notes, summaries, data you want at hand).</li>
+          <li><strong>Chat</strong>: an exported or saved conversation to revisit later.</li>
+          <li><strong>File</strong>: an uploaded document (PDF, image, code…) to attach later as context.</li>
+        </ul>
+        <p>From an AI reply you can use “Save to library”. You can filter by type and upload new files (images go to <em>images</em> and the rest to <em>notes</em>). If you pick your own Drive folder for the library, it is respected and everything goes there.</p>
+        <p><strong>Fast insert:</strong> when you open the Library tab, the content of your prompts and notes is loaded in the background (most recently used first), so the insert button adds them instantly. If one was not loaded yet, or it is an image, you will see “Loading…” and then “Inserted”. Switching to Chats or to another Launchpad tab stops the loading and discards what was loaded.</p>
+      </div>
+    </section>
+
+    <section id="prompts" class="section">
+      <h2 data-i18n-es>6. Prompts</h2>
+      <h2 data-i18n-en>6. Prompts</h2>
+      <div data-i18n-es>
+        <p>Los prompts de la biblioteca se insertan en el cuadro de mensaje escribiendo <code>/</code> y eligiendo de la lista. Así reutilizas instrucciones largas sin copiar y pegar.</p>
+        <p>Créalos desde la biblioteca (Nuevo → Prompt) o guardando un texto que ya te funcione bien en un chat.</p>
+      </div>
+      <div data-i18n-en>
+        <p>Library prompts are inserted into the message box by typing <code>/</code> and picking from the list. This reuses long instructions without copy-paste.</p>
+        <p>Create them from the library (New → Prompt) or by saving text that already works well in a chat.</p>
+      </div>
+    </section>
+
+    <section id="personalities" class="section">
+      <h2 data-i18n-es>7. Personalidades</h2>
+      <h2 data-i18n-en>7. Personalities</h2>
+      <div data-i18n-es>
+        <p>Una personalidad es un bloque de <strong>instrucciones de sistema</strong> que se envía al inicio de cada petición del chat. Define el rol y el estilo de la IA (por ejemplo «revisor de código estricto» o «tutor paciente que explica paso a paso»).</p>
+        <p>Dónde se gestionan: engranaje de IAs → pestaña <strong>Personalidades</strong>.</p>
+        <ul>
+          <li>Crea la tuya con un nombre y el texto de instrucciones.</li>
+          <li>O usa plantillas: Asistente general, Programador senior, Redactor, Tutor, Traductor.</li>
+          <li>Marca una como <strong>predeterminada</strong> para los chats nuevos (icono de estrella).</li>
+          <li>En un chat concreto puedes cambiar la personalidad desde el menú del modelo, o editar solo las instrucciones de ese chat.</li>
+        </ul>
+      </div>
+      <div data-i18n-en>
+        <p>A personality is a block of <strong>system instructions</strong> sent at the start of every request in the chat. It defines the AI’s role and style (e.g. “strict code reviewer” or “patient tutor who explains step by step”).</p>
+        <p>Where to manage them: AI gear → <strong>Personalities</strong> tab.</p>
+        <ul>
+          <li>Create your own with a name and instruction text.</li>
+          <li>Or use templates: General assistant, Senior developer, Writer, Tutor, Translator.</li>
+          <li>Set one as <strong>default</strong> for new chats (star icon).</li>
+          <li>In a specific chat you can change the personality from the model menu, or edit only that chat’s instructions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="parameters" class="section">
+      <h2 data-i18n-es>8. Parámetros</h2>
+      <h2 data-i18n-en>8. Parameters</h2>
+      <div data-i18n-es>
+        <p>Engranaje de IAs → pestaña <strong>Parámetros</strong>. Afectan a los chats nuevos y, en general, al comportamiento de las peticiones.</p>
+        <ul>
+          <li><strong>Temperatura</strong>: controla cuánto puede “inventar” o variar la respuesta. Valores bajos (cerca de 0) → más predecible y literal. Valores altos (cerca de 1–2) → más creativa, variada o arriesgada. Si está desactivado, se usa el valor por defecto del modelo (lo habitual y lo más compatible, porque algunos modelos no dejan cambiarla).</li>
+          <li><strong>Máx. tokens de respuesta</strong>: límite de longitud de la respuesta. Si lo dejas vacío, el proveedor usa su valor por defecto (por ejemplo Anthropic suele usar 8192). Si ves respuestas cortadas, sube este número.</li>
+          <li><strong>Mensajes de contexto</strong>: cuántos mensajes anteriores del chat se envían en cada petición. Vacío = se envía toda la conversación. Un número bajo ahorra tokens y puede ayudar en chats muy largos, a costa de que la IA “olvide” lo más antiguo.</li>
+          <li><strong>Respuesta en streaming</strong>: la respuesta aparece letra a letra. Si tu hosting bufferiza la salida, puede llegar de golpe; funciona igual.</li>
+          <li><strong>Enter envía el mensaje</strong>: si está activo, Enter envía y Shift+Enter hace salto de línea. Si no, se envía con Ctrl+Enter.</li>
+          <li><strong>Generar título automático</strong>: tras los primeros mensajes, la IA propone un título para el chat.</li>
+          <li><strong>Mostrar el razonamiento</strong>: si el modelo devuelve una cadena de pensamiento (reasoning), se muestra en el hilo.</li>
+        </ul>
+      </div>
+      <div data-i18n-en>
+        <p>AI gear → <strong>Parameters</strong> tab. They affect new chats and request behaviour in general.</p>
+        <ul>
+          <li><strong>Temperature</strong>: how much the reply can vary or “invent”. Low values (near 0) → more predictable and literal. High values (near 1–2) → more creative or risky. When off, the model default is used (usual and most compatible; some models do not allow changing it).</li>
+          <li><strong>Max response tokens</strong>: length limit for the reply. Empty = provider default (Anthropic often uses 8192). If replies get cut off, raise this number.</li>
+          <li><strong>Context messages</strong>: how many previous messages are sent with each request. Empty = the whole conversation. A low number saves tokens in long chats but the AI may “forget” older turns.</li>
+          <li><strong>Streaming</strong>: the reply appears token by token. If your host buffers output it may arrive all at once; it still works.</li>
+          <li><strong>Enter sends the message</strong>: when on, Enter sends and Shift+Enter inserts a new line. When off, send with Ctrl+Enter.</li>
+          <li><strong>Auto title</strong>: after the first messages, the AI suggests a chat title.</li>
+          <li><strong>Show reasoning</strong>: if the model returns a thinking/reasoning trace, it is shown in the thread.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="data" class="section">
+      <h2 data-i18n-es>9. Datos</h2>
+      <h2 data-i18n-en>9. Data</h2>
+      <div data-i18n-es>
+        <p>Engranaje de IAs → pestaña <strong>Datos</strong>.</p>
+        <ul>
+          <li><strong>Exportar</strong> todas las conversaciones a un JSON (copia de seguridad o migración).</li>
+          <li><strong>Importar</strong> un JSON de conversaciones exportado antes.</li>
+          <li><strong>Borrar todas las conversaciones</strong> del servidor (irreversible).</li>
+          <li><strong>Eliminar todas las API keys</strong> guardadas (tendrás que volver a pegarlas).</li>
+        </ul>
+        <p>Los proveedores se gestionan en la pestaña <strong>Proveedores</strong> del mismo diálogo, no aquí.</p>
+        <p>Las recomendaciones automáticas del panel (atajos y grupos) se ejecutan cada 7 días cuando las tienes activadas en Ajustes del panel; no hay botón de análisis manual en esta pestaña.</p>
+      </div>
+      <div data-i18n-en>
+        <p>AI gear → <strong>Data</strong> tab.</p>
+        <ul>
+          <li><strong>Export</strong> all conversations to JSON (backup or migration).</li>
+          <li><strong>Import</strong> a previously exported conversations JSON.</li>
+          <li><strong>Delete all conversations</strong> on the server (irreversible).</li>
+          <li><strong>Remove all API keys</strong> (you will need to paste them again).</li>
+        </ul>
+        <p>Providers are managed in the <strong>Providers</strong> tab of the same dialog, not here.</p>
+        <p>Panel recommendations (shortcuts and groups) run every 7 days when enabled in Panel settings; there is no manual analysis button on this tab.</p>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <h2 data-i18n-es>10. Herramientas de la IA</h2>
+      <h2 data-i18n-en>10. AI tools</h2>
+      <div data-i18n-es>
+        <p>La IA puede usar herramientas por sí sola cuando las necesita; todo se ve en el desplegable «Trabajó N s» de la respuesta: filas <strong>Ejecutó N comandos</strong> (herramienta, argumentos, resultado y tiempo) y, en trabajos largos, las <strong>rondas</strong> con su lista de pasos (sección 13). Pulsa una fila para ver el detalle. Si la pregunta es sencilla, la IA responde directamente sin usar herramientas.</p>
+        <ul>
+          <li><strong>JavaScript</strong>: calcula y comprueba (cuentas, fechas, conversiones) en un entorno aislado, sin red ni acceso a tus datos, 5 s. En Ajustes → Parámetros → <em>Herramientas de la IA</em> puedes activar «Pedir confirmación antes de ejecutar código».</li>
+          <li><strong>Web</strong>: información actual de internet. <em>Buscar</em> noticias o webs (título, fuente, fecha, enlace) y <em>abrir</em> una página para leerla. La IA debe usarla para noticias, precios, resultados, versiones, cargos, fechas recientes y enlaces que le pases, y citar «Fuentes». Proveedor de búsqueda (mismo apartado de Ajustes): <em>Automática</em> (sin cuenta: Bing, DuckDuckGo, Wikipedia), <em>Brave Search API</em>, <em>Tavily</em> o tu propio <em>SearXNG</em>. El modo automático depende de servicios gratuitos que pueden limitar tu servidor; si falla a menudo, configura uno con clave.</li>
+          <li><strong>Wikidata</strong>: datos estructurados (personas, lugares, fechas, cifras). No es una fuente de noticias.</li>
+          <li><strong>Archivos</strong>: crear, leer y editar archivos de texto del chat en tu Google Drive, en <code>Launchpad/AI/chats/&lt;chat&gt;/</code>. Máx. 100 KB por archivo y 10 MB por chat. Al terminar, la IA te indica la ruta exacta. Requiere que Google esté conectado con permiso de Drive.</li>
+          <li><strong>Memoria</strong>: ver la sección 11.</li>
+          <li><strong>Documentación</strong>: el manual de las herramientas, escrito para la IA (parámetros, operaciones, ejemplos, cuándo usar cada una y errores habituales). La IA lo consulta sola cuando no sabe cómo usar una herramienta; no accede a internet ni a tus datos y no aparece en el botón «+».</li>
+        </ul>
+        <p><strong>Botón «+» del cuadro de mensaje</strong>: pide expresamente que use una herramienta en ese mensaje; aparece como etiqueta (rojo: código, azul: web, turquesa: Wikidata, verde: archivos, morado: memoria) con una × para quitarla. Las etiquetas se borran al enviar.</p>
+        <p><strong>Límites y seguridad</strong>: por respuesta, máx. 30 solicitudes, 40 llamadas y 600 s (configurables). Si se alcanza un límite, la IA responde con lo que haya conseguido. Si la salida se corta o llega vacía, la app reintenta sola. Si la IA afirma «he creado/guardado/ejecutado…» sin que ninguna herramienta lo confirme, se le pide corregirse (aparece «Autocorrección») y, si insiste, se añade un aviso. Aun así, comprueba los datos importantes en las fuentes que cita.</p>
+      </div>
+      <div data-i18n-en>
+        <p>The AI can use tools on its own when it needs them; everything shows in the “Worked N s” dropdown of the answer: <strong>Ran N commands</strong> rows (tool, arguments, result and time) and, in long jobs, the <strong>rounds</strong> with their checklist (section 13). Click a row for the detail.</p>
+        <ul>
+          <li><strong>JavaScript</strong>: calculates and verifies (maths, dates, conversions) in an isolated environment, no network or access to your data, 5 s. In Settings → Parameters → <em>AI tools</em> you can enable “Ask for confirmation before running code”.</li>
+          <li><strong>Web</strong>: current information from the internet. <em>Search</em> news or the web (title, source, date, link) and <em>open</em> a page to read it. The AI must use it for news, prices, results, versions, office holders, recent dates and links you give it, and cite “Sources”. Search provider (same Settings section): <em>Automatic</em> (no account: Bing, DuckDuckGo, Wikipedia), <em>Brave Search API</em>, <em>Tavily</em> or your own <em>SearXNG</em>. Automatic mode relies on free services that may rate-limit your server; if it fails often, set up one with a key.</li>
+          <li><strong>Wikidata</strong>: structured data (people, places, dates, figures). It is not a news source.</li>
+          <li><strong>Files</strong>: create, read and edit text files of the chat in your Google Drive, in <code>Launchpad/AI/chats/&lt;chat&gt;/</code>. Max 100 KB per file and 10 MB per chat. When done, the AI tells you the exact path. Requires Google connected with Drive permission.</li>
+          <li><strong>Memory</strong>: see section 11.</li>
+          <li><strong>Documentation</strong>: the manual of the tools, written for the AI (parameters, operations, examples, when to use each one and common errors). The AI reads it on its own when it does not know how to use a tool; it does not access the internet or your data and it is not in the “+” button.</li>
+        </ul>
+        <p><strong>“+” button in the message box</strong>: explicitly asks it to use a tool for that message; it appears as a tag (red: code, blue: web, teal: Wikidata, green: files, purple: memory) with an × to remove it. Tags clear after sending.</p>
+        <p><strong>Limits and safety</strong>: per answer, max 30 requests, 40 calls and 600 s (configurable). If a limit is reached, the AI answers with what it achieved. If the output is cut off or empty, the app retries on its own. If the AI says “I created/saved/ran…” without any tool confirming it, it is asked to correct itself (“Self-check” appears) and, if it insists, a warning is added. Still, verify important facts in the sources it cites.</p>
+      </div>
+    </section>
+
+    <section id="memory" class="section">
+      <h2 data-i18n-es>11. Memoria y chat privado</h2>
+      <h2 data-i18n-en>11. Memory and private chat</h2>
+      <div data-i18n-es>
+        <p><strong>Memoria global</strong>: un archivo <code>Launchpad/AI/memory.json</code> en tu Drive, compartido por todos tus chats (no es el historial). Guarda preferencias, proyectos, conocimientos e instrucciones permanentes. Pídele «recuerda que…» o «olvida lo de…»; solo dice que lo ha guardado si la herramienta lo confirma. Nunca guarda contraseñas, tokens ni claves.</p>
+        <p>La memoria <strong>se incluye siempre</strong> en el prompt de cada solicitud (hasta unos 6000 caracteres; prioriza instrucciones y preferencias, luego lo más reciente). Lo ves en el panel como «Memoria incluida en el prompt». Puedes desactivarlo en Ajustes → Parámetros → <em>Herramientas de la IA</em>. No se aplica al título automático ni a los resúmenes de contexto.</p>
+        <p><strong>Chat privado</strong> (botón del ojo tachado, arriba a la derecha): la conversación vive solo en el navegador; no se guarda en el historial ni en el servidor (tampoco el borrador) y se pierde al salir (te lo pregunta). Lee tu memoria, pero no puede cambiarla ni crear archivos. Los mensajes sí se envían al proveedor de IA que elijas.</p>
+      </div>
+      <div data-i18n-en>
+        <p><strong>Global memory</strong>: a <code>Launchpad/AI/memory.json</code> file in your Drive, shared by all your chats (it is not the history). It stores preferences, projects, knowledge and standing instructions. Ask it to “remember that…” or “forget…”; it only says it saved something if the tool confirms it. It never stores passwords, tokens or keys.</p>
+        <p>Memory is <strong>always included</strong> in the prompt of every request (up to about 6000 characters; instructions and preferences first, then the most recent). You see it in the panel as “Memory included in the prompt”. You can turn it off in Settings → Parameters → <em>AI tools</em>. It does not apply to automatic titles or context summaries.</p>
+        <p><strong>Private chat</strong> (crossed-out eye button, top right): the conversation lives only in the browser; it is not saved to the history or the server (not even the draft) and is lost when you leave (it asks first). It reads your memory but cannot change it or create files. Messages are still sent to the AI provider you choose.</p>
+      </div>
+    </section>
+
+    <section id="otros" class="section">
+      <h2 data-i18n-es>12. Otros: APIs no oficiales y «Simplificar entrada»</h2>
+      <h2 data-i18n-en>12. Others: unofficial APIs and “Simplify input”</h2>
+      <div data-i18n-es>
+        <p>El preset <strong>Otros</strong> sirve para conectar modelos de <strong>proveedores no oficiales</strong> o que no son compatibles con OpenAI (por ejemplo, APIs que envuelven la web de un chat). Empieza vacío: tú indicas todo.</p>
+        <ul>
+          <li><strong>Nombre</strong> del proveedor y <strong>Web</strong> (URL https de la API).</li>
+          <li><strong>API key</strong>: se guarda cifrada en tu servidor. En el código se escribe como <code>{{token}}</code>.</li>
+          <li><strong>Tipo de petición</strong> (GET o POST) y <strong>Tipo de entrada</strong> (JSON, formulario o texto plano).</li>
+          <li><strong>Código de la petición</strong>, estilo Guzzle (PHP). Solo se <em>lee</em>, nunca se ejecuta: no se admiten variables ni funciones. Claves admitidas: <code>headers</code>, <code>json</code>, <code>form_params</code>, <code>query</code> y <code>body</code>. Sustituye lo que cambia por marcadores: <code>{{request-type}}</code>, <code>{{web}}</code>, <code>{{entry-type}}</code>, <code>{{token}}</code>, <code>{{prompt}}</code> (instrucciones + conversación), <code>{{last}}</code> (último mensaje), <code>{{system}}</code>, <code>{{messages}}</code> (lista role/content), <code>{{model}}</code>, <code>{{temperature}}</code>, <code>{{max_tokens}}</code>. Con GET los datos van en <code>query</code>.</li>
+          <li><strong>Modelos</strong> (opcional): nombres que se usan como <code>{{model}}</code>; puedes dejar uno o ninguno.</li>
+          <li><strong>Ruta de la respuesta</strong> (opcional): dónde está el texto en el JSON devuelto (p. ej. <code>data.mensaje</code>). Vacío = detección automática.</li>
+          <li><strong>Probar la API</strong>: envía «OK» y muestra el estado, la respuesta cruda (sin tu clave) y el texto extraído; úsalo para ajustar el código y la ruta.</li>
+        </ul>
+        <h3>¿Qué es «Simplificar entrada»?</h3>
+        <p>Launchpad trabaja con un sistema propio de herramientas (búsqueda web, archivos, memoria, código): el modelo debe contestar con etiquetas especiales y en rondas. Los modelos de proveedores no oficiales <strong>pueden no entender ese sistema</strong> (responden cosas sin sentido, p. ej. solo un título) <strong>o cortar la solicitud demasiado pronto</strong>. Para eso existe la casilla <strong>Simplificar entrada</strong>: se envía solo la conversación, sin etiquetas ni herramientas, y el texto que devuelve la API es la respuesta.</p>
+        <ul>
+          <li>Se conserva: tu memoria, la fecha de hoy y el aviso de chat privado. El título del chat se genera con una petición aparte.</li>
+          <li>Se pierde: búsqueda web, archivos y código de Launchpad (algunos modelos ya traen su propia búsqueda).</li>
+          <li>Recomendación: pruébalo sin simplificar; si el modelo se pierde o la respuesta se corta, actívalo.</li>
+        </ul>
+        <p><strong>Límites y privacidad</strong>: la respuesta llega de golpe (sin streaming), solo texto (los adjuntos se omiten) y con GET no hay señal de vida durante la espera. La conversación y tu memoria viajan a ese tercero no oficial: úsalo solo con quien confíes.</p>
+      </div>
+      <div data-i18n-en>
+        <p>The <strong>Others</strong> preset connects models from <strong>unofficial providers</strong> or ones that are not OpenAI-compatible (for example, APIs that wrap a chat website). It starts empty: you provide everything.</p>
+        <ul>
+          <li><strong>Name</strong> of the provider and <strong>Web</strong> (https API URL).</li>
+          <li><strong>API key</strong>: stored encrypted on your server. In the code you write it as <code>{{token}}</code>.</li>
+          <li><strong>Request type</strong> (GET or POST) and <strong>Input type</strong> (JSON, form or plain text).</li>
+          <li><strong>Request code</strong>, Guzzle (PHP) style. It is only <em>read</em>, never executed: variables and functions are not allowed. Supported keys: <code>headers</code>, <code>json</code>, <code>form_params</code>, <code>query</code> and <code>body</code>. Replace whatever changes with placeholders: <code>{{request-type}}</code>, <code>{{web}}</code>, <code>{{entry-type}}</code>, <code>{{token}}</code>, <code>{{prompt}}</code> (instructions + conversation), <code>{{last}}</code> (last message), <code>{{system}}</code>, <code>{{messages}}</code> (role/content list), <code>{{model}}</code>, <code>{{temperature}}</code>, <code>{{max_tokens}}</code>. With GET, data goes in <code>query</code>.</li>
+          <li><strong>Models</strong> (optional): names used as <code>{{model}}</code>; you can leave one or none.</li>
+          <li><strong>Response path</strong> (optional): where the text is in the returned JSON (e.g. <code>data.message</code>). Empty = auto-detect.</li>
+          <li><strong>Test the API</strong>: sends “OK” and shows the status, the raw response (without your key) and the extracted text; use it to tune the code and the path.</li>
+        </ul>
+        <h3>What is “Simplify input”?</h3>
+        <p>Launchpad works with its own tool system (web search, files, memory, code): the model must answer with special tags and in rounds. Models from unofficial providers <strong>may not understand that system</strong> (they answer nonsense, e.g. just a title) <strong>or cut the request off too early</strong>. That is what the <strong>Simplify input</strong> checkbox is for: only the conversation is sent, without tags or tools, and the text the API returns is the answer.</p>
+        <ul>
+          <li>Kept: your memory, today's date and the private chat notice. The chat title is generated with a separate request.</li>
+          <li>Lost: Launchpad's web search, files and code (some models already have their own search).</li>
+          <li>Advice: try it without simplifying first; if the model gets lost or the answer is cut, turn it on.</li>
+        </ul>
+        <p><strong>Limits and privacy</strong>: the answer arrives all at once (no streaming), text only (attachments are omitted) and with GET there is no keep-alive while waiting. The conversation and your memory travel to that unofficial third party: use it only with someone you trust.</p>
+      </div>
+    </section>
+
+    <section id="progress" class="section">
+      <h2 data-i18n-es>13. Respuesta rápida, modo complejo y progreso</h2>
+      <h2 data-i18n-en>13. Quick answers, complex mode and progress</h2>
+      <div data-i18n-es>
+        <p>La IA empieza siempre con el mismo prompt (el <strong>base</strong>) y decide sola cómo trabajar:</p>
+        <ul>
+          <li><strong>Respuesta directa</strong>: si puede resolverlo bien de una vez (una pregunta sencilla, una explicación, una cuenta que tiene clara), responde en una sola solicitud, sin herramientas.</li>
+          <li><strong>Con herramientas</strong>: si necesita precisión o datos que no tiene (cálculos, información actual, archivos, memoria) las usa; puede necesitar varias solicitudes y seguir siendo una tarea sencilla. Si no sabe usar una herramienta, consulta antes la herramienta <strong>Documentación</strong>. En el desplegable verás una sola fila «Ejecutó N comandos» con todo lo que hizo.</li>
+          <li><strong>Modo complejo</strong>: si el trabajo necesita planificación y varias etapas que dependen unas de otras (una app con varios archivos, una investigación larga, analizar o procesar muchos documentos…), la IA lo pide con <code>&lt;complex/&gt;</code> y la aplicación le da, en la solicitud siguiente, un segundo prompt con las instrucciones de ese modo. Puede activarlo en cualquier momento, incluso si empezó como una tarea sencilla.</li>
+        </ul>
+        <p><strong>Rondas y listas</strong> (modo complejo): una <em>ronda</em> es una etapa del trabajo y dentro de ella la IA responde varias veces (cada respuesta es una <em>solicitud</em>). Cada ronda empieza con una <strong>lista de pasos</strong> que la IA va marcando con ✓ para que veas el avance, <em>un solo paso a la vez</em>; puede dejar un paso sin marcar mientras sigue trabajando en él (por ejemplo, si necesita herramientas para terminarlo) y marcarlo después. Los sub-pasos (a, b…) completan el paso principal cuando están todos hechos. Pulsa un paso para ver el trabajo que anotó en él. Al abrirse una ronda nueva, o al terminar la respuesta, lo que quedara sin marcar se da por hecho.</p>
+        <p><strong>Texto de «Trabajando…»</strong>: en modo complejo la IA escribe en vivo lo que está haciendo («Probando la sintaxis…»). Aparece en la cabecera del desplegable junto al tiempo total y como etiqueta de sus herramientas; si no lo escribe, la app muestra un resumen automático («2 códigos ejecutados, 3 archivos escritos…»).</p>
+        <p><strong>El modo se recuerda en cada conversación</strong>: una vez activado, las siguientes respuestas de ese chat siguen usando el prompt del modo complejo (aun así puede responder directamente a una pregunta sencilla).</p>
+        <p><strong>Tiempo y tokens</strong>: cada ronda muestra su tiempo y los tokens gastados: <strong>↑ subida</strong> (suma de todas las solicitudes de la ronda; incluye la memoria y el historial que se reenvían) y <strong>↓ bajada</strong> (suma de todas las respuestas del modelo de la ronda, también las que solo piden herramientas). Bajo la respuesta ves el total de toda la respuesta. Se muestran en k (miles) o M (millones); por debajo de mil, el número exacto. Si el proveedor no devuelve el recuento se estima (~ delante del número). La fila de la memoria incluida en el prompt no muestra tiempo ni tokens porque no es una solicitud al modelo.</p>
+        <p><strong>Desactivarlo</strong>: en Ajustes → Parámetros → <em>Herramientas de la IA</em>, la opción <em>Dar progreso de la respuesta</em> (el «?» te trae aquí). Sin ella no existe el modo complejo: la IA no recibe esa parte del prompt, no crea listas, no marca pasos y no hace solicitudes extra para organizar el trabajo; sigue pudiendo responder directamente y usar herramientas. <strong>Ahorra tokens y solicitudes</strong> (el prompt es más corto y cada trabajo largo cuesta menos); conviene en modelos gratuitos con límites estrictos. A cambio ves menos detalle del avance en trabajos largos.</p>
+      </div>
+      <div data-i18n-en>
+        <p>The AI always starts with the same prompt (the <strong>base</strong> one) and decides how to work:</p>
+        <ul>
+          <li><strong>Direct answer</strong>: if it can solve something correctly in one go (a simple question, an explanation, a calculation it is sure about) it answers in a single request, without tools.</li>
+          <li><strong>With tools</strong>: if it needs precision or data it does not have (calculations, current information, files, memory) it uses them; it may need several requests and still be a simple task. If it does not know how to use a tool it reads the <strong>Documentation</strong> tool first. In the dropdown you will see a single “Ran N commands” row with everything it did.</li>
+          <li><strong>Complex mode</strong>: if the job needs planning and several stages that depend on each other (an app with several files, long research, analysing or processing many documents…), the AI asks for it with <code>&lt;complex/&gt;</code> and in the next request the app gives it a second prompt with the instructions of that mode. It can switch at any time, even if it started as a simple task.</li>
+        </ul>
+        <p><strong>Rounds and lists</strong> (complex mode): a <em>round</em> is a stage of the work and inside it the AI answers several times (each answer is a <em>request</em>). Each round starts with a <strong>checklist</strong> that the AI ticks with ✓ so you can follow the progress, <em>one step at a time</em>; it may leave a step unticked while it keeps working on it (for example if it needs tools to finish it) and tick it later. Sub-steps (a, b…) complete the main step when all of them are done. Click a step to see the work it noted there. When a new round opens, or the answer ends, anything left unticked is considered done.</p>
+        <p><strong>“Working…” text</strong>: in complex mode the AI writes live what it is doing (“Checking the syntax…”). It appears in the dropdown header next to the total time and as the label of its tools; if it does not write one, the app shows an automatic summary (“2 codes run, 3 files written…”).</p>
+        <p><strong>The mode is remembered per conversation</strong>: once activated, the following answers of that chat keep using the complex-mode prompt (it can still answer a simple question directly).</p>
+        <p><strong>Time and tokens</strong>: each round shows its time and the tokens spent: <strong>↑ upload</strong> (sum of all requests of the round; it includes the memory and history that are sent again) and <strong>↓ download</strong> (sum of all model answers of the round, including those that only ask for tools). Under the answer you see the total of the whole answer. They are shown in k (thousands) or M (millions); below one thousand, the exact number. If the provider does not return the count it is estimated (~ before the number). The memory row included in the prompt shows no time or tokens because it is not a request to the model.</p>
+        <p><strong>Turning it off</strong>: in Settings → Parameters → <em>AI tools</em>, the <em>Show response progress</em> option (the “?” brings you here). Without it the complex mode does not exist: the AI does not receive that part of the prompt, does not create lists, does not tick steps and does not make extra requests to organise the work; it can still answer directly and use tools. <strong>It saves tokens and requests</strong> (the prompt is shorter and each long job costs less); useful with free models that have strict limits. In return you see less detail of the progress in long jobs.</p>
+      </div>
+    </section>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacidad — Launchpad</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="legal.css" />
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../">← Launchpad</a>
+    <h1>Política de privacidad</h1>
+    <p class="meta">Última actualización: 12 de noviembre de 2026 · Producto: Launchpad</p>
+
+    <div class="note">
+      <p>Este documento describe el tratamiento de datos en una instancia de Launchpad (página de inicio personal con Google y Drive). El responsable del tratamiento es el <strong>operador de la instancia</strong> donde está instalada la aplicación (el titular del dominio y del hosting).</p>
+    </div>
+
+    <h2>1. Responsable y ámbito</h2>
+    <p>Launchpad es software de panel personal. Cada despliegue lo opera quien lo instala y mantiene. Esta política se aplica al uso de esa instancia (landing pública y panel autenticado), no a los productos de Google ni a otros sitios a los que enlaces desde el panel.</p>
+    <p>Google trata los datos de tu cuenta y de Drive según sus propias políticas cuando autorizas el acceso OAuth.</p>
+
+    <h2>2. Datos que se tratan</h2>
+
+    <h3>2.1 Cuenta Google (inicio de sesión)</h3>
+    <p>Al entrar con Google OAuth se obtienen, como mínimo:</p>
+    <ul>
+      <li>Identificador estable de cuenta (<code>sub</code>).</li>
+      <li>Nombre para mostrar.</li>
+      <li>Correo electrónico.</li>
+      <li>URL de foto de perfil (si Google la facilita).</li>
+    </ul>
+    <p>Estos datos se usan para autenticarte, asociar tu panel a tu usuario y, si activas avisos por correo de alarmas, enviar mensajes a la dirección de tu cuenta.</p>
+
+    <h3>2.2 Configuración y contenido del panel</h3>
+    <p>Se almacenan en el servidor, en una carpeta asociada a tu usuario, entre otros:</p>
+    <ul>
+      <li>Secciones, atajos (enlaces e iconos), grupos de apertura, elementos fijados.</li>
+      <li>Historial y contadores de uso orientados a “más usados” y estadísticas del panel.</li>
+      <li>Preferencias de interfaz (tema, pestañas visibles, atajos de teclado, iconos de carpetas, etc.).</li>
+      <li>Datos de herramientas: alarmas (hora, etiqueta, repetición o fecha, sonido, opciones de correo y zona horaria), preferencias del reloj/temporizador y estado de la calculadora si los utilizas.</li>
+    </ul>
+
+    <h3>2.3 Google Drive (solo si concedes el permiso)</h3>
+    <p>Con el alcance de Drive autorizado, la instancia puede, <strong>cuando tú lo solicitas</strong>:</p>
+    <ul>
+      <li>Listar carpetas y archivos, previsualizar, descargar o exportar contenido.</li>
+      <li>Subir archivos, crear carpetas, renombrar, mover y enviar a la papelera de Drive.</li>
+      <li>Preparar descargas ZIP temporales en el servidor (el fichero se elimina tras la descarga o tras un tiempo limitado).</li>
+      <li>Guardar iconos de atajos en una carpeta de tu Drive (<code>Launchpad/Link Icons</code>), si usas esa función.</li>
+    </ul>
+    <p>Los archivos de Drive siguen siendo tuyos y permanecen en Google. Launchpad no indexa tu Drive de forma masiva ni lo usa para publicidad.</p>
+
+    <h3>2.4 Zona horaria</h3>
+    <p>El navegador puede detectar automáticamente tu zona IANA (p. ej. <code>Europe/Madrid</code>, <code>Asia/Shanghai</code>) y guardarla en tus preferencias y, al crear alarmas, junto a cada alarma. Sirve para calcular disparos y el texto de los correos de aviso en tu hora local.</p>
+
+    <h3>2.5 Correos de aviso de alarmas</h3>
+    <p>Si activas el aviso por correo en una alarma de una sola vez (o con fecha), un proceso programado (cron) puede enviar un mensaje desde el buzón configurado por el operador (p. ej. dirección no-reply del dominio de la instancia) a tu correo de Google, con el título y la hora de la alarma. No se usa con fines comerciales.</p>
+
+    <h3>2.6 Sesión y almacenamiento local</h3>
+    <ul>
+      <li><strong>Cookie de sesión</strong> (p. ej. <code>LPSESSID</code>): necesaria para mantener el acceso al panel. Es de sesión/uso esencial, con atributos de seguridad cuando el sitio se sirve por HTTPS.</li>
+      <li><strong>Almacenamiento del navegador</strong> (<code>localStorage</code> u similar): preferencias de interfaz, reanudación de trabajos ZIP u otros estados locales de la app. No sustituye al perfil del servidor.</li>
+    </ul>
+
+    <h3>2.7 Métricas agregadas</h3>
+    <p>La landing y el panel pueden registrar contadores <strong>anónimos y agregados</strong> (visitas, clics en llamadas a la acción, secciones vistas, promedios de tiempo hasta ciertas acciones). No se asocian a tu nombre, correo ni contenido del panel con fines de publicidad conductual.</p>
+
+    <h3>2.8 Tokens de Google</h3>
+    <p>Los tokens de acceso y actualización de OAuth se guardan en el servidor de la instancia de forma cifrada en reposo (p. ej. AES-GCM con clave del operador). Permiten llamar a las APIs de Google en tu nombre mientras la autorización siga vigente.</p>
+
+    <h2>3. Finalidades y base del tratamiento</h2>
+    <table>
+      <thead>
+        <tr><th>Finalidad</th><th>Base habitual</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Autenticación y mantenimiento de la sesión</td><td>Ejecución del servicio que solicitas / medidas precontractuales</td></tr>
+        <tr><td>Guardar y mostrar tu panel, alarmas y preferencias</td><td>Ejecución del servicio</td></tr>
+        <tr><td>Operaciones sobre Drive que inicias tú</td><td>Ejecución del servicio y consentimiento OAuth ante Google</td></tr>
+        <tr><td>Correos de aviso de alarmas (si los activas)</td><td>Ejecución del servicio a tu solicitud</td></tr>
+        <tr><td>Métricas agregadas de producto</td><td>Interés legítimo del operador en mejorar el servicio, minimizando datos</td></tr>
+        <tr><td>Seguridad, prevención de abuso y registro técnico de errores</td><td>Interés legítimo / obligación de mantener el servicio seguro</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Conservación</h2>
+    <ul>
+      <li><strong>Datos del panel y perfil:</strong> mientras mantengas la cuenta en uso en la instancia o hasta que borres los datos o el operador elimine la cuenta según su política de retención.</li>
+      <li><strong>Tokens OAuth:</strong> mientras la autorización sea válida o hasta que cierres sesión, borres datos o revokes el acceso en Google.</li>
+      <li><strong>ZIP temporales:</strong> se eliminan al confirmarse la descarga o tras un plazo corto (del orden de minutos u horas, no indefinido).</li>
+      <li><strong>Sesión:</strong> hasta que caduque o cierres sesión.</li>
+      <li><strong>Métricas agregadas:</strong> sin identificadores personales; se conservan de forma acumulada según la configuración de la instancia.</li>
+    </ul>
+
+    <h2>5. Destinatarios y encargados</h2>
+    <ul>
+      <li><strong>Google:</strong> autenticación OAuth y, si aplica, API de Drive, según los permisos que concedas.</li>
+      <li><strong>Proveedor de hosting y correo (SMTP):</strong> infraestructura donde corre la instancia y, si usas avisos por correo, el envío de mensajes.</li>
+      <li><strong>Operador de la instancia:</strong> acceso técnico a servidores, copias de seguridad y configuración (incluidos secretos fuera del directorio público).</li>
+    </ul>
+    <p>No se venden datos personales. No se ceden a terceros para su propia publicidad.</p>
+
+    <h2>6. Transferencias internacionales</h2>
+    <p>Google y, según el proveedor de hosting o correo, pueden tratar datos en servidores fuera del Espacio Económico Europeo. En ese caso se aplican las salvaguardas que ofrezca cada proveedor (p. ej. cláusulas tipo o marco de adecuación vigente).</p>
+
+    <h2>7. Tus derechos</h2>
+    <p>Según la normativa aplicable (p. ej. RGPD en la UE), puedes solicitar acceso, rectificación, supresión, limitación, oposición o portabilidad de los datos que la instancia conserve sobre ti, y reclamar ante la autoridad de control competente.</p>
+    <p>En el propio producto puedes:</p>
+    <ul>
+      <li>Usar la función de borrado de datos del panel (si está disponible), que elimina o restablece los datos almacenados de tu usuario en la instancia.</li>
+      <li>Cerrar sesión.</li>
+      <li>Revocar el acceso de la aplicación en tu <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">cuenta de Google (permisos de terceros)</a>.</li>
+    </ul>
+
+    <h2>8. Seguridad</h2>
+    <p>Medidas previstas en un despliegue correcto incluyen HTTPS en producción, cookie de sesión segura, tokens cifrados en reposo, secretos fuera del directorio web público, cabeceras de seguridad y control de acceso por usuario. Ningún sistema es invulnerable; el operador debe mantener actualizado el software y las claves.</p>
+
+    <h2>9. Menores</h2>
+    <p>El servicio no está dirigido a menores de 14 años (o la edad mínima que exija tu jurisdicción para el consentimiento digital). Si eres padre/madre o tutor y crees que un menor ha enviado datos, contacta con el operador de la instancia.</p>
+
+    <h2>10. Cambios</h2>
+    <p>Esta política puede actualizarse para reflejar cambios del producto o de la ley. La fecha de “última actualización” figura al inicio. El uso continuado tras un cambio relevante implica que has podido revisar la nueva versión publicada en esta URL.</p>
+
+    <h2>11. Contacto</h2>
+    <p>Para ejercer derechos o consultas de privacidad sobre esta instancia, contacta con quien administra el dominio y el hosting donde está instalado Launchpad (el mismo responsable del sitio desde el que accedes al panel).</p>
+
+    <p class="meta meta-end">Documento complementario: <a href="terms.html">Términos de uso</a>.</p>
+  </div>
+
+<script src="privacy.js"></script>
+
+</body>
+</html>

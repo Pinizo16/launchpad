@@ -1,0 +1,21 @@
+# Secretos y configuración real (nunca al repo)
+private/
+.env
+.env.*
+*.secret
+
+# Dependencias y builds
+node_modules/
+vendor/
+
+# Logs y temporales
+*.log
+*.tmp
+*.sqlite
+*.db
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

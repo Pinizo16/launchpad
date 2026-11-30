@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Archivos — Launchpad" data-title-en="Help — Files — Launchpad">Ayuda — Archivos — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+            <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" class="active" data-i18n-es>Archivos</a><a href="files.html" class="active" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Archivos</h1>
+    <h1 data-i18n-en>Files</h1>
+    <div data-i18n-es>
+
+      <p>La pestaña <strong>Archivos</strong> es un explorador de tu Google Drive dentro de Launchpad.</p>
+
+      <h2>Navegación</h2>
+      <ul>
+        <li>Haz clic en una carpeta para entrar. La ruta (migas de pan) te permite subir de nivel.</li>
+        <li><kbd>Backspace</kbd> sube a la carpeta padre.</li>
+        <li>Busca en la carpeta actual con el campo de búsqueda.</li>
+        <li>Ordena por nombre, fecha de modificación o tamaño.</li>
+        <li>Actualiza la vista con el botón de refrescar si cambiaste algo fuera de Launchpad.</li>
+      </ul>
+
+      <h2>Acciones</h2>
+      <ul>
+        <li><strong>Subir:</strong> elige archivos del ordenador o arrástralos a la zona de drop. Se suben a la carpeta actual de Drive.</li>
+        <li><strong>Nueva carpeta:</strong> crea una carpeta vacía en la ubicación actual.</li>
+        <li><strong>Abrir / Vista previa:</strong> abre el archivo o muestra una vista previa cuando el tipo lo permite.</li>
+        <li><strong>Descargar:</strong>
+          <ul>
+            <li>Un solo archivo se descarga tal cual.</li>
+            <li>Varios archivos o una carpeta se empaquetan en un <strong>ZIP</strong> en el servidor y luego se descargan.</li>
+            <li>Si el contenido es pesado, la creación del ZIP puede tardar <strong>varios minutos</strong>; no cierres la pestaña hasta que termine.</li>
+          </ul>
+        </li>
+        <li><strong>Renombrar:</strong> cambia el nombre del archivo o carpeta seleccionado.</li>
+        <li><strong>Eliminar:</strong> mueve a la papelera de Drive (o elimina según los permisos de la instancia).</li>
+        <li><strong>Seleccionar todos / Quitar selección:</strong> gestiona la selección múltiple para acciones en lote.</li>
+        <li><strong>Más acciones (⋮):</strong> el botón de tres puntos de cada archivo abre un menú con <em>Convertir a…</em>, <em>Comprimir…</em> y <em>Reducir resolución…</em> (imágenes y vídeos), además de abrir, descargar, renombrar y eliminar.</li>
+      </ul>
+
+      <h2>Convertir, comprimir y reducir resolución</h2>
+      <p>Las tres opciones <strong>crean una copia</strong>; el archivo original no se modifica. Verás el progreso abajo a la derecha (el mismo sitio donde aparece la preparación de un ZIP para descargar) y puedes seguir usando la aplicación, pero no cierres la pestaña hasta que termine.</p>
+      <ul>
+        <li><strong>Convertir:</strong> imágenes (PNG, JPG, ICO, WebP, BMP, GIF, y a PDF), vídeo (MP4, MOV, AVI, WebM; también extraer audio MP3/WAV/M4A o crear un GIF), audio (MP3, WAV, M4A, OGG, FLAC) y documentos (PDF, DOCX, TXT, ODT, HTML; los documentos también pueden pasar a PNG/JPG, solo la primera página). Los documentos de Google (Docs, Hojas, Presentaciones) se exportan a DOCX/XLSX/PPTX/PDF…</li>
+        <li><strong>Comprimir:</strong> reduce el peso <strong>sin cambiar la resolución</strong> (en imágenes y vídeos solo se recodifica con menos calidad). Tres niveles: suave, equilibrada y máxima. Otros tipos de archivo se empaquetan en un ZIP. Si el archivo ya está muy optimizado, se avisa y no se crea ninguna copia.</li>
+        <li><strong>Reducir resolución</strong> (imágenes y vídeos): aparece una <strong>previsualización</strong> con la relación de aspecto del original (rectángulo discontinuo) y del resultado (rectángulo azul), con el ancho y el alto en píxeles. Ancho y alto van enlazados: al cambiar uno, el otro se ajusta para mantener la proporción. También hay valores rápidos (75 %, 50 %, 25 % o 720p, 480p…). Nunca amplía.</li>
+        <li><strong>Reducir calidad de audio</strong> (MP3, M4A, OGG): sin previsualización; eliges los <strong>kbps</strong> (320, 256, 192, 160, 128, 96, 64 u otro valor entre 32 y 320). Si el audio ya tiene un bitrate igual o menor, se avisa y no se crea copia. WAV y FLAC no tienen pérdida: conviértelos a MP3 o M4A.</li>
+        <li><strong>Varios archivos y carpetas a la vez:</strong> selecciónalos y usa <em>Convertir a…</em> o <em>Comprimir…</em> en la barra de selección. Las carpetas se recorren por dentro y conservan su estructura. Todo el resultado va a una <strong>carpeta nueva</strong> dentro de la carpeta actual: <em>comprimidos</em> (o <em>convertidos</em>); si ya existe, <em>comprimidos (2)</em>, <em>comprimidos (3)</em>… Se procesan hasta 300 archivos por lote, de dos en dos.</li>
+        <li><strong>Convertir varios a un mismo formato:</strong> no hace falta que todos tengan el mismo formato de origen; cada formato de destino indica cuántos archivos lo admiten (por ejemplo <em>JPG 4/6</em>: PNG, PDF y HTML pueden pasar a JPG). Los que no se pueden convertir se omiten y se te dice cuántos.</li>
+        <li><strong>Resumen del lote:</strong> la tarjeta de progreso muestra cuántos archivos se completaron, cuáles se omitieron (por ejemplo, «ya está muy optimizado») y cuáles fallaron, con el motivo. Si se cancela, lo ya creado se queda en Drive.</li>
+        <li><strong>La copia nueva</strong> (archivo o carpeta) aparece resaltada en azul con botones grandes de <em>Descargar</em> y <em>Eliminar</em>. Al salir de la pestaña Archivos y volver, se ve como cualquier otro elemento.</li>
+        <li>Qué conversiones hay depende del servidor: las opciones no disponibles aparecen desactivadas y el motivo se muestra al pasar el ratón.</li>
+      </ul>
+
+      <h2>Permisos</h2>
+      <ul>
+        <li>Solo ves lo que permiten los scopes de Google concedidos al iniciar sesión.</li>
+        <li>Si la lista está vacía o falla, reconecta Google o comprueba que la Drive API esté habilitada en el proyecto de Cloud Console del operador de la instancia.</li>
+      </ul>
+
+    </div>
+    <div data-i18n-en>
+
+      <p>The <strong>Files</strong> tab is a Google Drive browser inside Launchpad.</p>
+
+      <h2>Navigation</h2>
+      <ul>
+        <li>Click a folder to enter. The breadcrumb trail lets you go up.</li>
+        <li><kbd>Backspace</kbd> goes to the parent folder.</li>
+        <li>Search in the current folder.</li>
+        <li>Sort by name, modified date or size.</li>
+        <li>Refresh if you changed something outside Launchpad.</li>
+      </ul>
+
+      <h2>Actions</h2>
+      <ul>
+        <li><strong>Upload:</strong> pick files from your computer or drag them onto the drop zone. They go into the current Drive folder.</li>
+        <li><strong>New folder:</strong> creates an empty folder in the current location.</li>
+        <li><strong>Open / Preview:</strong> opens the file or shows a preview when the type allows it.</li>
+        <li><strong>Download:</strong>
+          <ul>
+            <li>A single file downloads as-is.</li>
+            <li>Multiple files or a folder are packed into a <strong>ZIP</strong> on the server and then downloaded.</li>
+            <li>If the content is large, building the ZIP can take <strong>several minutes</strong>; do not close the tab until it finishes.</li>
+          </ul>
+        </li>
+        <li><strong>Rename:</strong> changes the name of the selected file or folder.</li>
+        <li><strong>Delete:</strong> moves to Drive trash (or deletes, depending on instance permissions).</li>
+        <li><strong>Select all / Clear selection:</strong> manage multi-select for batch actions.</li>
+        <li><strong>More actions (⋮):</strong> the three-dot button on each file opens a menu with <em>Convert to…</em>, <em>Compress…</em> and <em>Reduce resolution…</em> (images and videos), plus open, download, rename and delete.</li>
+      </ul>
+
+      <h2>Convert, compress and reduce resolution</h2>
+      <p>All three options <strong>create a copy</strong>; the original file is not modified. Progress is shown at the bottom right (the same place where the “preparing ZIP” notice appears) and you can keep using the app, but do not close the tab until it finishes.</p>
+      <ul>
+        <li><strong>Convert:</strong> images (PNG, JPG, ICO, WebP, BMP, GIF, and to PDF), video (MP4, MOV, AVI, WebM; also extract MP3/WAV/M4A audio or make a GIF), audio (MP3, WAV, M4A, OGG, FLAC) and documents (PDF, DOCX, TXT, ODT, HTML; documents can also become PNG/JPG, first page only). Google files (Docs, Sheets, Slides) are exported to DOCX/XLSX/PPTX/PDF…</li>
+        <li><strong>Compress:</strong> reduces file size <strong>without changing the resolution</strong> (images and videos are only re-encoded at lower quality). Three levels: light, balanced and maximum. Other file types are packed into a ZIP. If the file is already well optimised you are told and no copy is created.</li>
+        <li><strong>Reduce resolution</strong> (images and videos): a <strong>preview</strong> shows the aspect ratio of the original (dashed rectangle) and of the result (blue rectangle), with width and height in pixels. Width and height are linked: changing one adjusts the other to keep the proportion. There are also quick values (75%, 50%, 25% or 720p, 480p…). It never upscales.</li>
+        <li><strong>Reduce audio quality</strong> (MP3, M4A, OGG): no preview; you choose the <strong>kbps</strong> (320, 256, 192, 160, 128, 96, 64 or any value from 32 to 320). If the audio already has an equal or lower bitrate you are told and no copy is created. WAV and FLAC are lossless: convert them to MP3 or M4A.</li>
+        <li><strong>Several files and folders at once:</strong> select them and use <em>Convert to…</em> or <em>Compress…</em> in the selection bar. Folders are scanned inside and keep their structure. All results go into a <strong>new folder</strong> inside the current one: <em>compressed</em> (or <em>converted</em>); if it already exists, <em>compressed (2)</em>, <em>compressed (3)</em>… Up to 300 files per batch are processed, two at a time.</li>
+        <li><strong>Converting several files to one format:</strong> the files do not need to share the same source format; each target format shows how many files support it (for example <em>JPG 4/6</em>: PNG, PDF and HTML can become JPG). Files that cannot be converted are skipped and you are told how many.</li>
+        <li><strong>Batch summary:</strong> the progress card shows how many files completed, which were skipped (for example, “already well optimised”) and which failed, with the reason. If you cancel, what was already created stays in Drive.</li>
+        <li><strong>The new copy</strong> (file or folder) appears highlighted in blue with large <em>Download</em> and <em>Delete</em> buttons. When you leave the Files tab and come back, it looks like any other item.</li>
+        <li>Available conversions depend on the server: unavailable options are greyed out and the reason is shown on hover.</li>
+      </ul>
+
+      <h2>Permissions</h2>
+      <ul>
+        <li>You only see what the Google scopes granted at sign-in allow.</li>
+        <li>If the list is empty or fails, reconnect Google or check that the Drive API is enabled in the instance operator’s Cloud Console project.</li>
+      </ul>
+
+    </div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

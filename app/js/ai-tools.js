@@ -1,0 +1,206 @@
+/**
+ * Launchpad — Herramientas que la IA puede pedir (ver ai-protocol.js).
+ *   js        → sandbox/sandbox.html (iframe sin allow-same-origin, Worker, sin red, 5 s). Confirmación opcional.
+ *   wikidata  → servidor (ai/wikidata): host fijo, caché 1 h, límite por usuario.
+ *   files     → servidor (ai/files): proxy a Google Drive, solo la carpeta del chat actual.
+ *   web       → servidor (ai/web): búsqueda actual (noticias/web) y lectura de páginas; solo https público.
+ *   memory    → servidor (ai/memory): proxy a Launchpad/AI/memory.json en Drive (memoria global).
+ *   documentation → local (js/ai-docs.js): manual de las herramientas para la IA; solo lectura, sin red.
+ * LPAITools.run({name, body}, ctx) → { ok, output, ms }
+ *   ctx = { post, lang, chatId, confirmJs(code)→Promise<bool>, confirmClear()→Promise<bool>, recall?:bool }
+ * Los argumentos del modelo se validan y se filtran por lista blanca: el modelo nunca fija chatId, IDs de Drive,
+ * rutas absolutas ni la confirmación de «clear».
+ */
+(function () {
+  'use strict';
+  var MAX_OUT = 4000;
+  var MAX_OUT_FILES_READ = 31000;
+  var MAX_OUT_WEB = 7500;
+  var MAX_OUT_DOCS = 24000;
+  var frame = null, ready = null, seq = 0;
+  var pending = {};
+
+  function cut(s, n) { s = String(s == null ? '' : s); n = n || MAX_OUT; return s.length > n ? s.slice(0, n) + '\n…[truncated]' : s; }
+
+  window.addEventListener('message', function (ev) {
+    var d = ev.data;
+    if (!d || d.source !== 'lp-ai-sandbox' || !frame || ev.source !== frame.contentWindow) return;
+    if (d.ready && pending.__ready) { pending.__ready(); return; }
+    var cb = pending[d.id];
+    if (cb) { delete pending[d.id]; cb(d); }
+  });
+
+  function ensureFrame() {
+    if (ready) return ready;
+    ready = new Promise(function (resolve, reject) {
+      var f = document.createElement('iframe');
+      f.setAttribute('sandbox', 'allow-scripts');
+      f.setAttribute('aria-hidden', 'true');
+      f.tabIndex = -1;
+      f.className = 'ai-sandbox-frame';
+      var t = setTimeout(function () { ready = null; try { f.remove(); } catch (_) { /* noop */ } frame = null; reject(new Error('The JavaScript sandbox could not start (blocked or unavailable).')); }, 6000);
+      pending.__ready = function () { clearTimeout(t); delete pending.__ready; resolve(f); };
+      f.src = 'sandbox/sandbox.html';
+      frame = f;
+      document.body.appendChild(f);
+    });
+    return ready;
+  }
+
+  async function runJs(code, ctx) {
+    code = String(code == null ? '' : code);
+    if (!code.trim()) return { ok: false, output: 'Error: empty code.' };
+    if (ctx.confirmJs) {
+      var okRun = false;
+      try { okRun = await ctx.confirmJs(code); } catch (_) { okRun = false; }
+      if (!okRun) return { ok: false, output: 'user declined', declined: true };
+    }
+    var f;
+    try { f = await ensureFrame(); } catch (e) { return { ok: false, output: 'Error: ' + e.message }; }
+    var id = ++seq;
+    var d = await new Promise(function (resolve) {
+      var t = setTimeout(function () { delete pending[id]; resolve({ ok: false, error: 'The sandbox did not answer.' }); }, 12000);
+      pending[id] = function (r) { clearTimeout(t); resolve(r); };
+      f.contentWindow.postMessage({ id: id, code: code, timeout: 5000 }, '*');
+    });
+    var out = (d.logs || []).join('\n');
+    if (d.ok && d.ret != null) out += (out ? '\n' : '') + '=> ' + d.ret;
+    if (!d.ok) out += (out ? '\n' : '') + 'Error: ' + (d.error || 'unknown error');
+    return { ok: !!d.ok, output: cut(out || '(no output)', MAX_OUT) };
+  }
+
+  /** JSON de argumentos del modelo → objeto (o mensaje de error). */
+  function parseArgs(body) {
+    var t = String(body == null ? '' : body).trim();
+    var o;
+    try { o = JSON.parse(t); } catch (e) { return { err: 'Error: invalid JSON arguments (' + (e && e.message ? e.message : 'parse error') + '). Send one JSON object; escape quotes and newlines inside strings.' }; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return { err: 'Error: the arguments must be a JSON object.' };
+    return { args: o };
+  }
+  function pick(o, keys) { var r = {}; keys.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; }); return r; }
+
+  async function server(ctx, route, payload, maxOut) {
+    try {
+      var r = await ctx.post(route, payload);
+      if (r && typeof r.text === 'string') return { ok: r.ok !== false, output: cut(r.text, maxOut || MAX_OUT) };
+      return { ok: false, output: 'Error: empty answer from the server.' };
+    } catch (e) {
+      return { ok: false, output: 'Error: ' + (e && e.message ? e.message : 'the request failed') + (route === 'ai/files' || route === 'ai/memory' ? '. If this was a write, its result is unknown: check the state before repeating it.' : '') };
+    }
+  }
+
+  async function runWikidata(body, ctx) {
+    var p = parseArgs(body);
+    if (p.err) {
+      // tolerancia: texto plano = consulta
+      var plain = String(body || '').trim();
+      if (!plain || plain[0] === '{') return { ok: false, output: p.err };
+      p = { args: { query: plain } };
+    }
+    var a = p.args;
+    var q = String(a.query != null ? a.query : (a.entity != null ? a.entity : '')).trim();
+    if (!q) return { ok: false, output: 'Error: "query" is required.' };
+    if (a.properties != null && !Array.isArray(a.properties)) return { ok: false, output: 'Error: "properties" must be an array of strings.' };
+    var lang = a.language === 'es' ? 'es' : (a.language === 'en' ? 'en' : ctx.lang());
+    return server(ctx, 'ai/wikidata', { query: q, language: lang, properties: (a.properties || []).map(String).slice(0, 8) }, 2000);
+  }
+
+  var FILE_ACTIONS = ['list', 'read', 'write', 'append', 'mkdir', 'delete', 'rename', 'exists'];
+  async function runFiles(body, ctx) {
+    if (ctx.private) return { ok: false, output: 'Error: the files tool is disabled in a private chat (nothing is saved).' };
+    if (!ctx.chatId) return { ok: false, output: 'Error: no active chat.' };
+    var p = parseArgs(body);
+    if (p.err) return { ok: false, output: p.err };
+    var a = pick(p.args, ['action', 'path', 'content', 'to']);
+    if (FILE_ACTIONS.indexOf(a.action) < 0) return { ok: false, output: 'Error: "action" must be one of ' + FILE_ACTIONS.join(', ') + '.' };
+    if (a.path != null && typeof a.path !== 'string') return { ok: false, output: 'Error: "path" must be a string.' };
+    if ((a.action === 'write' || a.action === 'append') && typeof a.content !== 'string') return { ok: false, output: 'Error: "content" (string) is required for ' + a.action + '.' };
+    if (a.action === 'rename' && typeof a.to !== 'string') return { ok: false, output: 'Error: "to" (string) is required for rename.' };
+    if (a.action !== 'list' && a.action !== 'exists' && !String(a.path || '').trim()) return { ok: false, output: 'Error: "path" is required for ' + a.action + '.' };
+    return server(ctx, 'ai/files', { chatId: ctx.chatId, args: a }, a.action === 'read' ? MAX_OUT_FILES_READ : MAX_OUT);
+  }
+
+  async function runWeb(body, ctx) {
+    var p = parseArgs(body);
+    if (p.err) {
+      // tolerancia: texto plano = búsqueda; URL suelta = lectura
+      var plain = String(body || '').trim();
+      if (!plain || plain[0] === '{') return { ok: false, output: p.err };
+      p = { args: /^https:\/\//i.test(plain) ? { action: 'fetch', url: plain } : { action: 'search', query: plain } };
+    }
+    var a = pick(p.args, ['action', 'query', 'type', 'language', 'limit', 'url', 'offset']);
+    if (!a.action) a.action = a.url ? 'fetch' : 'search';
+    if (a.action !== 'search' && a.action !== 'fetch') return { ok: false, output: 'Error: "action" must be "search" or "fetch".' };
+    if (a.action === 'search') {
+      if (typeof a.query !== 'string' || !a.query.trim()) return { ok: false, output: 'Error: "query" (string) is required for search.' };
+      if (a.type != null && a.type !== 'web' && a.type !== 'news') return { ok: false, output: 'Error: "type" must be "web" or "news".' };
+      a.language = a.language === 'en' ? 'en' : (a.language === 'es' ? 'es' : ctx.lang());
+    } else {
+      if (typeof a.url !== 'string' || !/^https?:\/\//i.test(a.url.trim())) return { ok: false, output: 'Error: "url" must be a full https:// address.' };
+      a.url = a.url.trim();
+    }
+    if (a.limit != null) a.limit = Math.max(1, Math.min(8, parseInt(a.limit, 10) || 6));
+    if (a.offset != null) a.offset = Math.max(0, parseInt(a.offset, 10) || 0);
+    return server(ctx, 'ai/web', { args: a }, MAX_OUT_WEB);
+  }
+
+  var MEM_ACTIONS = ['list', 'search', 'add', 'update', 'delete', 'clear'];
+  async function runMemory(body, ctx, opts) {
+    var p = parseArgs(body);
+    if (p.err) return { ok: false, output: p.err };
+    var a = pick(p.args, ['action', 'id', 'query', 'category', 'title', 'content', 'tags']);
+    if (MEM_ACTIONS.indexOf(a.action) < 0) return { ok: false, output: 'Error: "action" must be one of ' + MEM_ACTIONS.join(', ') + '.' };
+    if (a.tags != null && !Array.isArray(a.tags)) return { ok: false, output: 'Error: "tags" must be an array of strings.' };
+    if (ctx.private && a.action !== 'list' && a.action !== 'search') return { ok: false, output: 'Error: memory changes are disabled in a private chat (nothing is saved).' };
+    var confirmed = false;
+    if (a.action === 'clear') {
+      // «clear» solo se ejecuta si la persona lo confirma en un diálogo: el modelo no puede saltarse este paso
+      try { confirmed = ctx.confirmClear ? await ctx.confirmClear() : false; } catch (_) { confirmed = false; }
+      if (!confirmed) return { ok: false, output: 'user declined' };
+    }
+    return server(ctx, 'ai/memory', { args: a, confirmed: confirmed, recall: !!(opts && opts.recall) }, MAX_OUT);
+  }
+
+  /** documentation: {"topic":"files.write"} → texto del manual (local, sin red). */
+  async function runDocumentation(body) {
+    if (!window.LPAIDocs) return { ok: false, output: 'Error: the documentation is not available.' };
+    var p = parseArgs(body);
+    var topic;
+    if (p.err) {
+      // tolerancia: texto plano = tema
+      var plain = String(body || '').trim();
+      if (!plain || plain[0] === '{') return { ok: false, output: p.err };
+      topic = plain;
+    } else {
+      topic = p.args.topic != null ? p.args.topic : (p.args.name != null ? p.args.name : p.args.tool);
+    }
+    var r = window.LPAIDocs.lookup(topic);
+    return { ok: r.ok, output: cut(r.text, MAX_OUT_DOCS) };
+  }
+
+  async function run(call, ctx) {
+    var t0 = Date.now(); var r;
+    try {
+      if (call.name === 'js') r = await runJs(call.body, ctx);
+      else if (call.name === 'wikidata') r = await runWikidata(call.body, ctx);
+      else if (call.name === 'files') r = await runFiles(call.body, ctx);
+      else if (call.name === 'memory') r = await runMemory(call.body, ctx, { recall: call.recall });
+      else if (call.name === 'web') r = await runWeb(call.body, ctx);
+      else if (call.name === 'documentation') r = await runDocumentation(call.body);
+      else r = { ok: false, output: 'Error: unknown tool "' + call.name + '". Available tools: js, web, wikidata, files, memory, documentation.' };
+    } catch (e) { r = { ok: false, output: 'Error: ' + (e && e.message ? e.message : 'tool failure') }; }
+    r.ms = Date.now() - t0;
+    return r;
+  }
+
+  /** Memoria global compacta que se incluye en cada prompt. → { text, shown, total } | null */
+  async function memorySnapshot(ctx) {
+    try {
+      var r = await ctx.post('ai/memory', { args: { action: 'snapshot' }, recall: true });
+      if (!r || r.ok === false) return null;
+      return { text: String(r.text || ''), shown: r.shown | 0, total: r.total | 0 };
+    } catch (_) { return null; }
+  }
+
+  window.LPAITools = { memorySnapshot: memorySnapshot, run: run, NAMES: ['js', 'wikidata', 'files', 'memory', 'web', 'documentation'] };
+})();

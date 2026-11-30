@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Organización — Launchpad" data-title-en="Help — Organization — Launchpad">Ayuda — Organización — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+            <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" class="active" data-i18n-es>Organización</a><a href="clock.html" class="active" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Organización</h1>
+    <h1 data-i18n-en>Organization</h1>
+    <div data-i18n-es>
+
+      <p><strong>Organización</strong> reúne tres subpestañas: <strong>Inicio</strong> (planificador), <strong>Alarmas</strong> y <strong>Temporizador</strong> (cronómetro y cuenta atrás). Por defecto está activada en la barra lateral; puedes ocultarla en Ajustes.</p>
+
+      <h2 id="clock">Inicio (planificador)</h2>
+      <ul>
+        <li>A la izquierda ves el detalle del día elegido (hora y acción) y a la derecha el calendario del mes. Los días con excepción muestran su etiqueta (por ejemplo «boda»).</li>
+        <li>Cada día tiene <strong>acciones</strong> (con hora de inicio y fin, p. ej. «11:00–12:00 Trabajar») y <strong>descansos</strong> de duración fija (p. ej. «15' Descanso»). Cada bloque puede llevar un aviso (al empezar o minutos antes).</li>
+        <li>El <strong>lápiz</strong> activa el modo configuración. Elige las casillas que quieras (clic; Ctrl+clic para varias; Mayús+clic para un rango; o el botón «Selección múltiple» en móvil), edita el horario <strong>una vez</strong> y pulsa <strong>Aplicar</strong>.</li>
+        <li><strong>Patrón:</strong> se repite para siempre. Elige <em>Semana</em> (cada día de la semana, cada semana) o <em>Quincena</em> (2 semanas que se alternan; usa «Esta semana es la 1» para marcar cuál abre el ciclo). Las casillas que comparten patrón se marcan en azul claro.</li>
+        <li><strong>Excepción:</strong> cambia solo los días que elijas (vacaciones, un evento, un día libre). Gana siempre al patrón. Puedes ponerle etiqueta y marcarlo como «Libre».</li>
+        <li><strong>Avisos:</strong> se muestran como notificación del navegador (hay que dar permiso) y dentro de la app mientras Launchpad esté abierto, aunque estés en otra pestaña.</li>
+        <li><strong>Aviso por correo:</strong> el botón <em>Aviso por correo</em> (arriba del planificador) hace que, si una acción con aviso toca y <strong>Launchpad no está abierto</strong>, recibas un correo en la cuenta con la que iniciaste sesión. Solo incluye el título, la hora y la antelación de esa acción. No se envía si ya viste el aviso dentro de Launchpad, y cada aviso se envía una sola vez (si el envío falla se reintenta unas veces). Lo envía el servidor mediante una tarea programada (cron) que el administrador debe tener activa; llega con un margen aproximado de un minuto y requiere que el servidor tenga SMTP configurado.</li>
+        <li>Tus datos del planificador se guardan en tu cuenta del servidor.</li>
+      </ul>
+
+      <h2 id="alarms">Alarmas</h2>
+      <ul>
+        <li>Crea alarmas con hora, etiqueta opcional y repetición (una vez, diaria, días concretos, fecha concreta, etc.).</li>
+        <li>Activa o desactiva cada alarma sin borrarla.</li>
+        <li>Elige el sonido y el volumen desde el panel de alarmas.</li>
+        <li><strong>Sonido:</strong> los navegadores solo permiten que suene un audio después de que hayas interactuado con la página. Debajo de las alarmas verás si el sonido está listo; si no, pulsa <strong>Activar sonido</strong> (o <strong>Comprobar sonido</strong>) para desbloquearlo y oír una prueba. Si el navegador lo bloquea cuando suena una alarma, se muestra el aviso en pantalla indicándolo.</li>
+        <li><strong>Segundo plano:</strong> con Launchpad abierto, las alarmas suenan aunque estés en otra pestaña (un reloj auxiliar evita que el navegador las retrase). Si el aviso llega con menos de 10 minutos de retraso (p. ej. el equipo estuvo suspendido un momento) todavía suena; pasado ese tiempo solo verás el aviso de «alarma perdida».</li>
+        <li><strong>Limitación:</strong> con el navegador cerrado, la pestaña descartada por el sistema o el equipo suspendido <strong>no puede sonar ninguna alarma</strong>: ningún sitio web puede garantizarlo. Para esos casos usa el aviso por correo (alarmas puntuales) y deja Launchpad abierto. Al reabrirlo ves las alarmas perdidas recientes, sin duplicados.</li>
+        <li>Si tienes Launchpad abierto en varias pestañas, solo avisa una.</li>
+      </ul>
+
+      <h2 id="email">Aviso por correo</h2>
+      <p>En alarmas de <strong>una sola vez</strong> (o con fecha concreta) puedes activar <strong>Aviso por correo</strong>.</p>
+      <ul>
+        <li>Launchpad te enviará un correo a la cuenta con la que iniciaste sesión <strong>antes</strong> de que suene la alarma.</li>
+        <li>Puedes elegir las <strong>horas de antelación</strong> (por ejemplo 1 h, 3 h, 6 h, 12 h, 24 h…).</li>
+        <li>Sirve sobre todo si no vas a tener el navegador abierto a la hora de la alarma: el correo actúa como recordatorio externo.</li>
+        <li>En alarmas que se repiten cada día o ciertos días de la semana esta opción no aplica igual; el aviso por correo está pensado para alarmas puntuales.</li>
+        <li>El envío depende del correo del servidor de la instancia; si el operador no tiene SMTP configurado, el aviso puede no llegar.</li>
+      </ul>
+
+      <h2 id="stopwatch">Temporizador (cronómetro y cuenta atrás)</h2>
+      <ul>
+        <li><strong>Cronómetro:</strong> mide tiempos hacia adelante (con vueltas si la interfaz lo ofrece).</li>
+        <li><strong>Cuenta atrás:</strong> cuenta hasta cero y avisa al terminar. Se cambia entre ambos con el conmutador de la pestaña.</li>
+      </ul>
+
+    </div>
+    <div data-i18n-en>
+
+      <p><strong>Organization</strong> groups three sub-tabs: <strong>Home</strong> (planner), <strong>Alarms</strong> and <strong>Timer</strong> (stopwatch and countdown). It is on in the sidebar by default; you can hide it in Settings.</p>
+
+      <h2 id="clock">Home (planner)</h2>
+      <ul>
+        <li>On the left you see the details of the chosen day (time and action); on the right, the month calendar. Days with an exception show their label (e.g. “wedding”).</li>
+        <li>Each day has <strong>actions</strong> (with start and end time, e.g. “11:00–12:00 Work”) and fixed-length <strong>breaks</strong> (e.g. “15' Break”). Each block can have a reminder (at start or minutes before).</li>
+        <li>The <strong>pencil</strong> turns on configuration mode. Pick the cells you want (click; Ctrl+click for several; Shift+click for a range; or the “Multi-select” button on mobile), edit the schedule <strong>once</strong> and press <strong>Apply</strong>.</li>
+        <li><strong>Pattern:</strong> repeats forever. Choose <em>Week</em> (each weekday, every week) or <em>Fortnight</em> (2 alternating weeks; use “This week is week 1” to mark which one starts the cycle). Cells sharing the same pattern are shown in light blue.</li>
+        <li><strong>Exception:</strong> changes only the days you pick (holiday, an event, a day off). It always wins over the pattern. You can add a label and mark it as “Free”.</li>
+        <li><strong>Reminders:</strong> shown as a browser notification (permission required) and inside the app while Launchpad is open, even if you are on another tab.</li>
+        <li><strong>Email alerts:</strong> the <em>Email alerts</em> button (above the planner) makes Launchpad email the account you signed in with when an action with a reminder is due and <strong>Launchpad is not open</strong>. The email only contains that action's title, time and lead time. It is not sent if you already saw the alert inside Launchpad, and each alert is sent once (failed sends are retried a few times). The server sends it through a scheduled task (cron) the administrator must have enabled; it arrives within about a minute and requires SMTP on the server.</li>
+        <li>Your planner data is stored in your account on the server.</li>
+      </ul>
+
+      <h2 id="alarms">Alarms</h2>
+      <ul>
+        <li>Create alarms with time, optional label and repeat (once, daily, specific days, a specific date, etc.).</li>
+        <li>Enable or disable each alarm without deleting it.</li>
+        <li>Pick sound and volume from the alarms panel.</li>
+        <li><strong>Sound:</strong> browsers only allow audio to play after you have interacted with the page. Below the alarms you'll see whether sound is ready; if not, press <strong>Enable sound</strong> (or <strong>Check sound</strong>) to unlock it and hear a test. If the browser blocks audio when an alarm fires, the on-screen alert says so.</li>
+        <li><strong>Background:</strong> while Launchpad is open, alarms ring even if you're on another tab (a helper clock stops the browser from delaying them). If the alert arrives less than 10 minutes late (e.g. the computer was briefly asleep) it still rings; after that you only see the “missed alarm” notice.</li>
+        <li><strong>Limitation:</strong> with the browser closed, the tab discarded by the system or the computer asleep, <strong>no alarm can ring</strong>: no website can guarantee it. For those cases use email notice (one-time alarms) and keep Launchpad open. When you reopen it you see recently missed alarms, without duplicates.</li>
+        <li>If Launchpad is open in several tabs, only one of them alerts.</li>
+      </ul>
+
+      <h2 id="email">Email notice</h2>
+      <p>On <strong>one-time</strong> alarms (or alarms with a specific date) you can turn on <strong>Email notice</strong>.</p>
+      <ul>
+        <li>Launchpad will email the account you signed in with <strong>before</strong> the alarm rings.</li>
+        <li>You choose how many <strong>hours in advance</strong> (e.g. 1 h, 3 h, 6 h, 12 h, 24 h…).</li>
+        <li>Useful when the browser may not be open at alarm time: the email is an external reminder.</li>
+        <li>For daily or weekday-repeat alarms this option is not the main path; email notice is aimed at one-shot alarms.</li>
+        <li>Delivery depends on the instance server mail setup; if SMTP is not configured, the notice may not arrive.</li>
+      </ul>
+
+      <h2 id="stopwatch">Timer (stopwatch and countdown)</h2>
+      <ul>
+        <li><strong>Stopwatch:</strong> counts up (with laps if the UI offers them).</li>
+        <li><strong>Countdown:</strong> counts down to zero and notifies when it finishes. Switch between both with the toggle in the tab.</li>
+      </ul>
+
+    </div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>
