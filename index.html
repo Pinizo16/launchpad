@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Launchpad: atajos, grupos, IA, archivos y agenda en un solo panel." />
+  <title>Launchpad — Todo tu día en un solo panel</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/landing.css?v=d13b249904" />
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+  <header class="site-nav" id="siteNav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <img src="assets/logo.svg" width="32" height="32" alt="" />
+        <span>Launchpad</span>
+      </a>
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="#funciones" data-i18n="nav.features">Funciones</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" id="navSecondary" href="app/api/auth/login.php" data-i18n="nav.login">Entrar</a>
+        <a class="btn btn-primary" id="navCta" href="app/api/auth/login.php"><span class="cta-label" data-i18n="nav.start">Empezar</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <h1><span data-i18n="hero.t1">Todo tu día en</span> <span class="grad" data-i18n="hero.t2">un solo panel.</span></h1>
+        <p class="lede" data-i18n="hero.lede">Atajos, grupos, IA, archivos y agenda con tu cuenta de Google.</p>
+        <a class="btn btn-primary btn-lg" id="heroCta" href="app/api/auth/login.php">
+          <span class="material-symbols-outlined" aria-hidden="true">login</span>
+          <span class="cta-label" data-i18n="hero.cta">Empezar con Google</span>
+        </a>
+      </div>
+      <div class="hero-media">
+        <div class="hero-video-wrap">
+          <video class="hero-video" id="heroVideo" playsinline muted loop preload="metadata" aria-label="Launchpad"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FUNCIONES -->
+    <section class="showcase" id="funciones">
+      <div class="section-inner">
+        <h2 class="section-title" data-i18n="feat.title">Cinco pestañas. Cero vueltas.</h2>
+        <div class="tabs" role="tablist" aria-label="Launchpad">
+          <button type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-tab="home"><span class="material-symbols-outlined" aria-hidden="true">home</span><span data-i18n="tab.home">Inicio</span></button>
+          <button type="button" role="tab" id="tab-groups" aria-controls="panel-groups" aria-selected="false" tabindex="-1" data-tab="groups"><span class="material-symbols-outlined" aria-hidden="true">tab_group</span><span data-i18n="tab.groups">Grupos</span></button>
+          <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1" data-tab="ai"><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span><span data-i18n="tab.ai">IAs</span></button>
+          <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1" data-tab="files"><span class="material-symbols-outlined" aria-hidden="true">folder</span><span data-i18n="tab.files">Archivos</span></button>
+          <button type="button" role="tab" id="tab-org" aria-controls="panel-org" aria-selected="false" tabindex="-1" data-tab="org"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span data-i18n="tab.org">Organización</span></button>
+        </div>
+        <div class="stage">
+          <figure class="panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+            <img class="shot" data-shot="home" src="" width="1600" height="900" alt="" decoding="async" />
+            <figcaption data-i18n="cap.home">Tus sitios, a un clic.</figcaption>
+          </figure>
+          <figure class="panel" id="panel-groups" role="tabpanel" aria-labelledby="tab-groups" hidden>
+            <img class="shot" data-shot="groups" src="" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+            <figcaption data-i18n="cap.groups">Abre un grupo entero de golpe.</figcaption>
+          </figure>
+          <figure class="panel" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+            <img class="shot" data-shot="ai" src="" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+            <figcaption data-i18n="cap.ai">Una IA con memoria que busca y guarda por ti.</figcaption>
+          </figure>
+          <figure class="panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+            <img class="shot" data-shot="files" src="" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+            <figcaption data-i18n="cap.files">Tu Drive, junto a tus atajos.</figcaption>
+          </figure>
+          <figure class="panel" id="panel-org" role="tabpanel" aria-labelledby="tab-org" hidden>
+            <img class="shot" data-shot="org" src="" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+            <figcaption data-i18n="cap.org">Tu agenda y tus avisos, siempre a mano.</figcaption>
+          </figure>
+        </div>
+        <ul class="chips">
+          <li><span class="material-symbols-outlined" aria-hidden="true">search</span><span data-i18n="chip.search">Búsqueda global · Ctrl K</span></li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">keyboard</span><span data-i18n="chip.keys">Atajos de teclado</span></li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">contrast</span><span data-i18n="chip.theme">Oscuro y claro</span></li>
+          <li><span class="material-symbols-outlined" aria-hidden="true">translate</span><span data-i18n="chip.lang">Español e inglés</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. CTA FINAL -->
+    <section class="section-cta" id="empezar">
+      <div class="cta-card">
+        <h2 data-i18n="cta.t">Empieza hoy.</h2>
+        <a class="btn btn-primary btn-lg" id="finalCta" href="app/api/auth/login.php">
+          <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+          <span class="cta-label" data-i18n="cta.btn">Empezar con Google</span>
+        </a>
+      </div>
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" width="24" height="24" alt="" />
+          <span>Launchpad</span>
+        </div>
+        <div class="footer-links">
+          <a href="docs/privacy.html" data-i18n="footer.privacy">Privacidad</a>
+          <a href="docs/terms.html" data-i18n="footer.terms">Términos</a>
+          <a href="app/api/auth/login.php" id="footerLogin" data-i18n="footer.login">Entrar</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="assets/landing.js?v=d13b249904" defer></script>
+</body>
+</html>
