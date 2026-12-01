@@ -58,8 +58,11 @@
     undoStack: [],
     driveCache: {},
     driveCacheTTL: 90000,
-    folderSizeCache: {}
+    folderSizeCache: {},
+    newsTempOpen: false // «Ver todas» con la pestaña Noticias desactivada: el botón del menú existe solo mientras se está en ella (no se guarda)
   };
+  let newsMod = null; // módulo de Noticias (js/news.js), se carga bajo demanda
+  let newsPromise = null;
 
 
   // ===== i18n: los textos viven en i18n/es.json e i18n/en.json (runtime en js/i18n.js) =====
@@ -72,6 +75,7 @@
     document.documentElement.lang = appLang();
     if (window.LPTools) window.LPTools.refreshLang();
     if (window.LPAI) window.LPAI.refreshLang();
+    if (newsMod) newsMod.onLang();
     I18N.apply(document);
     if (rerender && state.loaded) { try { renderAll(); } catch (_) { /* aún sin datos */ } }
     try { updateEditUI(); } catch (_) { /* noop */ }
@@ -377,6 +381,7 @@
       if (state.config.reduceMotion) document.documentElement.classList.add('reduce-motion');
       applyLanguage();
       renderAll();
+      renderNewsStrip();
       loadAiSuggestions();
       if (toolsNeededAtBoot()) {
         loadTools().then(initTools).catch((e) => console.error(e));
@@ -617,7 +622,7 @@
     if (settingsMod) return Promise.resolve(settingsMod);
     if (!settingsPromise) {
       settingsPromise = lazyScript('settings').then(() => {
-        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast });
+        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged });
         return settingsMod;
       }).catch((e) => { settingsPromise = null; toast(e.message, 'error'); throw e; });
     }
@@ -1506,6 +1511,60 @@
     });
   }
 
+  // ===== Noticias (js/news.js + css/news.css): barra en Inicio y pestaña, bajo demanda =====
+  function newsPrefsObj() {
+    const p = state.config && state.config.newsPrefs;
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  }
+  function newsStripOn() { return newsPrefsObj().strip !== false; }   // por defecto activada
+  function newsNavVisible() { return tabEnabled(state.config && state.config.sidebarTabs, 'news') || !!state.newsTempOpen; }
+  function viewAllowed(view) {
+    return view === 'news' ? newsNavVisible() : tabEnabled(state.config && state.config.sidebarTabs, view);
+  }
+  function syncNewsNav() {
+    const b = document.querySelector('.nav-item[data-view="news"]');
+    if (b) b.hidden = !newsNavVisible();
+  }
+  function openNewsTab() { // «Ver todas»
+    if (!tabEnabled(state.config && state.config.sidebarTabs, 'news')) state.newsTempOpen = true;
+    switchView('news');
+  }
+  function ensureNews() {
+    if (newsMod) return Promise.resolve(newsMod);
+    if (!newsPromise) {
+      const appSrc = document.querySelector('script[src*="js/app.js"]');
+      const v = appSrc ? (appSrc.src.split('?')[1] || '') : '';
+      if (!document.getElementById('newsCss')) {
+        const l = document.createElement('link');
+        l.id = 'newsCss'; l.rel = 'stylesheet'; l.href = 'css/news.css' + (v ? '?' + v : '');
+        document.head.append(l);
+      }
+      newsPromise = lazyScript('news').then(() => {
+        newsMod = window.LPNewsFactory({ api, appLang, dateLocale, escapeAttr, escapeHtml, favicon, hideModal, openNewsTab, safeHttpUrl, scheduleSave, showModal, state, t, toast });
+        return newsMod;
+      }).catch((e) => { newsPromise = null; throw e; });
+    }
+    return newsPromise;
+  }
+  // La barra de Inicio: solo se carga el módulo si está activada
+  function renderNewsStrip() {
+    const el = document.getElementById('newsStrip');
+    if (!el) return;
+    if (!newsStripOn()) {
+      el.hidden = true;
+      if (newsMod) newsMod.stripOff();
+      return;
+    }
+    el.hidden = false;
+    ensureNews().then((m) => m.initStrip()).catch((e) => { console.error(e); el.hidden = true; });
+  }
+  // Cambió algún ajuste de Noticias (Ajustes generales o modal de Noticias)
+  function newsPrefsChanged() {
+    syncNewsNav();
+    renderNewsStrip();
+    if (newsMod) newsMod.prefsChanged();
+  }
+
   let driveMod = null;
   let drivePromise = null;
   function ensureDrive() {
@@ -2231,11 +2290,15 @@
 
   // ===== VIEWS =====
   function switchView(view) {
-    if (!tabEnabled(state.config && state.config.sidebarTabs, view)) view = 'home';
+    if (!viewAllowed(view)) view = 'home';
     if (window.LPTools && (state.currentView === 'calculator' || state.currentView === 'clock')) window.LPTools.onHide();
     if (window.LPAI && state.currentView === 'ai' && view !== 'ai') window.LPAI.onHide();
     if (state.currentView === 'files' && view !== 'files' && window.LPConvert) window.LPConvert.clearFresh();
+    if (state.currentView === 'news' && view !== 'news' && newsMod) newsMod.onHide();
     state.currentView = view;
+    // La pestaña Noticias abierta con «Ver todas» (sin tenerla activada) desaparece del menú al ir a cualquier otra vista
+    if (view !== 'news' && state.newsTempOpen) state.newsTempOpen = false;
+    syncNewsNav();
     if (view !== 'home' && state.editMode) { state.editMode = false; try { renderCategoryTabs(); renderCategories(); } catch (_) { /* noop */ } }
     updateEditUI();
     document.getElementById('content')?.classList.toggle('is-ai', view === 'ai');
@@ -2251,6 +2314,9 @@
       loadDriveFolder(state.driveFolderId || 'root', { force: false });
     }
     if (view === 'stats') renderStats();
+    if (view === 'news') {
+      ensureNews().then((m) => { if (state.currentView === 'news') m.onShow(); }).catch(() => toast(t('news.loadFailed'), 'error'));
+    }
     if (view === 'ai') {
       loadAI().then(() => {
         initAI();
@@ -2279,10 +2345,10 @@
   function applySidebarTabs() {
     const tabs = state.config && state.config.sidebarTabs;
     document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
-      btn.hidden = !tabEnabled(tabs, btn.dataset.view);
+      btn.hidden = btn.dataset.view === 'news' ? !newsNavVisible() : !tabEnabled(tabs, btn.dataset.view);
     });
     // Si la vista actual quedó oculta, volver a Inicio
-    if (state.currentView !== 'home' && !tabEnabled(tabs, state.currentView)) {
+    if (state.currentView !== 'home' && !viewAllowed(state.currentView)) {
       switchView('home');
     }
   }

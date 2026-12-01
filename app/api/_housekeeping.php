@@ -195,6 +195,8 @@ function lp_hk_run(int $budget = 25): array
     $res['suggestcache'] = lp_hk_purge_dir($data . '/suggestcache', 900, $deadline);
     // Las métricas de la landing ya no se recogen: se borran los datos que quedaron de antes
     $res['metricsRemoved'] = lp_hk_remove_metrics();
+    // Noticias: feeds que ya no están en el catálogo, entradas antiguas del índice y rankings de usuarios inactivos
+    $res['news'] = function_exists('lp_news_housekeeping') ? lp_news_housekeeping($deadline) : [];
     $res['users'] = lp_hk_users($deadline);
     $res['seconds'] = round(microtime(true) - $t0, 2);
     return $res;

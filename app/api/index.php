@@ -17,6 +17,7 @@ require __DIR__ . '/_mail.php';
 require __DIR__ . '/_ai.php';
 require __DIR__ . '/_notify.php';
 require __DIR__ . '/_suggest.php';
+require __DIR__ . '/_news.php';
 require __DIR__ . '/_drive.php';
 
 // Cron por CLI: php index.php path=cron/reminders secret=XXX
@@ -548,6 +549,14 @@ Si recibes este mensaje, el SMTP de Launchpad está configurado correctamente.
         $result['planner'] = lp_cron_planner_emails_safe($debug);
         jsonOut(array_merge(['ok' => true], $result));
     }
+    // Noticias aisladas: ?path=cron/news&secret=...[&force=1]  y  comprobador de feeds: ?path=cron/news-check&secret=...
+    if ($action === 'news') {
+        $force = isset($_GET['force']) || isset($_POST['force']);
+        jsonOut(lp_cron_step('news', function () use ($force) { return lp_cron_news(false, $force); }));
+    }
+    if ($action === 'news-check') {
+        jsonOut(lp_news_check_feeds());
+    }
     // Solo mantenimiento: ?path=cron/housekeeping&secret=...&budget=120 (útil la primera vez, con muchas sesiones viejas)
     if ($action === 'housekeeping') {
         jsonOut(['ok' => true, 'housekeeping' => lp_hk_run(isset($_GET['budget']) ? (int)$_GET['budget'] : 120)]);
@@ -562,6 +571,8 @@ Si recibes este mensaje, el SMTP de Launchpad está configurado correctamente.
             return function_exists('lp_cron_ai_recommendations') ? lp_cron_ai_recommendations($debug, $force) : ['ok' => false, 'error' => 'módulo de IA no disponible'];
         });
         $zip = lp_cron_step('zip_cleanup', function () { return lp_zip_global_cleanup(); });
+        // Noticias: refresco de feeds (cada 15 min por feed) y cálculo diario (05:00 locales) de los usuarios pendientes
+        $news = lp_cron_step('news', function () use ($debug, $force) { return lp_cron_news($debug, $force); });
         // Limpieza de sesiones caducadas, cachés y restos (evita agotar inodos). ?budget=120 para vaciar un atraso grande.
         $hk = lp_cron_step('housekeeping', function () { return lp_hk_run(isset($_GET['budget']) ? (int)$_GET['budget'] : 25); });
         lp_cron_health_record('cron_admin', true, null, 0);
@@ -572,11 +583,12 @@ Si recibes este mensaje, el SMTP de Launchpad está configurado correctamente.
             'planner_mail' => $plannerMail,
             'ai_recommendations' => $aiRec,
             'zip' => $zip,
+            'news' => $news,
             'server_time' => date('c'),
             'app_timezone' => function_exists('lp_app_timezone') ? lp_app_timezone() : 'Europe/Madrid',
         ]);
     }
-    jsonOut(['error' => 'Acción de cron desconocida', 'use' => ['cron/admin', 'cron/housekeeping', 'cron/reminders', 'cron/test-mail']], 404);
+    jsonOut(['error' => 'Acción de cron desconocida', 'use' => ['cron/admin', 'cron/housekeeping', 'cron/news', 'cron/news-check', 'cron/reminders', 'cron/test-mail']], 404);
 }
 
 if ($resource === 'health' && $method === 'GET') {
@@ -639,12 +651,13 @@ if ($resource === 'wipe' && $method === 'POST') {
     if (($body['confirm'] ?? '') !== 'DELETE') {
         jsonOut(['error' => 'Envía confirm: DELETE'], 400);
     }
-    lp_with_lock($userDir, 'wipe', function () use ($userDir) {
+    lp_with_lock($userDir, 'wipe', function () use ($userDir, $userSub) {
         $defaults = getDefaults();
         foreach (LP_WRITABLE as $name) {
             saveJSON($userDir, $name, $defaults[$name]);
         }
         @unlink(userFile($userDir, 'foldersize'));
+        lp_news_wipe_user($userSub, $userDir); // perfil, ranking del día y entrada del índice de noticias
     });
     jsonOut(['ok' => true]);
 }
@@ -652,6 +665,11 @@ if ($resource === 'wipe' && $method === 'POST') {
 // ----- Sugerencias de la barra de búsqueda (proxy de servidor: la CSP bloquea el script externo) -----
 if ($resource === 'suggest') {
     lp_suggest_route($method);
+}
+
+// ----- Noticias (barra de Inicio + pestaña): feed, feedback, reinicio del perfil y catálogo de medios -----
+if ($resource === 'news') {
+    lp_news_route($method, $segments, $userSub, $userDir);
 }
 
 // ----- Latido de actividad: permite al cron saber si Launchpad está abierto (avisos por correo) -----
@@ -668,6 +686,10 @@ if ($resource === 'ai') {
 
 // GET: todos los datos
 if (($resource === 'data' || $resource === '') && $method === 'GET') {
+    $cfgNow = loadJSON($userDir, 'config');
+    if (is_array($cfgNow)) {
+        lp_news_touch($userSub, $userDir, $cfgNow); // última actividad para el cálculo diario de noticias
+    }
     jsonOut([
         'links' => loadJSON($userDir, 'links'),
         'sections' => loadJSON($userDir, 'sections'),
@@ -692,7 +714,11 @@ if ($resource === 'data' && $method === 'POST') {
     }
     foreach (LP_WRITABLE as $key) {
         if (array_key_exists($key, $body)) {
-            saveJSON($userDir, $key, cleanFor($key, $body[$key]));
+            $clean = cleanFor($key, $body[$key]);
+            saveJSON($userDir, $key, $clean);
+            if ($key === 'config' && is_array($clean)) {
+                lp_news_index_sync($userSub, $clean);
+            }
         }
     }
     jsonOut(['ok' => true]);
@@ -708,7 +734,11 @@ if (in_array($resource, LP_WRITABLE, true)) {
         if ($body === null) {
             jsonOut(['error' => 'Invalid JSON'], 400);
         }
-        saveJSON($userDir, $resource, cleanFor($resource, $body));
+        $clean = cleanFor($resource, $body);
+        saveJSON($userDir, $resource, $clean);
+        if ($resource === 'config' && is_array($clean)) {
+            lp_news_index_sync($userSub, $clean);
+        }
         jsonOut(['ok' => true]);
     }
 }

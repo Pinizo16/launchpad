@@ -82,7 +82,7 @@
   }
 
   // Pestañas de la barra lateral: lo guardado por el usuario manda; lo no guardado usa el valor por defecto
-  const DEFAULT_TABS = { home: true, groups: true, files: true, ai: true, stats: false, calculator: false, clock: true };
+  const DEFAULT_TABS = { news: false, home: true, groups: true, files: true, ai: true, stats: false, calculator: false, clock: true };
   function tabEnabled(tabs, key) {
     if (key === 'home') return true;
     if (!(key in DEFAULT_TABS)) return true;

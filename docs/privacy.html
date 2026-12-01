@@ -68,7 +68,11 @@
     <h3>2.7 Métricas agregadas</h3>
     <p>La landing y el panel pueden registrar contadores <strong>anónimos y agregados</strong> (visitas, clics en llamadas a la acción, secciones vistas, promedios de tiempo hasta ciertas acciones). No se asocian a tu nombre, correo ni contenido del panel con fines de publicidad conductual.</p>
 
-    <h3>2.8 Tokens de Google</h3>
+    <h3>2.8 Noticias y personalización</h3>
+    <p>Si usas la barra o la pestaña de <strong>Noticias</strong>, el servidor de la instancia lee periódicamente los feeds públicos (RSS/Atom) de un catálogo común de medios y guarda en una caché compartida solo titulares, descripciones cortas, enlaces y fechas. <strong>Ningún dato tuyo se envía a esos medios</strong>: las peticiones las hace el servidor, no tu navegador. Al hacer clic, tu navegador abre la web del medio, que aplica su propia política.</p>
+    <p>Con <strong>Personalizar noticias con mi actividad</strong> activado (valor por defecto), se calcula en tu cuenta un perfil de intereses a partir de tus búsquedas, atajos más usados, historial, secciones, grupos, los temas que elijas y tus reacciones (me gusta, no me gusta, noticias abiertas y medios bloqueados). Ese perfil, el ranking del día y un pequeño índice con tu zona horaria, tus ajustes de noticias y la fecha de tu última visita (para calcular a las 05:00 locales solo a quien ha usado Launchpad en las últimas 48 horas) se guardan en el servidor, <strong>no se comparten con terceros ni se usan para publicidad</strong>. Puedes desactivar la personalización en Ajustes o en la configuración de Noticias, y borrar el perfil con «Restablecer mi perfil de noticias».</p>
+
+    <h3>2.9 Tokens de Google</h3>
     <p>Los tokens de acceso y actualización de OAuth se guardan en el servidor de la instancia de forma cifrada en reposo (p. ej. AES-GCM con clave del operador). Permiten llamar a las APIs de Google en tu nombre mientras la autorización siga vigente.</p>
 
     <h2>3. Finalidades y base del tratamiento</h2>
@@ -81,6 +85,7 @@
         <tr><td>Guardar y mostrar tu panel, alarmas y preferencias</td><td>Ejecución del servicio</td></tr>
         <tr><td>Operaciones sobre Drive que inicias tú</td><td>Ejecución del servicio y consentimiento OAuth ante Google</td></tr>
         <tr><td>Correos de aviso de alarmas (si los activas)</td><td>Ejecución del servicio a tu solicitud</td></tr>
+        <tr><td>Noticias: lectura de feeds públicos y, si lo mantienes activado, personalización con tu actividad en el panel</td><td>Ejecución del servicio; la personalización es opcional y puedes desactivarla</td></tr>
         <tr><td>Métricas agregadas de producto</td><td>Interés legítimo del operador en mejorar el servicio, minimizando datos</td></tr>
         <tr><td>Seguridad, prevención de abuso y registro técnico de errores</td><td>Interés legítimo / obligación de mantener el servicio seguro</td></tr>
       </tbody>
@@ -91,6 +96,7 @@
       <li><strong>Datos del panel y perfil:</strong> mientras mantengas la cuenta en uso en la instancia o hasta que borres los datos o el operador elimine la cuenta según su política de retención.</li>
       <li><strong>Tokens OAuth:</strong> mientras la autorización sea válida o hasta que cierres sesión, borres datos o revokes el acceso en Google.</li>
       <li><strong>ZIP temporales:</strong> se eliminan al confirmarse la descarga o tras un plazo corto (del orden de minutos u horas, no indefinido).</li>
+      <li><strong>Noticias:</strong> la caché compartida de titulares se renueva constantemente y descarta lo que supera 72 horas. Tu perfil de noticias y el ranking del día se conservan hasta que los restablezcas, borres los datos del panel o el operador elimine la cuenta; el ranking de quien no visita Launchpad durante semanas se descarta y el índice de actividad se limpia pasados unos 90 días.</li>
       <li><strong>Sesión:</strong> hasta que caduque o cierres sesión.</li>
       <li><strong>Métricas agregadas:</strong> sin identificadores personales; se conservan de forma acumulada según la configuración de la instancia.</li>
     </ul>
