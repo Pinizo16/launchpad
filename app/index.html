@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-  <link rel="stylesheet" href="css/styles.css?v=caf616335c" />
+  <link rel="stylesheet" href="css/styles.css?v=f64aabfa4b" />
 </head>
 <body class="theme-dark">
   <div id="app">
@@ -26,6 +26,10 @@
       </div>
 
       <nav class="sidebar-nav">
+        <button class="nav-item" data-view="news" title="Noticias" data-i18n-title="nav.news" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">newspaper</span>
+          <span class="nav-label" data-i18n="nav.news">Noticias</span>
+        </button>
         <button class="nav-item active" data-view="home" title="Inicio" data-i18n-title="nav.home">
           <span class="material-symbols-outlined">home</span>
           <span class="nav-label" data-i18n="nav.home">Inicio</span>
@@ -119,6 +123,8 @@
             <div class="category-tabs" id="categoryTabs"></div>
           </div>
 
+          <section class="news-strip" id="newsStrip" aria-label="Noticias" data-i18n-aria="nav.news" hidden></section>
+
           <div class="categories" id="categoriesContainer"></div>
         </section>
 
@@ -188,6 +194,7 @@
         </section>
 
         <!-- STATS / HISTORY -->
+        <section class="view" id="view-news" aria-label="Noticias" data-i18n-aria="nav.news"></section>
         <section class="view" id="view-ai" aria-label="IAs" data-i18n-aria="nav.ai"></section>
         <section class="view" id="view-calculator" aria-label="Calculadora" data-i18n-aria="nav.calculator"></section>
 
@@ -221,10 +228,10 @@
   <!-- TOAST -->
   <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/util.js?v=caf616335c"></script>
-  <script src="js/i18n.js?v=caf616335c"></script>
-  <script src="js/loader.js?v=caf616335c"></script>
-  <script src="js/convert.js?v=caf616335c"></script>
-  <script src="js/app.js?v=caf616335c"></script>
+  <script src="js/util.js?v=f64aabfa4b"></script>
+  <script src="js/i18n.js?v=f64aabfa4b"></script>
+  <script src="js/loader.js?v=f64aabfa4b"></script>
+  <script src="js/convert.js?v=f64aabfa4b"></script>
+  <script src="js/app.js?v=f64aabfa4b"></script>
 </body>
 </html>

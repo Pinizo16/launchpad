@@ -3,7 +3,7 @@
   'use strict';
 
   window.LPSettingsFactory = function (ctx) {
-    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast } = ctx;
+    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged } = ctx;
 
     function openSettings(tab = 'cuenta') {
       const u = state.user || {};
@@ -100,6 +100,7 @@
                 // nested shortcuts / sidebarTabs merge
                 if (src.config.shortcuts) state.config.shortcuts = { ...(state.config.shortcuts || {}), ...src.config.shortcuts };
                 if (src.config.sidebarTabs) state.config.sidebarTabs = { ...(state.config.sidebarTabs || {}), ...src.config.sidebarTabs };
+                if (src.config.newsPrefs && typeof src.config.newsPrefs === 'object') state.config.newsPrefs = { ...(state.config.newsPrefs && !Array.isArray(state.config.newsPrefs) ? state.config.newsPrefs : {}), ...src.config.newsPrefs };
                 if (src.config.alarms && window.LPClock) {
                   state.config.alarms = window.LPClock.sanitizeAlarms(src.config.alarms);
                   if (window.LPTools) window.LPTools.setAlarms(state.config.alarms);
@@ -138,6 +139,7 @@
         
   } else if (which === 'panel') {
           const tabs = state.config.sidebarTabs || {};
+          const newsPrefs = (state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {};
           body.innerHTML = `
             <label class="settings-row">${t('settings.theme')}
               <select id="setTheme">
@@ -186,7 +188,18 @@
                 <option value="compact" ${state.config.density === 'compact' ? 'selected' : ''}>${t('settings.compact')}</option>
               </select>
             </label>
+            <p class="muted u-m-8-0-4">${t('settings.newsSection')}</p>
+            <label class="settings-row">${t('settings.newsStrip')}
+              <input type="checkbox" id="setNewsStrip" ${newsPrefs.strip !== false ? 'checked' : ''} />
+            </label>
+            <label class="settings-row">${t('settings.newsPers')}
+              <input type="checkbox" id="setNewsPers" ${newsPrefs.personalize !== false ? 'checked' : ''} />
+            </label>
+            <p class="muted u-m-0-0-8">${t('settings.newsPersHint')}</p>
             <p class="muted u-m-8-0-4">${t('settings.sidebarTabs')}</p>
+            <label class="settings-row">${t('nav.news')}
+              <input type="checkbox" id="tabNews" ${tabEnabled(tabs, 'news') ? 'checked' : ''} />
+            </label>
             <label class="settings-row">${t('nav.groups')}
               <input type="checkbox" id="tabGroups" ${tabEnabled(tabs, 'groups') ? 'checked' : ''} />
             </label>
@@ -209,7 +222,7 @@
             <button type="button" class="ghost-btn danger" id="setResetDefaults">${t('settings.resetSections')}</button>`;
           document.getElementById('setResetSidebar').onclick = () => {
             state.config.sidebarTabs = { ...DEFAULT_TABS };
-            Object.entries({ tabGroups: 'groups', tabFiles: 'files', tabAI: 'ai', tabStats: 'stats', tabCalculator: 'calculator', tabClock: 'clock' }).forEach(([id, key]) => {
+            Object.entries({ tabNews: 'news', tabGroups: 'groups', tabFiles: 'files', tabAI: 'ai', tabStats: 'stats', tabCalculator: 'calculator', tabClock: 'clock' }).forEach(([id, key]) => {
               const el = document.getElementById(id);
               if (el) el.checked = DEFAULT_TABS[key];
             });
@@ -298,13 +311,26 @@
           state.config.reduceMotion = !!motionEl.checked;
           document.documentElement.classList.toggle('reduce-motion', state.config.reduceMotion);
         }
+        const newsSig = () => {
+          const np = (state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {};
+          return JSON.stringify([np.strip !== false, np.personalize !== false, tabEnabled(state.config.sidebarTabs, 'news')]);
+        };
+        const newsBefore = newsSig();
         // Solo se modifican las pestañas cuyo control está en pantalla; el resto conserva su valor efectivo
         const nextTabs = { ...(state.config.sidebarTabs || {}), home: true };
-        Object.entries({ groups: 'tabGroups', files: 'tabFiles', ai: 'tabAI', stats: 'tabStats', calculator: 'tabCalculator', clock: 'tabClock' }).forEach(([key, id]) => {
+        Object.entries({ news: 'tabNews', groups: 'tabGroups', files: 'tabFiles', ai: 'tabAI', stats: 'tabStats', calculator: 'tabCalculator', clock: 'tabClock' }).forEach(([key, id]) => {
           const el = document.getElementById(id);
           nextTabs[key] = el ? !!el.checked : tabEnabled(state.config.sidebarTabs, key);
         });
         state.config.sidebarTabs = nextTabs;
+        const nsEl = document.getElementById('setNewsStrip');
+        const npEl = document.getElementById('setNewsPers');
+        if (nsEl || npEl) {
+          const np = { ...((state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {}) };
+          if (nsEl) np.strip = !!nsEl.checked;
+          if (npEl) np.personalize = !!npEl.checked;
+          state.config.newsPrefs = np;
+        }
         state.config.showRecent = document.getElementById('setShowRecent')?.checked !== false;
         if (document.getElementById('setHidePinned')) state.config.hidePinned = !!document.getElementById('setHidePinned').checked;
         if (document.getElementById('setHideMostUsed')) state.config.hideMostUsed = !!document.getElementById('setHideMostUsed').checked;
@@ -322,6 +348,7 @@
         if (langEl) state.config.language = ['es', 'en', 'auto'].includes(langEl.value) ? langEl.value : 'auto';
         applyLanguage(true);
         applySidebarTabs();
+        if (newsSig() !== newsBefore) newsPrefsChanged(); // solo si cambió algo de Noticias (evita volver a pedir el feed en cada guardado)
         applyDensity();
         applyRecentVisibility();
         applySidebarSections();

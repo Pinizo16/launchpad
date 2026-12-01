@@ -30,3 +30,10 @@
 
 ## Pendiente de tu lado
 - Ejecutar `php -l` en todos los `.php`, `php tests/php/sanitizers.php` y probar `cron/admin` y `health` antes de desplegar: el PHP de esta tanda no se pudo ejecutar.
+
+## Noticias (barra en Inicio + pestaña)
+- Servidor: `app/api/_news.php` (catálogo de medios, parser RSS/Atom, pool compartido en `data/newscache/`, perfil y ranking por usuario, índice `data/news_users.json`, rutas `news/feed|feedback|reset|sources`, `cron/news` y `cron/news-check`). Se engancha a `cron/admin` y a `lp_hk_run`; `wipe` borra lo de noticias.
+- Cliente: `app/js/news.js` y `app/css/news.css` (carga bajo demanda). `config.newsPrefs` y `sidebarTabs.news` pasan la lista blanca de `lp_clean_config`.
+- Valores por defecto: barra activada, pestaña desactivada (se abre con «Ver todas» y su botón desaparece al cambiar de vista), personalización activada.
+- Las URLs de feed del catálogo están sin verificar: ejecuta `?path=cron/news-check&secret=…` y corrige las que fallen.
+

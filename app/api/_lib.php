@@ -24,7 +24,7 @@ function lp_default_tabs(): array
 {
     return [
         'home' => true, 'groups' => true, 'files' => true, 'ai' => true,
-        'stats' => false, 'calculator' => false, 'clock' => true,
+        'stats' => false, 'calculator' => false, 'clock' => true, 'news' => false,
     ];
 }
 
@@ -1121,12 +1121,15 @@ function lp_clean_config($data): array
     }
     if (isset($data['sidebarTabs']) && is_array($data['sidebarTabs'])) {
         $t = [];
-        foreach (['home', 'groups', 'files', 'ai', 'stats', 'calculator', 'clock'] as $k) {
+        foreach (['home', 'groups', 'files', 'ai', 'stats', 'calculator', 'clock', 'news'] as $k) {
             if (array_key_exists($k, $data['sidebarTabs'])) {
                 $t[$k] = (bool)$data['sidebarTabs'][$k];
             }
         }
         $out['sidebarTabs'] = lp_as_map($t);
+    }
+    if (isset($data['newsPrefs']) && is_array($data['newsPrefs']) && function_exists('lp_news_clean_prefs')) {
+        $out['newsPrefs'] = lp_as_map(lp_news_clean_prefs($data['newsPrefs']));
     }
     if (isset($data['alarms']) && is_array($data['alarms'])) {
         $out['alarms'] = lp_clean_alarms($data['alarms']);

@@ -16,6 +16,7 @@ Mapa generado a partir de `dashboard.zip` (123 archivos, unas 43 400 líneas; un
 
 - `data/users/<sub>/`: `links, sections, pinned, usage, history, searches, groups, config, planner` (`.json`), `profile.json`, tokens de Google cifrados (AES-256-GCM), `ai_suggestions.json`, estado de presencia y de correos del planificador, `chats/`, `zipjobs/`, `convjobs/`.
 - `data/sessions`, `data/ratelimit`, `data/suggestcache`, `data/webcache`, `data/wdcache`: sesiones y cachés, limpiadas por el cron.
+- `data/newscache/` (feeds y `pool.json` compartido, sin datos personales) y `data/news_users.json` (índice del cron de noticias); por usuario, `news.json` (perfil) y `news_feed.json` (ranking del día).
 - `private/` (fuera del webroot): `secrets.php` (token_key, client_secret, cron_secret, claves de sistema de OpenRouter, SMTP), `config.php` y `phpmailer/`. La API localiza esta carpeta subiendo directorios; `app/api/config.local.php` queda como compatibilidad (obsoleto, está bloqueado por `.htaccess` y no viaja en el zip; hay plantillas en `private-example/`).
 
 **Capas de seguridad.**
