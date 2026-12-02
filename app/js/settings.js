@@ -3,7 +3,7 @@
   'use strict';
 
   window.LPSettingsFactory = function (ctx) {
-    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged } = ctx;
+    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg } = ctx;
 
     function openSettings(tab = 'cuenta') {
       const u = state.user || {};
@@ -63,6 +63,9 @@
               pinned: state.pinned,
               usage: state.usage,
               history: state.history,
+              notes: state.notes,
+              tasks: state.tasks,
+              countdowns: state.countdowns,
               config: state.config,
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -95,12 +98,17 @@
               if (Array.isArray(src.pinned)) state.pinned = normalizeLinkList(src.pinned);
               if (src.usage && typeof src.usage === 'object') state.usage = src.usage;
               if (Array.isArray(src.history)) state.history = normalizeLinkList(src.history);
+              if (Array.isArray(src.notes)) state.notes = src.notes;
+              if (Array.isArray(src.tasks)) state.tasks = src.tasks;
+              if (Array.isArray(src.countdowns)) state.countdowns = src.countdowns;
               if (src.config && typeof src.config === 'object') {
                 state.config = { ...state.config, ...src.config };
                 // nested shortcuts / sidebarTabs merge
                 if (src.config.shortcuts) state.config.shortcuts = { ...(state.config.shortcuts || {}), ...src.config.shortcuts };
                 if (src.config.sidebarTabs) state.config.sidebarTabs = { ...(state.config.sidebarTabs || {}), ...src.config.sidebarTabs };
                 if (src.config.newsPrefs && typeof src.config.newsPrefs === 'object') state.config.newsPrefs = { ...(state.config.newsPrefs && !Array.isArray(state.config.newsPrefs) ? state.config.newsPrefs : {}), ...src.config.newsPrefs };
+                if (src.config.panel && typeof src.config.panel === 'object') state.config.panel = { ...(state.config.panel && !Array.isArray(state.config.panel) ? state.config.panel : {}), ...src.config.panel };
+              if (src.config.modes && typeof src.config.modes === 'object') state.config.modes = src.config.modes;
                 if (src.config.alarms && window.LPClock) {
                   state.config.alarms = window.LPClock.sanitizeAlarms(src.config.alarms);
                   if (window.LPTools) window.LPTools.setAlarms(state.config.alarms);
@@ -115,6 +123,9 @@
                 pinned: state.pinned,
                 usage: state.usage,
                 history: state.history,
+                notes: state.notes,
+                tasks: state.tasks,
+                countdowns: state.countdowns,
                 config: state.config,
               };
               await api.post('data', body); // el servidor valida y sanea todo el contenido
@@ -140,6 +151,7 @@
   } else if (which === 'panel') {
           const tabs = state.config.sidebarTabs || {};
           const newsPrefs = (state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {};
+          const pcfg = panelCfg();
           body.innerHTML = `
             <label class="settings-row">${t('settings.theme')}
               <select id="setTheme">
@@ -189,9 +201,24 @@
               </select>
             </label>
             <p class="muted u-m-8-0-4">${t('settings.newsSection')}</p>
-            <label class="settings-row">${t('settings.newsStrip')}
-              <input type="checkbox" id="setNewsStrip" ${newsPrefs.strip !== false ? 'checked' : ''} />
+            <p class="muted u-m-8-0-4">${t('settings.panelSection')}</p>
+            <label class="settings-row">${t('settings.panelOn')}
+              <input type="checkbox" id="setPanelOn" ${pcfg.enabled ? 'checked' : ''} />
             </label>
+            ${['modes', 'news', 'notes', 'events'].map((k) => `<label class="settings-row">${t('panel.w.' + k)}
+              <input type="checkbox" id="setPW_${k}" ${pcfg.widgets[k] ? 'checked' : ''} />
+            </label>`).join('')}
+            <label class="settings-row">${t('settings.panelNews')}
+              <select id="setPanelNews">${[3, 4, 5].map((n) => `<option value="${n}" ${pcfg.newsCount === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            </label>
+            <label class="settings-row">${t('settings.panelWidth')}
+              <select id="setPanelWidth">
+                <option value="normal" ${pcfg.width === 'normal' ? 'selected' : ''}>${t('settings.panelWidthNormal')}</option>
+                <option value="narrow" ${pcfg.width === 'narrow' ? 'selected' : ''}>${t('settings.panelWidthNarrow')}</option>
+              </select>
+            </label>
+            <button type="button" class="ghost-btn" id="setPanelReset">${t('settings.panelReset')}</button>
+            <p class="muted u-m-8-0-4">${t('settings.newsSection')}</p>
             <label class="settings-row">${t('settings.newsPers')}
               <input type="checkbox" id="setNewsPers" ${newsPrefs.personalize !== false ? 'checked' : ''} />
             </label>
@@ -220,6 +247,17 @@
             </label>
             <button type="button" class="ghost-btn" id="setResetSidebar">${t('settings.resetTabs')}</button>
             <button type="button" class="ghost-btn danger" id="setResetDefaults">${t('settings.resetSections')}</button>`;
+          document.getElementById('setPanelReset').onclick = () => {
+            state.config.panel = {};
+            const d = panelCfg();
+            document.getElementById('setPanelOn').checked = d.enabled;
+            ['modes', 'news', 'notes', 'events'].forEach((k) => { document.getElementById('setPW_' + k).checked = d.widgets[k]; });
+            document.getElementById('setPanelNews').value = String(d.newsCount);
+            document.getElementById('setPanelWidth').value = d.width;
+            scheduleSave({ key: 'config', data: state.config });
+            newsPrefsChanged();
+            toast(t('settings.panelResetDone'));
+          };
           document.getElementById('setResetSidebar').onclick = () => {
             state.config.sidebarTabs = { ...DEFAULT_TABS };
             Object.entries({ tabNews: 'news', tabGroups: 'groups', tabFiles: 'files', tabAI: 'ai', tabStats: 'stats', tabCalculator: 'calculator', tabClock: 'clock' }).forEach(([id, key]) => {
@@ -313,7 +351,8 @@
         }
         const newsSig = () => {
           const np = (state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {};
-          return JSON.stringify([np.strip !== false, np.personalize !== false, tabEnabled(state.config.sidebarTabs, 'news')]);
+          const pc = panelCfg();
+          return JSON.stringify([pc.enabled, pc.widgets, pc.newsCount, pc.width, np.personalize !== false, tabEnabled(state.config.sidebarTabs, 'news')]);
         };
         const newsBefore = newsSig();
         // Solo se modifican las pestañas cuyo control está en pantalla; el resto conserva su valor efectivo
@@ -323,13 +362,23 @@
           nextTabs[key] = el ? !!el.checked : tabEnabled(state.config.sidebarTabs, key);
         });
         state.config.sidebarTabs = nextTabs;
-        const nsEl = document.getElementById('setNewsStrip');
         const npEl = document.getElementById('setNewsPers');
-        if (nsEl || npEl) {
+        if (npEl) {
           const np = { ...((state.config.newsPrefs && !Array.isArray(state.config.newsPrefs)) ? state.config.newsPrefs : {}) };
-          if (nsEl) np.strip = !!nsEl.checked;
-          if (npEl) np.personalize = !!npEl.checked;
+          np.personalize = !!npEl.checked;
           state.config.newsPrefs = np;
+        }
+        const poEl = document.getElementById('setPanelOn');
+        if (poEl) {
+          const cur = panelCfg();
+          const widgets = {};
+          ['modes', 'news', 'notes', 'events'].forEach((k) => { const el = document.getElementById('setPW_' + k); widgets[k] = el ? !!el.checked : cur.widgets[k]; });
+          const base = (state.config.panel && !Array.isArray(state.config.panel)) ? state.config.panel : {};
+          state.config.panel = {
+            ...base, enabled: !!poEl.checked, widgets,
+            newsCount: Number((document.getElementById('setPanelNews') || {}).value) || cur.newsCount,
+            width: (document.getElementById('setPanelWidth') || {}).value === 'narrow' ? 'narrow' : 'normal',
+          };
         }
         state.config.showRecent = document.getElementById('setShowRecent')?.checked !== false;
         if (document.getElementById('setHidePinned')) state.config.hidePinned = !!document.getElementById('setHidePinned').checked;

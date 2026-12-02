@@ -17,6 +17,7 @@ require __DIR__ . '/_mail.php';
 require __DIR__ . '/_ai.php';
 require __DIR__ . '/_notify.php';
 require __DIR__ . '/_suggest.php';
+require __DIR__ . '/_panel.php';
 require __DIR__ . '/_news.php';
 require __DIR__ . '/_drive.php';
 
@@ -165,6 +166,9 @@ function getDefaults()
         'searches' => [],
         'usage' => [],
         'planner' => lp_clean_planner([]),
+        'notes' => [],
+        'tasks' => [],
+        'countdowns' => [],
         'config' => [
             'theme' => 'dark',
             'language' => 'auto',
@@ -176,7 +180,7 @@ function getDefaults()
     ];
 }
 
-const LP_WRITABLE = ['links', 'sections', 'pinned', 'usage', 'history', 'searches', 'groups', 'config', 'planner'];
+const LP_WRITABLE = ['links', 'sections', 'pinned', 'usage', 'history', 'searches', 'groups', 'config', 'planner', 'notes', 'tasks', 'countdowns'];
 
 function currentUserSub()
 {
@@ -210,7 +214,7 @@ function normalizeOut($name, $data)
         return new stdClass();
     }
     if ($name === 'config' && is_array($data)) {
-        foreach (['folderIcons', 'shortcuts', 'sidebarTabs'] as $k) {
+        foreach (['folderIcons', 'shortcuts', 'sidebarTabs', 'panel', 'newsPrefs'] as $k) {
             if (isset($data[$k]) && is_array($data[$k]) && count($data[$k]) === 0) {
                 $data[$k] = new stdClass();
             }
@@ -305,6 +309,12 @@ function cleanFor($name, $body)
             return lp_clean_config($body);
         case 'planner':
             return lp_clean_planner($body);
+        case 'notes':
+            return lp_clean_notes($body);
+        case 'tasks':
+            return lp_clean_tasks($body);
+        case 'countdowns':
+            return lp_clean_countdowns($body);
     }
     return null;
 }
@@ -698,6 +708,9 @@ if (($resource === 'data' || $resource === '') && $method === 'GET') {
         'history' => loadJSON($userDir, 'history'),
         'searches' => loadJSON($userDir, 'searches'),
         'groups' => loadJSON($userDir, 'groups'),
+        'notes' => loadJSON($userDir, 'notes'),
+        'tasks' => loadJSON($userDir, 'tasks'),
+        'countdowns' => loadJSON($userDir, 'countdowns'),
         'config' => loadJSON($userDir, 'config'),
         'user' => [
             'email' => $_SESSION['user_email'] ?? '',
