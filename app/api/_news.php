@@ -119,14 +119,12 @@ function lp_news_source_id($v): string
 function lp_news_default_prefs(): array
 {
     return [
-        'strip' => true,
         'personalize' => true,
         'maxAgeHours' => 24,
         'topics' => [],
         'lang' => 'es',
         'region' => 'all',
         'sourcesOff' => [],
-        'stripCount' => 5,
         'showDescription' => true,
         'hideRead' => false,
         'density' => 'comfortable',
@@ -141,7 +139,7 @@ function lp_news_clean_prefs($d): array
     if (!is_array($d)) {
         return $out;
     }
-    foreach (['strip', 'personalize', 'showDescription', 'hideRead'] as $k) {
+    foreach (['personalize', 'showDescription', 'hideRead'] as $k) {
         if (array_key_exists($k, $d)) {
             $out[$k] = (bool)$d[$k];
         }
@@ -149,9 +147,6 @@ function lp_news_clean_prefs($d): array
     if (isset($d['maxAgeHours'])) {
         $n = (int)$d['maxAgeHours'];
         $out['maxAgeHours'] = in_array($n, [3, 6, 12, 24, 48], true) ? $n : 24;
-    }
-    if (isset($d['stripCount'])) {
-        $out['stripCount'] = max(3, min(8, (int)$d['stripCount']));
     }
     $enums = [
         'lang' => [['es', 'en', 'both'], 'es'],
@@ -204,11 +199,10 @@ function lp_news_tab_on($config): bool
     return is_array($config) && !empty($config['sidebarTabs']) && is_array($config['sidebarTabs']) && !empty($config['sidebarTabs']['news']);
 }
 
-/** ¿Hay alguna superficie de noticias activa? Si no, no se calcula nada. */
+/** ¿Hay alguna superficie de noticias activa (widget del panel de Inicio o pestaña)? Si no, no se calcula nada. */
 function lp_news_enabled($config): bool
 {
-    $p = lp_news_prefs($config);
-    return $p['strip'] || lp_news_tab_on($config);
+    return lp_panel_news_on($config) || lp_news_tab_on($config);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1796,7 +1790,7 @@ function lp_news_route(string $method, array $segments, string $userSub, string 
         }
         lp_news_touch($userSub, $userDir, $config);
         $surface = (($_GET['surface'] ?? 'tab') === 'strip') ? 'strip' : 'tab';
-        $limit = $surface === 'strip' ? $prefs['stripCount'] : max(1, min(60, (int)($_GET['limit'] ?? 30)));
+        $limit = $surface === 'strip' ? lp_panel_news_count($config) : max(1, min(60, (int)($_GET['limit'] ?? 30)));
         $cursor = $surface === 'strip' ? 0 : max(0, (int)($_GET['cursor'] ?? 0));
         $topic = (string)($_GET['topic'] ?? '');
         $topic = in_array($topic, LP_NEWS_TOPICS, true) ? $topic : '';

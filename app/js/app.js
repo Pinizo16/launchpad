@@ -41,6 +41,9 @@
     searches: [],
     groups: [],
     config: { theme: 'dark', language: 'auto', autoBackup: true, maxHistory: 100, folderIcons: {} },
+    notes: [],
+    tasks: [],
+    countdowns: [],
     currentCategory: 'inicio',
     currentView: 'home',
     searchMode: 'web',
@@ -63,6 +66,8 @@
   };
   let newsMod = null; // módulo de Noticias (js/news.js), se carga bajo demanda
   let newsPromise = null;
+  let panelMod = null; // panel lateral de Inicio (js/panel.js), bajo demanda
+  let panelPromise = null;
 
 
   // ===== i18n: los textos viven en i18n/es.json e i18n/en.json (runtime en js/i18n.js) =====
@@ -104,6 +109,62 @@
       return keys.map((id, i) => ({ id, name: id.charAt(0).toUpperCase() + id.slice(1), order: i }));
     }
     return [{ id: 'inicio', name: t('nav.home'), order: 0 }];
+  }
+
+  // ===== Modos de trabajo (widget «Modos» del panel): filtran secciones de Inicio, grupos y fijadas =====
+  function modesCfg() {
+    const m = state.config && state.config.modes;
+    return m && typeof m === 'object' && Array.isArray(m.list) ? m : { activeId: '', list: [] };
+  }
+  function activeMode() {
+    if (!panelWidgetOn('modes')) return null; // sin el widget no hay forma de cambiar de modo: no se filtra nada
+    const m = modesCfg();
+    return m.list.find((x) => x.id === m.activeId) || null;
+  }
+  /** kind: 'sections' | 'groups' | 'pinned'. Lista ausente (null) = sin filtro. En modo edición nunca se filtra. */
+  function modeAllows(kind, id) {
+    if (state.editMode || id == null) return true;
+    const m = activeMode();
+    if (!m) return true;
+    const l = m[kind];
+    return !Array.isArray(l) || l.indexOf(id) !== -1;
+  }
+  function getVisibleSections() { return getSections().filter((s) => modeAllows('sections', s.id)); }
+  // Si se borra una sección, un grupo o una fijada, se limpia de los modos
+  function pruneModes() {
+    const m = state.config && state.config.modes;
+    if (!state.loaded || !m || !Array.isArray(m.list) || !m.list.length) return;
+    const have = {
+      sections: new Set(getSections().map((s) => s.id)),
+      groups: new Set((state.groups || []).map((g) => g.id)),
+      pinned: new Set((state.pinned || []).map((p) => p.id).filter(Boolean)),
+    };
+    let changed = false;
+    m.list.forEach((x) => {
+      Object.keys(have).forEach((k) => {
+        if (!Array.isArray(x[k])) return;
+        const n = x[k].filter((id) => have[k].has(id));
+        if (n.length !== x[k].length) { x[k] = n; changed = true; }
+      });
+    });
+    if (changed) scheduleSave({ key: 'config', data: state.config });
+  }
+  function applyModes() {
+    renderCategoryTabs();
+    renderCategories();
+    renderSidebar();
+    renderGroups();
+    const m = activeMode();
+    if (m && m.search) {
+      const b = document.querySelector('.mode-btn[data-mode="' + m.search + '"]');
+      if (b && !b.classList.contains('active')) b.click();
+    }
+  }
+  function setActiveMode(id) {
+    const m = modesCfg();
+    state.config.modes = { ...m, activeId: id && m.list.some((x) => x.id === id) ? id : '' };
+    scheduleSave({ key: 'config', data: state.config });
+    applyModes();
   }
 
   const ICONS = {
@@ -359,6 +420,9 @@
         try { delete state.config.searches; scheduleSave({ key: 'config', data: state.config }); } catch (_) {}
       }
       state.groups = (Array.isArray(data.groups) ? data.groups : []).map((g) => ({ ...g, links: normalizeLinkList(g && g.links) }));
+      state.notes = Array.isArray(data.notes) ? data.notes : [];
+      state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      state.countdowns = Array.isArray(data.countdowns) ? data.countdowns : [];
       state.config = { ...state.config, ...(data.config || {}) };
       if (!state.config.folderIcons || Array.isArray(state.config.folderIcons)) state.config.folderIcons = {};
       if (!state.config.shortcuts) {
@@ -381,7 +445,7 @@
       if (state.config.reduceMotion) document.documentElement.classList.add('reduce-motion');
       applyLanguage();
       renderAll();
-      renderNewsStrip();
+      renderPanel();
       loadAiSuggestions();
       if (toolsNeededAtBoot()) {
         loadTools().then(initTools).catch((e) => console.error(e));
@@ -622,7 +686,7 @@
     if (settingsMod) return Promise.resolve(settingsMod);
     if (!settingsPromise) {
       settingsPromise = lazyScript('settings').then(() => {
-        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged });
+        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg });
         return settingsMod;
       }).catch((e) => { settingsPromise = null; toast(e.message, 'error'); throw e; });
     }
@@ -1028,6 +1092,7 @@
   }
 
   function renderAll() {
+    pruneModes();
     renderCategoryTabs();
     renderCategories();
     applySidebarSections();
@@ -1041,7 +1106,7 @@
   function renderCategoryTabs() {
     const el = document.getElementById('categoryTabs');
     if (!el) return;
-    const sections = getSections();
+    const sections = getVisibleSections();
     // Ensure currentCategory is valid
     if (!sections.find(s => s.id === state.currentCategory) && sections[0]) {
       state.currentCategory = sections[0].id;
@@ -1111,7 +1176,7 @@
   function renderCategories() {
     const container = document.getElementById('categoriesContainer');
     if (!container) return;
-    const sections = getSections();
+    const sections = getVisibleSections();
     container.innerHTML = sections.map(cat => {
       const links = state.links[cat.id] || [];
       return `
@@ -1310,7 +1375,7 @@
   function renderSidebar() {
     const pinnedEl = document.getElementById('pinnedList');
     if (!pinnedEl || pinnedHidden()) return;
-    pinnedEl.innerHTML = state.pinned.map((link, i) => `
+    pinnedEl.innerHTML = state.pinned.map((link, i) => ({ link, i })).filter((x) => modeAllows('pinned', x.link.id)).map(({ link, i }) => `
       <a href="${escapeAttr(safeHttpUrl(link.url) || '#')}" target="_blank" rel="noopener noreferrer" data-idx="${i}">
         <img src="${faviconAttr(link.url, link.img)}" alt="" data-fallback="icon">
         <span>${escapeHtml(link.name)}</span>
@@ -1431,7 +1496,12 @@
       grid.innerHTML = `<p class="empty-state">${t('app.no_groups_yet_create_one')}</p>`;
       return;
     }
-    grid.innerHTML = state.groups.map(g => {
+    const shownGroups = state.groups.filter((g) => modeAllows('groups', g.id));
+    if (!shownGroups.length) {
+      grid.innerHTML = `<p class="empty-state">${t('modes.noGroups')}</p>`;
+      return;
+    }
+    grid.innerHTML = shownGroups.map(g => {
       const links = g.links || [];
       const maxIcons = 6;
       const shown = links.slice(0, maxIcons);
@@ -1516,7 +1586,23 @@
     const p = state.config && state.config.newsPrefs;
     return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
   }
-  function newsStripOn() { return newsPrefsObj().strip !== false; }   // por defecto activada
+  // El widget Noticias del panel de Inicio (config.panel.widgets.news): activo por defecto, siempre que el panel lo esté
+  function panelCfg() {
+    const p = state.config && state.config.panel;
+    const o = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+    const w = o.widgets && typeof o.widgets === 'object' && !Array.isArray(o.widgets) ? o.widgets : {};
+    return {
+      enabled: o.enabled !== false,
+      widgets: { modes: w.modes !== false, news: w.news !== false, notes: w.notes !== false, events: w.events !== false },
+      order: Array.isArray(o.order) ? o.order : ['modes', 'news', 'notes', 'events'],
+      newsCount: Math.max(3, Math.min(5, Number(o.newsCount) || 3)),
+      width: o.width === 'narrow' ? 'narrow' : 'normal',
+      collapsed: !!o.collapsed,
+      folded: Array.isArray(o.folded) ? o.folded : [],
+    };
+  }
+  function panelWidgetOn(id) { const c = panelCfg(); return c.enabled && !!c.widgets[id]; }
+  function newsStripOn() { return panelWidgetOn('news'); }
   function newsNavVisible() { return tabEnabled(state.config && state.config.sidebarTabs, 'news') || !!state.newsTempOpen; }
   function viewAllowed(view) {
     return view === 'news' ? newsNavVisible() : tabEnabled(state.config && state.config.sidebarTabs, view);
@@ -1558,11 +1644,47 @@
     el.hidden = false;
     ensureNews().then((m) => m.initStrip()).catch((e) => { console.error(e); el.hidden = true; });
   }
+
+  // ===== Panel lateral de Inicio (js/panel.js + css/panel.css): bajo demanda y solo si está activado =====
+  function ensurePanel() {
+    if (panelMod) return Promise.resolve(panelMod);
+    if (!panelPromise) {
+      const appSrc = document.querySelector('script[src*="js/app.js"]');
+      const v = appSrc ? (appSrc.src.split('?')[1] || '') : '';
+      if (!document.getElementById('panelCss')) {
+        const l = document.createElement('link');
+        l.id = 'panelCss'; l.rel = 'stylesheet'; l.href = 'css/panel.css' + (v ? '?' + v : '');
+        document.head.append(l);
+      }
+      panelPromise = lazyScript('panel').then(() => {
+        panelMod = window.LPPanelFactory({
+          api, appLang, dateLocale, escapeAttr, escapeHtml, hideModal, lazyScript, openNewsTab, panelCfg, renderNewsStrip, safeHttpUrl, scheduleSave,
+          showModal, state, t, toast, uid, switchView, getSections, activeMode, modesCfg, setActiveMode, applyModes, newsStop: () => { if (newsMod) newsMod.stripOff(); },
+          onModalClose: (fn) => { modalCloseHook = fn; },
+        });
+        return panelMod;
+      }).catch((e) => { panelPromise = null; throw e; });
+    }
+    return panelPromise;
+  }
+  function renderPanel() {
+    const el = document.getElementById('homePanel');
+    if (!el) return;
+    if (!panelCfg().enabled) {
+      if (panelMod) panelMod.destroy();
+      el.hidden = true;
+      document.documentElement.classList.remove('has-home-panel');
+      if (newsMod) newsMod.stripOff();
+      return;
+    }
+    ensurePanel().then((m) => m.render()).catch((e) => { console.error(e); el.hidden = true; });
+  }
   // Cambió algún ajuste de Noticias (Ajustes generales o modal de Noticias)
   function newsPrefsChanged() {
     syncNewsNav();
-    renderNewsStrip();
+    renderPanel();
     if (newsMod) newsMod.prefsChanged();
+    applyModes();
   }
 
   let driveMod = null;
@@ -1709,6 +1831,8 @@
     const overlay = document.getElementById('modalOverlay');
     if (overlay.hidden) modalReturnFocus = document.activeElement;
     modalCloseHook = null;   // un modal nuevo sustituye al anterior sin disparar su hook
+    const modalBox = document.getElementById('modal');
+    if (modalBox) modalBox.classList.remove('modal-xl'); // solo «Notas y tareas» usa el modal ancho
     titleEl.textContent = title;
     document.getElementById('modalBody').innerHTML = bodyHtml;
     document.getElementById('modalFooter').innerHTML = footerHtml;
@@ -2299,6 +2423,7 @@
     // La pestaña Noticias abierta con «Ver todas» (sin tenerla activada) desaparece del menú al ir a cualquier otra vista
     if (view !== 'news' && state.newsTempOpen) state.newsTempOpen = false;
     syncNewsNav();
+    if (panelMod) panelMod.syncVisibility();
     if (view !== 'home' && state.editMode) { state.editMode = false; try { renderCategoryTabs(); renderCategories(); } catch (_) { /* noop */ } }
     updateEditUI();
     document.getElementById('content')?.classList.toggle('is-ai', view === 'ai');
@@ -2872,7 +2997,7 @@
       }
       if (!mod && e.key >= '1' && e.key <= '9') {
         if (state.currentView === 'calculator' || state.currentView === 'clock' || state.currentView === 'ai') return;
-        const sections = getSections();
+        const sections = getVisibleSections();
         const idx = parseInt(e.key, 10) - 1;
         if (sections[idx]) {
           e.preventDefault();

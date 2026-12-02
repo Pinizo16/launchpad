@@ -15,8 +15,8 @@
 
     const TOPICS = ['politica', 'economia', 'internacional', 'tecnologia', 'ciencia', 'deportes', 'cultura', 'salud', 'videojuegos', 'sociedad'];
     const DEF = {
-      strip: true, personalize: true, maxAgeHours: 24, topics: {}, lang: 'es', region: 'all', sourcesOff: [],
-      stripCount: 5, showDescription: true, hideRead: false, density: 'comfortable', sort: 'foryou',
+      personalize: true, maxAgeHours: 24, topics: {}, lang: 'es', region: 'all', sourcesOff: [],
+      showDescription: true, hideRead: false, density: 'comfortable', sort: 'foryou',
     };
     const STRIP_TTL = 120000;   // la barra no vuelve a pedir noticias antes de 2 min salvo orden expresa
     const TAB_TTL = 90000;
@@ -67,6 +67,16 @@
       const p = state.config && state.config.newsPrefs;
       const cur = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
       state.config.newsPrefs = { ...cur, ...patch };
+      scheduleSave({ key: 'config', data: state.config });
+    }
+    // Tarjetas del widget del panel de Inicio (config.panel.newsCount, de 3 a 5)
+    function panelCount() {
+      const p = state.config && state.config.panel;
+      return Math.max(3, Math.min(5, Number(p && !Array.isArray(p) ? p.newsCount : 0) || 3));
+    }
+    function setPanelCount(n) {
+      const p = state.config && state.config.panel;
+      state.config.panel = { ...(p && !Array.isArray(p) ? p : {}), newsCount: Math.max(3, Math.min(5, Number(n) || 3)) };
       scheduleSave({ key: 'config', data: state.config });
     }
     const compact = () => prefs().density === 'compact' || document.body.classList.contains('density-compact');
@@ -307,20 +317,23 @@
       const el = document.getElementById('newsStrip');
       if (!el || el.hidden) return;
       const d = S.strip;
-      el.className = 'news-strip' + (compact() ? ' is-compact' : '');
+      el.className = 'news-strip is-panel' + (compact() ? ' is-compact' : '');
       const head = h('div', { class: 'news-strip-head' },
         h('h2', { class: 'news-strip-title', text: t('news.title') }),
-        h('div', { class: 'news-strip-actions' }, gearButton(), h('button', { type: 'button', class: 'news-link', onclick: () => openNewsTab(), text: t('news.seeAll') })));
+        h('div', { class: 'news-strip-actions' }, gearButton()));
       let body;
+      let foot = null;
       const visible = d.items.filter((i) => !(prefs().hideRead && i.rd));
       if (d.status === 'loading' && !d.items.length) body = loaderNode();
       else if (d.status === 'error' && !d.items.length) body = stateBox(t('news.error'), d.error, () => refreshStrip({ force: true }));
       else if (!visible.length) body = stateBox(t('news.empty'), t('news.emptyHint'));
       else {
+        // Tarjetas apiladas (3 a 5) y un «Ver todas» debajo, como en el diseño del panel
         body = h('div', { class: 'news-strip-row', role: 'list' });
-        visible.slice(0, prefs().stripCount).forEach((i) => body.append(buildCard(i, { sources: d.sources, variant: 'strip', role: 'listitem' })));
+        visible.slice(0, panelCount()).forEach((i) => body.append(buildCard(i, { sources: d.sources, variant: 'strip', role: 'listitem' })));
+        foot = h('div', { class: 'news-strip-foot' }, h('button', { type: 'button', class: 'news-all', onclick: () => openNewsTab(), text: t('news.seeAll') }));
       }
-      el.replaceChildren(head, body);
+      el.replaceChildren(head, body, foot);
     }
 
     async function refreshStrip(o) {
@@ -528,7 +541,7 @@
           <p class="muted u-m-8-0-4">${escapeHtml(t('news.cfg.blocked'))}</p>
           <div id="ncBlocked" class="news-cfg-blocked"></div>
           <p class="muted u-m-8-0-4">${escapeHtml(t('news.cfg.display'))}</p>
-          <label class="settings-row">${escapeHtml(t('news.cfg.stripCount'))}${sel('ncCount', [3, 4, 5, 6, 7, 8].map((n) => [n, String(n)]), p.stripCount)}</label>
+          <label class="settings-row">${escapeHtml(t('news.cfg.stripCount'))}${sel('ncCount', [3, 4, 5].map((n) => [n, String(n)]), panelCount())}</label>
           <label class="settings-row">${escapeHtml(t('news.cfg.showDesc'))}${chk('ncDesc', p.showDescription)}</label>
           <label class="settings-row">${escapeHtml(t('news.cfg.hideRead'))}${chk('ncHideRead', p.hideRead)}</label>
           <label class="settings-row">${escapeHtml(t('settings.density'))}${sel('ncDensity', [['comfortable', t('settings.comfortable')], ['compact', t('settings.compact')]], p.density)}</label>
@@ -575,12 +588,12 @@
           lang: document.getElementById('ncLang').value,
           region: document.getElementById('ncRegion').value,
           topics, sourcesOff: off,
-          stripCount: Number(document.getElementById('ncCount').value),
           showDescription: document.getElementById('ncDesc').checked,
           hideRead: document.getElementById('ncHideRead').checked,
           density: document.getElementById('ncDensity').value,
           sort,
         });
+        setPanelCount(document.getElementById('ncCount').value);
         S.tab.sort = sort;
         hideModal();
         toast(t('settings.saved'));

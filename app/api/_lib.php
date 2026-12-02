@@ -1128,6 +1128,12 @@ function lp_clean_config($data): array
         }
         $out['sidebarTabs'] = lp_as_map($t);
     }
+    if (isset($data['panel']) && is_array($data['panel']) && function_exists('lp_clean_panel')) {
+        $out['panel'] = lp_as_map(lp_clean_panel($data['panel']));
+    }
+    if (isset($data['modes']) && is_array($data['modes']) && function_exists('lp_clean_modes')) {
+        $out['modes'] = lp_clean_modes($data['modes']);
+    }
     if (isset($data['newsPrefs']) && is_array($data['newsPrefs']) && function_exists('lp_news_clean_prefs')) {
         $out['newsPrefs'] = lp_as_map(lp_news_clean_prefs($data['newsPrefs']));
     }
