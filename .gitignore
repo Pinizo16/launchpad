@@ -2,11 +2,17 @@
 private/
 .env
 .env.*
+!.env.example
 *.secret
+
+# Datos de usuarios y copias de seguridad de la migración (contienen datos personales y tokens)
+/data/
+/backups/
 
 # Dependencias y builds
 node_modules/
 vendor/
+backend/target/
 
 # Logs y temporales
 *.log
