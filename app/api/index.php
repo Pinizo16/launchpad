@@ -19,6 +19,7 @@ require __DIR__ . '/_notify.php';
 require __DIR__ . '/_suggest.php';
 require __DIR__ . '/_panel.php';
 require __DIR__ . '/_news.php';
+require __DIR__ . '/_ext.php'; // extensiones (_x_*.php): rutas y ganchos sin tocar este fichero
 require __DIR__ . '/_drive.php';
 
 // Cron por CLI: php index.php path=cron/reminders secret=XXX
@@ -668,6 +669,7 @@ if ($resource === 'wipe' && $method === 'POST') {
         }
         @unlink(userFile($userDir, 'foldersize'));
         lp_news_wipe_user($userSub, $userDir); // perfil, ranking del día y entrada del índice de noticias
+        lp_ext_fire('wipe', $userSub, $userDir); // datos de las extensiones (enfoque, zonas horarias…)
     });
     jsonOut(['ok' => true]);
 }
@@ -681,6 +683,9 @@ if ($resource === 'suggest') {
 if ($resource === 'news') {
     lp_news_route($method, $segments, $userSub, $userDir);
 }
+
+// ----- Extensiones registradas con lp_ext_route() (Organización: focus, zones; futuras funciones) -----
+lp_ext_dispatch($resource, $method, $segments, $userSub, $userDir);
 
 // ----- Latido de actividad: permite al cron saber si Launchpad está abierto (avisos por correo) -----
 if ($resource === 'presence' && $method === 'POST') {
