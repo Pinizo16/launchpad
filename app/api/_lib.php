@@ -1093,6 +1093,8 @@ function lp_clean_config($data): array
         'language' => [['es', 'en', 'auto'], 'auto'],
         'density' => [['comfortable', 'compact'], 'comfortable'],
         'openLinksIn' => [['new', 'same'], 'new'],
+        // Mantener sincronizado con SEARCH_ENGINES de app/js/util.js
+        'searchEngine' => [['google', 'duckduckgo', 'bing', 'brave', 'ecosia', 'yahoo'], 'google'],
     ];
     foreach ($enums as $k => $rule) {
         if (isset($data[$k])) {

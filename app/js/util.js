@@ -90,5 +90,30 @@
     return t[key] === undefined ? DEFAULT_TABS[key] : t[key] !== false;
   }
 
-  return { escapeHtml, escapeAttr, safeHttpUrl, safeImgSrc, driveId, normalizeLinkList, findDuplicates, DEFAULT_TABS, tabEnabled };
+  // Buscadores de la barra de Inicio (Ajustes › Panel › Buscador).
+  // 'web' e 'img' son prefijos de URL a los que se añade el texto ya codificado.
+  // Si cambias los ids, actualiza también la lista 'searchEngine' de lp_clean_config() en app/api/_lib.php.
+  const SEARCH_ENGINES = {
+    google:     { name: 'Google',     web: 'https://www.google.com/search?q=',      img: 'https://www.google.com/search?tbm=isch&q=' },
+    duckduckgo: { name: 'DuckDuckGo', web: 'https://duckduckgo.com/?q=',            img: 'https://duckduckgo.com/?iax=images&ia=images&q=' },
+    bing:       { name: 'Bing',       web: 'https://www.bing.com/search?q=',        img: 'https://www.bing.com/images/search?q=' },
+    brave:      { name: 'Brave',      web: 'https://search.brave.com/search?q=',    img: 'https://search.brave.com/images?q=' },
+    ecosia:     { name: 'Ecosia',     web: 'https://www.ecosia.org/search?q=',      img: 'https://www.ecosia.org/images?q=' },
+    yahoo:      { name: 'Yahoo',      web: 'https://search.yahoo.com/search?p=',    img: 'https://images.search.yahoo.com/search/images?p=' },
+  };
+  const DEFAULT_SEARCH_ENGINE = 'google';
+  /** Id de buscador válido (cualquier otro valor cae en Google). */
+  function searchEngineId(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(SEARCH_ENGINES, id) ? id : DEFAULT_SEARCH_ENGINE;
+  }
+  /**
+   * URL de búsqueda. kind: 'web' | 'img'. 'extra' (p. ej. "&tbs=ic:trans" de ¡png/¡hd) solo existe en Google.
+   */
+  function buildSearchUrl(engineId, kind, text, extra) {
+    const id = searchEngineId(engineId);
+    const e = SEARCH_ENGINES[id];
+    return (kind === 'img' ? e.img : e.web) + encodeURIComponent(text) + (id === 'google' && extra ? extra : '');
+  }
+
+  return { SEARCH_ENGINES, DEFAULT_SEARCH_ENGINE, searchEngineId, buildSearchUrl, escapeHtml, escapeAttr, safeHttpUrl, safeImgSrc, driveId, normalizeLinkList, findDuplicates, DEFAULT_TABS, tabEnabled };
 });

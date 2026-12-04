@@ -1234,5 +1234,6 @@
  "tasks.deleted": "Task deleted",
  "tasks.priorityHigh": "High priority",
  "tasks.due": "Due date",
- "tasks.max": "Up to 500 tasks."
+ "tasks.max": "Up to 500 tasks.",
+ "settings.searchEngine": "Search engine"
 }

@@ -1234,5 +1234,6 @@
  "tasks.deleted": "Tarea eliminada",
  "tasks.priorityHigh": "Prioridad alta",
  "tasks.due": "Fecha límite",
- "tasks.max": "Máximo 500 tareas."
+ "tasks.max": "Máximo 500 tareas.",
+ "settings.searchEngine": "Buscador"
 }

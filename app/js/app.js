@@ -2270,11 +2270,11 @@
     text = text.trim();
 
     let target;
-    if (engine === 'imagenes') target = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(text)}${params}`;
+    if (engine === 'imagenes') target = window.LPUtil.buildSearchUrl(state.config.searchEngine, 'img', text, params);
     else if (engine === 'video') target = `https://www.youtube.com/results?search_query=${encodeURIComponent(text)}`;
     else if (engine === 'gpt') target = `https://chat.openai.com/?q=${encodeURIComponent(text)}`;
     else if (text.includes('.') && !text.includes(' ') && safeHttpUrl(text)) target = safeHttpUrl(text);
-    else target = `https://www.google.com/search?q=${encodeURIComponent(text)}${params}`;
+    else target = window.LPUtil.buildSearchUrl(state.config.searchEngine, 'web', text, params);
 
     window.open(target, '_blank', 'noopener,noreferrer');
     document.getElementById('searchQuery').value = '';

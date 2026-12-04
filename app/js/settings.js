@@ -194,6 +194,9 @@
                 <option value="same" ${state.config.openLinksIn === 'same' ? 'selected' : ''}>${t('settings.sameTab')}</option>
               </select>
             </label>
+            <label class="settings-row">${t('settings.searchEngine')}
+              <select id="setSearchEngine">${Object.entries(window.LPUtil.SEARCH_ENGINES).map(([id, e]) => `<option value="${id}" ${window.LPUtil.searchEngineId(state.config.searchEngine) === id ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('')}</select>
+            </label>
             <label class="settings-row">${t('settings.density')}
               <select id="setDensity">
                 <option value="comfortable" ${state.config.density !== 'compact' ? 'selected' : ''}>${t('settings.comfortable')}</option>
@@ -392,6 +395,8 @@
           }
         }
         state.config.openLinksIn = document.getElementById('setOpenLinksIn')?.value || 'new';
+        const seEl = document.getElementById('setSearchEngine');
+        if (seEl) state.config.searchEngine = window.LPUtil.searchEngineId(seEl.value); // solo si la pestaña Panel estaba abierta
         state.config.density = document.getElementById('setDensity')?.value || 'comfortable';
         const langEl = document.getElementById('setLanguage');
         if (langEl) state.config.language = ['es', 'en', 'auto'].includes(langEl.value) ? langEl.value : 'auto';
