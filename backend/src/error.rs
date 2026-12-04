@@ -10,8 +10,12 @@ use serde_json::json;
 pub enum AppError {
     #[error("no autenticado")]
     Unauthorized,
+    #[error("origen no permitido")]
+    Forbidden,
     #[error("no encontrado")]
     NotFound,
+    #[error("content-type no soportado")]
+    UnsupportedMediaType,
     #[error("endpoint no migrado: {0}")]
     NotMigrated(String),
     #[error("base de datos no disponible")]
@@ -38,8 +42,22 @@ impl From<sqlx::Error> for AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message, code) = match &self {
-            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "No autenticado".to_string(), "auth_required"),
+            AppError::Unauthorized => (
+                StatusCode::UNAUTHORIZED,
+                "No autenticado".to_string(),
+                "auth_required",
+            ),
+            AppError::Forbidden => (
+                StatusCode::FORBIDDEN,
+                "Origen no permitido".to_string(),
+                "forbidden",
+            ),
             AppError::NotFound => (StatusCode::NOT_FOUND, "Not found".to_string(), "not_found"),
+            AppError::UnsupportedMediaType => (
+                StatusCode::UNSUPPORTED_MEDIA_TYPE,
+                "Content-Type no soportado".to_string(),
+                "unsupported_media_type",
+            ),
             AppError::NotMigrated(p) => (
                 StatusCode::NOT_IMPLEMENTED,
                 format!("Endpoint aún no migrado a Rust: {p}"),
@@ -50,7 +68,11 @@ impl IntoResponse for AppError {
                 "Base de datos no disponible. Reintenta en unos momentos.".to_string(),
                 "db_unavailable",
             ),
-            AppError::Internal => (StatusCode::INTERNAL_SERVER_ERROR, "Error interno".to_string(), "internal"),
+            AppError::Internal => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Error interno".to_string(),
+                "internal",
+            ),
         };
         let mut res = (status, Json(json!({ "error": message, "code": code }))).into_response();
         res.headers_mut()

@@ -1,8 +1,9 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, net::SocketAddr};
 
 use axum::{
-    extract::{Path, Query, Request, State},
-    http::Method,
+    extract::{ConnectInfo, Path, Query, Request, State},
+    http::{HeaderMap, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::any,
     Json, Router,
@@ -11,61 +12,135 @@ use serde_json::json;
 use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
-use crate::{error::AppError, AppState};
+use crate::{auth, error::AppError, AppState};
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
 ///
-/// - `/app/api/<ruta>`            (la reescritura de app/.htaccess)
-/// - `/app/api/index.php?path=<ruta>` (forma que también está guardada dentro de los datos de usuario)
+/// - `/app/api/<ruta>`                 (la reescritura de app/.htaccess)
+/// - `/app/api/index.php?path=<ruta>`  (forma que también está incrustada en URLs de iconos)
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/app/api/index.php", any(api_by_query))
         .route("/app/api/*rest", any(api_by_path))
         .fallback(static_fallback)
         .with_state(state)
+        .layer(middleware::from_fn(security_headers))
         .layer(TraceLayer::new_for_http())
+}
+
+/// Contexto de una petición a la API.
+struct Ctx {
+    method: Method,
+    headers: HeaderMap,
+    query: HashMap<String, String>,
+    ip: String,
 }
 
 async fn api_by_path(
     State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     method: Method,
-    axum::extract::Path(rest): Path<String>,
+    headers: HeaderMap,
+    Query(query): Query<HashMap<String, String>>,
+    Path(rest): Path<String>,
 ) -> Result<Response, AppError> {
-    dispatch(&state, &method, &rest).await
+    let ip = auth::client_ip(&state, &headers, &peer);
+    let ctx = Ctx {
+        method,
+        headers,
+        query,
+        ip,
+    };
+    dispatch(&state, &ctx, &rest).await
 }
 
 async fn api_by_query(
     State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     method: Method,
-    Query(q): Query<HashMap<String, String>>,
+    headers: HeaderMap,
+    Query(query): Query<HashMap<String, String>>,
 ) -> Result<Response, AppError> {
-    let path = q.get("path").or_else(|| q.get("p")).cloned().unwrap_or_default();
-    dispatch(&state, &method, &path).await
+    let path = query
+        .get("path")
+        .or_else(|| query.get("p"))
+        .cloned()
+        .unwrap_or_default();
+    let ip = auth::client_ip(&state, &headers, &peer);
+    let ctx = Ctx {
+        method,
+        headers,
+        query,
+        ip,
+    };
+    dispatch(&state, &ctx, &path).await
 }
 
-/// Equivale al enrutado de `index.php`. Por ahora solo `health`; el resto responde 501
-/// (`not_migrated`) para que cualquier hueco sea visible y no falle en silencio.
-async fn dispatch(state: &AppState, method: &Method, path: &str) -> Result<Response, AppError> {
+/// Equivale al enrutado de `index.php`. Lo no migrado responde 501 (`not_migrated`) para que
+/// cualquier hueco sea visible y no falle en silencio.
+async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, AppError> {
     let path = path.trim_matches('/');
-    let resource = path.split('/').next().unwrap_or("");
 
-    match (resource, method.as_str()) {
-        ("health", "GET") => health(state).await,
-        _ => Err(AppError::NotMigrated(path.to_string())),
+    if ctx.method == Method::OPTIONS {
+        return Ok(StatusCode::NO_CONTENT.into_response());
     }
+
+    // Scripts de autenticación (en PHP son ficheros aparte, sin pasar por el CSRF del router).
+    if ctx.method == Method::GET {
+        match path {
+            "auth/login.php" => return auth::login(state, &ctx.ip).await,
+            "auth/callback.php" => {
+                return auth::callback(state, &ctx.headers, &ctx.query, &ctx.ip).await
+            }
+            _ => {}
+        }
+    }
+
+    auth::csrf_check(&ctx.method, &ctx.headers)?;
+
+    let resource = path.split('/').next().unwrap_or("");
+    match (resource, ctx.method.as_str()) {
+        ("health", "GET") => return health(state, &ctx.headers).await,
+        ("me", "GET") => return auth::me(state, &ctx.headers).await,
+        ("logout", "POST") => return auth::logout(state, &ctx.headers).await,
+        _ => {}
+    }
+
+    // Todo lo siguiente requiere autenticación, como en PHP.
+    let _user = auth::require_user(state, &ctx.headers).await?;
+
+    Err(AppError::NotMigrated(path.to_string()))
 }
 
-async fn health(state: &AppState) -> Result<Response, AppError> {
+async fn health(state: &AppState, headers: &HeaderMap) -> Result<Response, AppError> {
     sqlx::query("SELECT 1").execute(&state.pool).await?;
+    let authenticated = auth::current_user(state, headers).await?.is_some();
     Ok(Json(json!({
         "ok": true,
         "app": "Launchpad",
-        "authenticated": false,
+        "authenticated": authenticated,
         "backend": "rust",
         "database": "up",
         "cron": {}
     }))
     .into_response())
+}
+
+/// Cabeceras de seguridad de `lp_security_headers()` en todas las respuestas.
+async fn security_headers(req: Request, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    h.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
+    h.insert("x-frame-options", HeaderValue::from_static("SAMEORIGIN"));
+    h.insert(
+        "referrer-policy",
+        HeaderValue::from_static("strict-origin-when-cross-origin"),
+    );
+    h.insert(
+        "permissions-policy",
+        HeaderValue::from_static("camera=(), microphone=(), geolocation=()"),
+    );
+    res
 }
 
 /// Sirve index.html, app/, assets/ y docs/ desde LP_STATIC_DIR, y nada más.

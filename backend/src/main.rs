@@ -1,9 +1,11 @@
+mod auth;
 mod config;
 mod db;
 mod error;
+mod ratelimit;
 mod routes;
 
-use std::sync::Arc;
+use std::{net::SocketAddr, sync::Arc, time::Duration};
 
 use sqlx::PgPool;
 use tokio::net::TcpListener;
@@ -14,6 +16,9 @@ use tracing_subscriber::EnvFilter;
 pub struct AppState {
     pub pool: PgPool,
     pub config: Arc<config::Config>,
+    /// Cliente HTTP saliente (Google). Sin redirecciones automáticas, como `lp_http` de PHP.
+    pub http: reqwest::Client,
+    pub limiter: Arc<ratelimit::RateLimiter>,
 }
 
 #[tokio::main]
@@ -52,18 +57,59 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         tracing::info!("migraciones aplicadas");
     }
 
+    if config.google_client_id.is_none() || config.token_key.is_none() {
+        tracing::warn!(
+            "inicio de sesión con Google no configurado (GOOGLE_CLIENT_ID / LP_TOKEN_KEY): el login responderá 503"
+        );
+    }
+
+    let http = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .connect_timeout(Duration::from_secs(10))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()?;
+
+    spawn_session_cleanup(pool.clone());
+
     let state = AppState {
         pool,
         config: config.clone(),
+        http,
+        limiter: Arc::new(ratelimit::RateLimiter::default()),
     };
     let app = routes::router(state);
 
     let listener = TcpListener::bind(config.bind_addr).await?;
     tracing::info!("Launchpad escuchando en http://{}", config.bind_addr);
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
     Ok(())
+}
+
+/// Limpieza de sesiones caducadas (en PHP la hacía el cron con `lp_hk_sessions`).
+fn spawn_session_cleanup(pool: PgPool) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(3600));
+        loop {
+            tick.tick().await;
+            let result = sqlx::query(
+                "DELETE FROM sessions \
+                 WHERE (user_id IS NULL AND created_at < now() - interval '1 hour') \
+                    OR last_seen_at < now() - interval '7 days' \
+                    OR created_at < now() - interval '14 days'",
+            )
+            .execute(&pool)
+            .await;
+            match result {
+                Ok(r) => tracing::debug!(borradas = r.rows_affected(), "limpieza de sesiones"),
+                Err(e) => tracing::warn!(error = %e, "falló la limpieza de sesiones"),
+            }
+        }
+    });
 }
 
 async fn shutdown_signal() {
