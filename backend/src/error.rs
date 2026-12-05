@@ -14,6 +14,8 @@ pub enum AppError {
     Forbidden,
     #[error("no encontrado")]
     NotFound,
+    #[error("petición no válida: {0}")]
+    BadRequest(String),
     #[error("content-type no soportado")]
     UnsupportedMediaType,
     #[error("endpoint no migrado: {0}")]
@@ -53,6 +55,7 @@ impl IntoResponse for AppError {
                 "forbidden",
             ),
             AppError::NotFound => (StatusCode::NOT_FOUND, "Not found".to_string(), "not_found"),
+            AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, m.clone(), "bad_request"),
             AppError::UnsupportedMediaType => (
                 StatusCode::UNSUPPORTED_MEDIA_TYPE,
                 "Content-Type no soportado".to_string(),

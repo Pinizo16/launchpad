@@ -1,7 +1,8 @@
 use std::{collections::HashMap, net::SocketAddr};
 
 use axum::{
-    extract::{ConnectInfo, Path, Query, Request, State},
+    body::Bytes,
+    extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -12,7 +13,10 @@ use serde_json::json;
 use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
-use crate::{auth, error::AppError, AppState};
+use crate::{auth, data_routes, error::AppError, repo, AppState};
+
+/// Tamaño máximo del cuerpo JSON (6 MB: caben iconos en data: URL), como `LP_MAX_JSON_BODY`.
+const MAX_JSON_BODY: usize = 6 * 1024 * 1024;
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
 ///
@@ -24,6 +28,7 @@ pub fn router(state: AppState) -> Router {
         .route("/app/api/*rest", any(api_by_path))
         .fallback(static_fallback)
         .with_state(state)
+        .layer(DefaultBodyLimit::max(MAX_JSON_BODY))
         .layer(middleware::from_fn(security_headers))
         .layer(TraceLayer::new_for_http())
 }
@@ -34,6 +39,7 @@ struct Ctx {
     headers: HeaderMap,
     query: HashMap<String, String>,
     ip: String,
+    body: Bytes,
 }
 
 async fn api_by_path(
@@ -43,6 +49,7 @@ async fn api_by_path(
     headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
     Path(rest): Path<String>,
+    body: Bytes,
 ) -> Result<Response, AppError> {
     let ip = auth::client_ip(&state, &headers, &peer);
     let ctx = Ctx {
@@ -50,6 +57,7 @@ async fn api_by_path(
         headers,
         query,
         ip,
+        body,
     };
     dispatch(&state, &ctx, &rest).await
 }
@@ -60,6 +68,7 @@ async fn api_by_query(
     method: Method,
     headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
+    body: Bytes,
 ) -> Result<Response, AppError> {
     let path = query
         .get("path")
@@ -72,6 +81,7 @@ async fn api_by_query(
         headers,
         query,
         ip,
+        body,
     };
     dispatch(&state, &ctx, &path).await
 }
@@ -99,7 +109,8 @@ async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, A
     auth::csrf_check(&ctx.method, &ctx.headers)?;
 
     let resource = path.split('/').next().unwrap_or("");
-    match (resource, ctx.method.as_str()) {
+    let method = ctx.method.as_str();
+    match (resource, method) {
         ("health", "GET") => return health(state, &ctx.headers).await,
         ("me", "GET") => return auth::me(state, &ctx.headers).await,
         ("logout", "POST") => return auth::logout(state, &ctx.headers).await,
@@ -107,7 +118,21 @@ async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, A
     }
 
     // Todo lo siguiente requiere autenticación, como en PHP.
-    let _user = auth::require_user(state, &ctx.headers).await?;
+    let user = auth::require_user(state, &ctx.headers).await?;
+
+    match (resource, method) {
+        ("wipe", "POST") => return data_routes::wipe(state, &user, &ctx.body).await,
+        ("track", "POST") => return data_routes::track(state, &user, &ctx.body).await,
+        ("data" | "", "GET") => return data_routes::get_all(state, &user).await,
+        ("data", "POST") => return data_routes::post_all(state, &user, &ctx.body).await,
+        (r, "GET") if repo::RESOURCES.contains(&r) => {
+            return data_routes::resource_get(state, &user, r).await
+        }
+        (r, "POST" | "PUT") if repo::RESOURCES.contains(&r) => {
+            return data_routes::resource_save(state, &user, r, &ctx.body).await
+        }
+        _ => {}
+    }
 
     Err(AppError::NotMigrated(path.to_string()))
 }
