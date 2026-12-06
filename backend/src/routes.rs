@@ -1,0 +1,188 @@
+use std::{collections::HashMap, net::SocketAddr};
+
+use axum::{
+    extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State},
+    http::{HeaderMap, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::any,
+    Json, Router,
+};
+use serde_json::json;
+use tower::ServiceExt;
+use tower_http::{services::ServeDir, trace::TraceLayer};
+
+use crate::{auth, ctx::Ctx, data_routes, drive, error::AppError, repo, zip, AppState};
+
+/// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
+///
+/// - `/app/api/<ruta>`                 (la reescritura de app/.htaccess)
+/// - `/app/api/index.php?path=<ruta>`  (forma que también está incrustada en URLs de iconos)
+pub fn router(state: AppState) -> Router {
+    // Límite del cuerpo para multipart (subidas): hasta 20 archivos del tamaño máximo + 1 MB de campos.
+    // El JSON se limita aparte a 6 MB en `Ctx::json_body`.
+    let upload_limit = state.config.upload_max_mb as usize * 20 * 1024 * 1024 + 1024 * 1024;
+    Router::new()
+        .route("/app/api/index.php", any(api_by_query))
+        .route("/app/api/*rest", any(api_by_path))
+        .fallback(static_fallback)
+        .with_state(state)
+        .layer(DefaultBodyLimit::max(upload_limit))
+        .layer(middleware::from_fn(security_headers))
+        .layer(TraceLayer::new_for_http())
+}
+
+async fn api_by_path(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Query(query): Query<HashMap<String, String>>,
+    Path(rest): Path<String>,
+    req: Request,
+) -> Result<Response, AppError> {
+    let mut ctx = Ctx::new(&state, peer, query, req);
+    dispatch(&state, &mut ctx, &rest).await
+}
+
+async fn api_by_query(
+    State(state): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Query(query): Query<HashMap<String, String>>,
+    req: Request,
+) -> Result<Response, AppError> {
+    let path = query
+        .get("path")
+        .or_else(|| query.get("p"))
+        .cloned()
+        .unwrap_or_default();
+    let mut ctx = Ctx::new(&state, peer, query, req);
+    dispatch(&state, &mut ctx, &path).await
+}
+
+/// Equivale al enrutado de `index.php`. Lo no migrado responde 501 (`not_migrated`) para que
+/// cualquier hueco sea visible y no falle en silencio.
+async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Response, AppError> {
+    let path = path.trim_matches('/');
+    let method = ctx.method.clone();
+
+    if method == Method::OPTIONS {
+        return Ok(StatusCode::NO_CONTENT.into_response());
+    }
+
+    // Scripts de autenticación (en PHP son ficheros aparte, sin pasar por el CSRF del router).
+    if method == Method::GET {
+        match path {
+            "auth/login.php" => return auth::login(state, &ctx.ip).await,
+            "auth/callback.php" => {
+                return auth::callback(state, &ctx.headers, &ctx.query, &ctx.ip).await
+            }
+            _ => {}
+        }
+    }
+
+    auth::csrf_check(&method, &ctx.headers)?;
+
+    let segments: Vec<&str> = if path.is_empty() {
+        Vec::new()
+    } else {
+        path.split('/').collect()
+    };
+    let resource = segments.first().copied().unwrap_or("");
+    match (resource, method.as_str()) {
+        ("health", "GET") => return health(state, &ctx.headers).await,
+        ("me", "GET") => return auth::me(state, &ctx.headers).await,
+        ("logout", "POST") => return auth::logout(state, &ctx.headers).await,
+        _ => {}
+    }
+
+    // Todo lo siguiente requiere autenticación, como en PHP.
+    let user = auth::require_user(state, &ctx.headers).await?;
+
+    match (resource, method.as_str()) {
+        ("wipe", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::wipe(state, &user, &body).await;
+        }
+        ("track", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::track(state, &user, &body).await;
+        }
+        ("data" | "", "GET") => return data_routes::get_all(state, &user).await,
+        ("data", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::post_all(state, &user, &body).await;
+        }
+        (r, "GET") if repo::RESOURCES.contains(&r) => {
+            return data_routes::resource_get(state, &user, r).await
+        }
+        (r, "POST" | "PUT") if repo::RESOURCES.contains(&r) => {
+            let body = ctx.json_body().await?;
+            return data_routes::resource_save(state, &user, r, &body).await;
+        }
+        ("drive", _) if segments.get(1) == Some(&"zip-job") => {
+            return zip::route(state, &user, ctx, &segments).await
+        }
+        ("drive", _) => return drive::route(state, &user, ctx, &segments).await,
+        _ => {}
+    }
+
+    Err(AppError::NotMigrated(path.to_string()))
+}
+
+async fn health(state: &AppState, headers: &HeaderMap) -> Result<Response, AppError> {
+    sqlx::query("SELECT 1").execute(&state.pool).await?;
+    let authenticated = auth::current_user(state, headers).await?.is_some();
+    Ok(Json(json!({
+        "ok": true,
+        "app": "Launchpad",
+        "authenticated": authenticated,
+        "backend": "rust",
+        "database": "up",
+        "cron": {}
+    }))
+    .into_response())
+}
+
+/// Cabeceras de seguridad de `lp_security_headers()` en todas las respuestas.
+async fn security_headers(req: Request, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    h.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
+    h.insert("x-frame-options", HeaderValue::from_static("SAMEORIGIN"));
+    h.insert(
+        "referrer-policy",
+        HeaderValue::from_static("strict-origin-when-cross-origin"),
+    );
+    h.insert(
+        "permissions-policy",
+        HeaderValue::from_static("camera=(), microphone=(), geolocation=()"),
+    );
+    res
+}
+
+/// Sirve index.html, app/, assets/ y docs/ desde LP_STATIC_DIR, y nada más.
+/// Apache lo garantizaba con .htaccess; aquí se hace con una lista de rutas permitidas para no
+/// exponer app/api/*.php, data/, private/, backend/ (con su .env) ni ficheros ocultos.
+async fn static_fallback(State(state): State<AppState>, req: Request) -> Response {
+    if !static_path_allowed(req.uri().path()) {
+        return AppError::NotFound.into_response();
+    }
+    match ServeDir::new(&state.config.static_dir).oneshot(req).await {
+        Ok(res) => res.into_response(),
+        Err(never) => match never {},
+    }
+}
+
+fn static_path_allowed(path: &str) -> bool {
+    if path.contains("..") || path.contains("/.") || path.contains('\\') || path.contains('\0') {
+        return false;
+    }
+    let lower = path.to_ascii_lowercase();
+    if lower.starts_with("/app/api") || lower.ends_with(".php") || lower.ends_with(".md") {
+        return false;
+    }
+    path == "/"
+        || path == "/index.html"
+        || path.starts_with("/app/")
+        || path.starts_with("/assets/")
+        || path.starts_with("/docs/")
+}
