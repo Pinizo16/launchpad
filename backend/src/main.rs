@@ -1,9 +1,12 @@
 mod auth;
 mod clean;
 mod config;
+mod ctx;
 mod data_routes;
 mod db;
+mod drive;
 mod error;
+mod google;
 mod ratelimit;
 mod repo;
 mod routes;
@@ -22,6 +25,8 @@ pub struct AppState {
     pub config: Arc<config::Config>,
     /// Cliente HTTP saliente (Google). Sin redirecciones automáticas, como `lp_http` de PHP.
     pub http: reqwest::Client,
+    /// Cliente para descargas y subidas largas de Drive (sigue hasta 3 redirecciones, sin tope global).
+    pub stream_http: reqwest::Client,
     pub limiter: Arc<ratelimit::RateLimiter>,
 }
 
@@ -72,6 +77,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .connect_timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::none())
         .build()?;
+    let stream_http = reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .redirect(reqwest::redirect::Policy::limited(3))
+        .build()?;
 
     spawn_session_cleanup(pool.clone());
 
@@ -79,6 +88,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         pool,
         config: config.clone(),
         http,
+        stream_http,
         limiter: Arc::new(ratelimit::RateLimiter::default()),
     };
     let app = routes::router(state);

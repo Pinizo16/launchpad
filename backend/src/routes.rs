@@ -1,7 +1,6 @@
 use std::{collections::HashMap, net::SocketAddr};
 
 use axum::{
-    body::Bytes,
     extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode},
     middleware::{self, Next},
@@ -13,90 +12,64 @@ use serde_json::json;
 use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
-use crate::{auth, data_routes, error::AppError, repo, AppState};
-
-/// Tamaño máximo del cuerpo JSON (6 MB: caben iconos en data: URL), como `LP_MAX_JSON_BODY`.
-const MAX_JSON_BODY: usize = 6 * 1024 * 1024;
+use crate::{auth, ctx::Ctx, data_routes, drive, error::AppError, repo, AppState};
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
 ///
 /// - `/app/api/<ruta>`                 (la reescritura de app/.htaccess)
 /// - `/app/api/index.php?path=<ruta>`  (forma que también está incrustada en URLs de iconos)
 pub fn router(state: AppState) -> Router {
+    // Límite del cuerpo para multipart (subidas): hasta 20 archivos del tamaño máximo + 1 MB de campos.
+    // El JSON se limita aparte a 6 MB en `Ctx::json_body`.
+    let upload_limit = state.config.upload_max_mb as usize * 20 * 1024 * 1024 + 1024 * 1024;
     Router::new()
         .route("/app/api/index.php", any(api_by_query))
         .route("/app/api/*rest", any(api_by_path))
         .fallback(static_fallback)
         .with_state(state)
-        .layer(DefaultBodyLimit::max(MAX_JSON_BODY))
+        .layer(DefaultBodyLimit::max(upload_limit))
         .layer(middleware::from_fn(security_headers))
         .layer(TraceLayer::new_for_http())
-}
-
-/// Contexto de una petición a la API.
-struct Ctx {
-    method: Method,
-    headers: HeaderMap,
-    query: HashMap<String, String>,
-    ip: String,
-    body: Bytes,
 }
 
 async fn api_by_path(
     State(state): State<AppState>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
-    method: Method,
-    headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
     Path(rest): Path<String>,
-    body: Bytes,
+    req: Request,
 ) -> Result<Response, AppError> {
-    let ip = auth::client_ip(&state, &headers, &peer);
-    let ctx = Ctx {
-        method,
-        headers,
-        query,
-        ip,
-        body,
-    };
-    dispatch(&state, &ctx, &rest).await
+    let mut ctx = Ctx::new(&state, peer, query, req);
+    dispatch(&state, &mut ctx, &rest).await
 }
 
 async fn api_by_query(
     State(state): State<AppState>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
-    method: Method,
-    headers: HeaderMap,
     Query(query): Query<HashMap<String, String>>,
-    body: Bytes,
+    req: Request,
 ) -> Result<Response, AppError> {
     let path = query
         .get("path")
         .or_else(|| query.get("p"))
         .cloned()
         .unwrap_or_default();
-    let ip = auth::client_ip(&state, &headers, &peer);
-    let ctx = Ctx {
-        method,
-        headers,
-        query,
-        ip,
-        body,
-    };
-    dispatch(&state, &ctx, &path).await
+    let mut ctx = Ctx::new(&state, peer, query, req);
+    dispatch(&state, &mut ctx, &path).await
 }
 
 /// Equivale al enrutado de `index.php`. Lo no migrado responde 501 (`not_migrated`) para que
 /// cualquier hueco sea visible y no falle en silencio.
-async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, AppError> {
+async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Response, AppError> {
     let path = path.trim_matches('/');
+    let method = ctx.method.clone();
 
-    if ctx.method == Method::OPTIONS {
+    if method == Method::OPTIONS {
         return Ok(StatusCode::NO_CONTENT.into_response());
     }
 
     // Scripts de autenticación (en PHP son ficheros aparte, sin pasar por el CSRF del router).
-    if ctx.method == Method::GET {
+    if method == Method::GET {
         match path {
             "auth/login.php" => return auth::login(state, &ctx.ip).await,
             "auth/callback.php" => {
@@ -106,11 +79,15 @@ async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, A
         }
     }
 
-    auth::csrf_check(&ctx.method, &ctx.headers)?;
+    auth::csrf_check(&method, &ctx.headers)?;
 
-    let resource = path.split('/').next().unwrap_or("");
-    let method = ctx.method.as_str();
-    match (resource, method) {
+    let segments: Vec<&str> = if path.is_empty() {
+        Vec::new()
+    } else {
+        path.split('/').collect()
+    };
+    let resource = segments.first().copied().unwrap_or("");
+    match (resource, method.as_str()) {
         ("health", "GET") => return health(state, &ctx.headers).await,
         ("me", "GET") => return auth::me(state, &ctx.headers).await,
         ("logout", "POST") => return auth::logout(state, &ctx.headers).await,
@@ -120,17 +97,28 @@ async fn dispatch(state: &AppState, ctx: &Ctx, path: &str) -> Result<Response, A
     // Todo lo siguiente requiere autenticación, como en PHP.
     let user = auth::require_user(state, &ctx.headers).await?;
 
-    match (resource, method) {
-        ("wipe", "POST") => return data_routes::wipe(state, &user, &ctx.body).await,
-        ("track", "POST") => return data_routes::track(state, &user, &ctx.body).await,
+    match (resource, method.as_str()) {
+        ("wipe", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::wipe(state, &user, &body).await;
+        }
+        ("track", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::track(state, &user, &body).await;
+        }
         ("data" | "", "GET") => return data_routes::get_all(state, &user).await,
-        ("data", "POST") => return data_routes::post_all(state, &user, &ctx.body).await,
+        ("data", "POST") => {
+            let body = ctx.json_body().await?;
+            return data_routes::post_all(state, &user, &body).await;
+        }
         (r, "GET") if repo::RESOURCES.contains(&r) => {
             return data_routes::resource_get(state, &user, r).await
         }
         (r, "POST" | "PUT") if repo::RESOURCES.contains(&r) => {
-            return data_routes::resource_save(state, &user, r, &ctx.body).await
+            let body = ctx.json_body().await?;
+            return data_routes::resource_save(state, &user, r, &body).await;
         }
+        ("drive", _) => return drive::route(state, &user, ctx, &segments).await,
         _ => {}
     }
 
