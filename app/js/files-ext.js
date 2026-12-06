@@ -1,14 +1,13 @@
 /**
- * Launchpad — Archivos (bloque C): vistas Papelera y Archivos grandes, búsqueda con filtros y «Compartir enlace».
- * Módulo opcional cargado por ext.js cuando se abre la vista Archivos (js + css + i18n/filesx.*.json).
- * Servidor: api/_x_drive_views.php (drive/trash, restore, purge, empty-trash, large, storage, search, share).
+ * Launchpad — Archivos (bloque C): Papelera, búsqueda con filtros y «Compartir enlace».
+ * Módulo opcional cargado por ext.js al abrir la vista Archivos (js + css + i18n/filesx.*.json).
+ * Servidor: api/_x_drive_views.php (drive/trash, restore, purge, empty-trash, search, share).
  *
- * Integración con drive.js sin tocar app.js ni drive.js: ext.js publica window.LPDriveBridge = { ctx, m } al crearse el
- * módulo de Drive (ctx = utilidades de app.js; m = sus funciones). Este módulo:
- *   - pinta sus vistas en la MISMA tabla (#filesBody) y reutiliza la vista previa/navegación de drive.js;
- *   - envuelve m.loadDriveFolder / m.renderFiles / m.driveDeleteSelected para que los atajos y recargas de app.js
- *     (Ctrl+R, Supr, Retroceso…) respeten la vista activa;
- *   - añade «Compartir enlace» al menú contextual (#fileCtx) de Mis archivos.
+ * Integración con drive.js sin tocar app.js ni drive.js: ext.js publica window.LPDriveBridge = { ctx, m }. Este módulo:
+ *   - añade al campo de búsqueda y al orden que ya existían un botón «Filtros» (desplegable) y las pestañas Mis archivos / Papelera;
+ *   - pinta Papelera y los resultados de búsqueda en la MISMA tabla (#filesBody);
+ *   - añade «Compartir» y los tres puntos (⋮) a todas las filas, también en Mis archivos;
+ *   - envuelve m.loadDriveFolder / renderFiles / renderFilesFromDrive / driveDeleteSelected para respetar la vista activa.
  * Todo texto externo se escapa; los enlaces solo se aceptan si son http(s).
  */
 (function () {
@@ -18,7 +17,7 @@
   const LEVELS = ['restricted', 'view', 'comment', 'edit'];
   const T = (k, ...a) => window.LPI18n.t(k, ...a);
 
-  const S = { view: 'mine', list: [], next: null, query: null, skipped: 0, scope: '', sel: new Set(), seq: 0, loading: false, ctxId: null, folderForSearch: 'root' };
+  const S = { view: 'mine', list: [], next: null, query: null, skipped: 0, sel: new Set(), seq: 0, ctxId: null };
   let root = null;
   let B = null;       // { ctx, m } de drive.js
   let built = false;
@@ -68,88 +67,119 @@
     $('fxOk').onclick = () => { B.ctx.hideModal(); onOk(); };
   }
 
+  const iconBtn = (cls, act, icon, label) => '<button type="button" class="icon-btn ' + cls + '" data-fx="' + act + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"><span class="material-symbols-outlined" aria-hidden="true">' + icon + '</span></button>';
+
   /* ---------- construcción de la interfaz ---------- */
   function build() {
     built = true;
     const crumb = $('filesBreadcrumb');
+
+    // Pestañas + acciones de la papelera (estas solo se ven en la pestaña Papelera)
     const bar = document.createElement('div');
     bar.className = 'fx-bar';
     bar.innerHTML =
       '<div class="fx-tabs" role="tablist" aria-label="' + esc(T('fx.tabs.label')) + '">' +
-      ['mine', 'trash', 'large'].map((v) => '<button type="button" role="tab" class="fx-tab" data-fxview="' + v + '" aria-selected="false">' + esc(T('fx.view.' + v)) + '</button>').join('') +
+      ['mine', 'trash'].map((v) => '<button type="button" role="tab" class="fx-tab" data-fxview="' + v + '" aria-selected="false">' + esc(T('fx.view.' + v)) + '</button>').join('') +
       '</div>' +
-      '<button type="button" class="secondary-btn" id="fxSearchToggle" aria-expanded="false" aria-controls="fxSearchPanel"><span class="material-symbols-outlined" aria-hidden="true">manage_search</span> <span>' + esc(T('fx.search.open')) + '</span></button>';
+      '<div class="fx-trash-actions" id="fxTrashActions" hidden>' +
+      '<button type="button" class="secondary-btn" id="fxRestoreBtn"><span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span><span>' + esc(T('fx.trash.restore')) + '</span></button>' +
+      '<button type="button" class="danger-btn" id="fxPurgeBtn"><span class="material-symbols-outlined" aria-hidden="true">delete_forever</span><span>' + esc(T('fx.trash.purge')) + '</span></button>' +
+      '<button type="button" class="danger-btn" id="fxEmptyBtn"><span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span><span>' + esc(T('fx.trash.emptyAll')) + '</span></button>' +
+      '</div>';
     crumb.parentNode.insertBefore(bar, crumb);
 
-    const panel = document.createElement('form');
-    panel.id = 'fxSearchPanel'; panel.className = 'fx-search'; panel.hidden = true; panel.noValidate = true;
-    panel.setAttribute('aria-label', T('fx.search.title'));
-    panel.innerHTML =
-      '<div class="fx-grid">' +
-      '<label class="fx-f fx-wide"><span>' + esc(T('fx.search.text')) + '</span><input type="search" id="fxQ" maxlength="100" placeholder="' + esc(T('fx.search.textPh')) + '" autocomplete="off"></label>' +
-      '<label class="fx-f"><span>' + esc(T('fx.search.in')) + '</span><select id="fxIn"><option value="both">' + esc(T('fx.in.both')) + '</option><option value="name">' + esc(T('fx.in.name')) + '</option><option value="content">' + esc(T('fx.in.content')) + '</option></select></label>' +
-      '<label class="fx-f"><span>' + esc(T('fx.search.scope')) + '</span><select id="fxScope"><option value="all">' + esc(T('fx.scope.all')) + '</option><option value="folder">' + esc(T('fx.scope.folder')) + '</option></select></label>' +
-      '<label class="fx-f"><span>' + esc(T('fx.search.from')) + '</span><input type="date" id="fxFrom"></label>' +
-      '<label class="fx-f"><span>' + esc(T('fx.search.to')) + '</span><input type="date" id="fxTo"></label>' +
-      '<div class="fx-f"><label for="fxMin">' + esc(T('fx.search.minSize')) + '</label><div class="fx-inline"><input type="text" inputmode="decimal" id="fxMin" size="6"><select id="fxMinU" aria-label="' + esc(T('fx.search.minSize')) + '">' + unitOpts() + '</select></div></div>' +
-      '<div class="fx-f"><label for="fxMax">' + esc(T('fx.search.maxSize')) + '</label><div class="fx-inline"><input type="text" inputmode="decimal" id="fxMax" size="6"><select id="fxMaxU" aria-label="' + esc(T('fx.search.maxSize')) + '">' + unitOpts() + '</select></div></div>' +
+    // Botón Filtros en la barra de herramientas que ya existe (junto al orden)
+    const sort = $('filesSort');
+    const fbtn = document.createElement('button');
+    fbtn.type = 'button'; fbtn.id = 'fxFilterBtn'; fbtn.className = 'secondary-btn';
+    fbtn.setAttribute('aria-expanded', 'false'); fbtn.setAttribute('aria-controls', 'fxPop'); fbtn.setAttribute('aria-haspopup', 'dialog');
+    fbtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">tune</span><span>' + esc(T('fx.filters')) + '</span><span class="fx-badge" id="fxBadge" hidden></span>';
+    sort.parentNode.insertBefore(fbtn, sort.nextSibling);
+    const search = $('filesSearch');
+    if (search) search.placeholder = T('fx.searchPh');
+
+    // Desplegable de filtros
+    const pop = document.createElement('form');
+    pop.id = 'fxPop'; pop.className = 'fx-pop'; pop.hidden = true; pop.noValidate = true;
+    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T('fx.filters'));
+    pop.innerHTML =
+      '<div class="fx-row">' +
+      field('fxScope', T('fx.f.scope'), '<select id="fxScope"><option value="all">' + esc(T('fx.scope.all')) + '</option><option value="folder">' + esc(T('fx.scope.folder')) + '</option></select>') +
+      field('fxType', T('fx.f.type'), '<select id="fxType"><option value="">' + esc(T('fx.type.any')) + '</option>' + TYPES.map((k) => '<option value="' + k + '">' + esc(T('fx.type.' + k)) + '</option>').join('') + '</select>') +
+      field('fxFrom', T('fx.f.from'), '<input type="date" id="fxFrom" class="fx-input">') +
+      field('fxTo', T('fx.f.to'), '<input type="date" id="fxTo" class="fx-input">') +
       '</div>' +
-      '<fieldset class="fx-types"><legend>' + esc(T('fx.search.types')) + '</legend>' +
-      TYPES.map((k) => '<label class="fx-chk"><input type="checkbox" name="fxType" value="' + k + '"> <span>' + esc(T('fx.type.' + k)) + '</span></label>').join('') + '</fieldset>' +
-      '<p class="fx-note" id="fxScopeNote" hidden>' + esc(T('fx.search.scopeNote')) + '</p>' +
-      '<p class="fx-error" id="fxSearchErr" role="alert" hidden></p>' +
-      '<div class="fx-btns"><button type="submit" class="primary-btn">' + esc(T('fx.search.submit')) + '</button><button type="button" class="secondary-btn" id="fxClear">' + esc(T('fx.search.clear')) + '</button></div>';
-    crumb.parentNode.insertBefore(panel, crumb);
+      '<div class="fx-field"><span>' + esc(T('fx.f.size')) + '</span><div class="fx-size">' +
+      '<input type="text" inputmode="decimal" id="fxMin" class="fx-input" placeholder="' + esc(T('fx.f.min')) + '" aria-label="' + esc(T('fx.f.min')) + '" autocomplete="off">' +
+      '<input type="text" inputmode="decimal" id="fxMax" class="fx-input" placeholder="' + esc(T('fx.f.max')) + '" aria-label="' + esc(T('fx.f.max')) + '" autocomplete="off">' +
+      '<select id="fxUnit" aria-label="' + esc(T('fx.f.size')) + '"><option value="1024">' + esc(T('fx.unit.kb')) + '</option><option value="1048576" selected>' + esc(T('fx.unit.mb')) + '</option><option value="1073741824">' + esc(T('fx.unit.gb')) + '</option></select>' +
+      '</div></div>' +
+      '<p class="fx-error" id="fxErr" role="alert" hidden></p>' +
+      '<div class="fx-btns"><button type="button" class="secondary-btn" id="fxClear">' + esc(T('fx.clear')) + '</button><button type="submit" class="primary-btn">' + esc(T('fx.apply')) + '</button></div>';
+    $('view-files').querySelector('.view-header').appendChild(pop);
 
-    const storage = document.createElement('div');
-    storage.id = 'fxStorage'; storage.className = 'fx-storage'; storage.hidden = true;
-    crumb.parentNode.insertBefore(storage, crumb);
-
-    const acts = document.createElement('div');
-    acts.id = 'fxActions'; acts.className = 'fx-actions'; acts.hidden = true;
-    acts.innerHTML = '<button type="button" class="secondary-btn" id="fxRestoreBtn"><span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span> ' + esc(T('fx.trash.restore')) + '</button>' +
-      '<button type="button" class="danger-btn" id="fxPurgeBtn"><span class="material-symbols-outlined" aria-hidden="true">delete_forever</span> ' + esc(T('fx.trash.purge')) + '</button>' +
-      '<button type="button" class="danger-btn" id="fxEmptyBtn"><span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span> ' + esc(T('fx.trash.emptyAll')) + '</button>' +
-      '<span class="fx-hint">' + esc(T('fx.trash.hint')) + '</span>';
-    crumb.parentNode.insertBefore(acts, crumb);
-
+    // Paginación de resultados
     const wrap = root.querySelector('.files-table-wrap');
     const more = document.createElement('div');
     more.className = 'fx-more'; more.hidden = true;
     more.innerHTML = '<button type="button" class="secondary-btn" id="fxMore">' + esc(T('fx.more')) + '</button><span class="fx-skipped" id="fxSkipped"></span>';
     wrap.parentNode.insertBefore(more, wrap.nextSibling);
 
-    bindEvents(bar, panel);
+    bindEvents(bar, pop);
     hookDrive();
     setView('mine', { noLoad: true });
+    decorateRows();
   }
-  const unitOpts = () => '<option value="1024">' + esc(T('fx.unit.kb')) + '</option><option value="1048576" selected>' + esc(T('fx.unit.mb')) + '</option><option value="1073741824">' + esc(T('fx.unit.gb')) + '</option>';
+  const field = (id, label, control) => '<label class="fx-field" for="' + id + '"><span>' + esc(label) + '</span>' + control + '</label>';
 
-  function bindEvents(bar, panel) {
+  function bindEvents(bar, pop) {
     bar.querySelectorAll('.fx-tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.fxview)));
-    $('fxSearchToggle').addEventListener('click', () => toggleSearch());
-    panel.addEventListener('submit', (e) => { e.preventDefault(); submitSearch(); });
-    $('fxClear').addEventListener('click', () => {
-      panel.reset(); $('fxSearchErr').hidden = true;
-      if (S.view === 'search') setView('mine');
-    });
-    $('fxScope').addEventListener('change', syncScopeNote);
+    $('fxFilterBtn').addEventListener('click', (e) => { e.stopPropagation(); togglePop(); });
+    pop.addEventListener('submit', (e) => { e.preventDefault(); submitSearch(); });
+    pop.addEventListener('input', updateBadge);
+    pop.addEventListener('change', updateBadge);
+    $('fxClear').addEventListener('click', clearFilters);
+    document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('fxFilterBtn').contains(e.target)) togglePop(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { togglePop(false); $('fxFilterBtn').focus(); } });
+    const search = $('filesSearch');
+    if (search) search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitSearch(true); } });
+
     $('fxMore').addEventListener('click', () => loadView(true));
     $('fxRestoreBtn').addEventListener('click', () => restore([...S.sel]));
     $('fxPurgeBtn').addEventListener('click', () => purge([...S.sel]));
     $('fxEmptyBtn').addEventListener('click', emptyTrash);
 
     const body = $('filesBody');
+    // Botones propios de las filas (Compartir y ⋮ en Mis archivos): en captura para no activar los manejadores de drive.js
+    body.addEventListener('click', (e) => {
+      const b = e.target.closest('.fx-share-btn, .fx-dots');
+      if (!b || S.view !== 'mine') return;
+      e.stopPropagation(); e.preventDefault();
+      const row = b.closest('tr[data-id]');
+      if (!row) return;
+      if (b.classList.contains('fx-share-btn')) {
+        const f = (state().driveFiles || []).find((x) => x.id === row.dataset.id);
+        if (f) openShare(f);
+      } else {
+        const r = b.getBoundingClientRect();
+        row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom }));
+      }
+    }, true);
+    // Vistas propias (Papelera / Búsqueda)
     body.addEventListener('click', (e) => {
       if (S.view === 'mine') return;
-      const btn = e.target.closest('.fx-act');
+      const btn = e.target.closest('[data-fx]');
       const row = e.target.closest('tr[data-id]');
       if (!row) return;
-      if (btn) { e.stopPropagation(); runAction(btn.dataset.fx, row.dataset.id); return; }
+      if (btn) {
+        e.stopPropagation();
+        if (btn.dataset.fx === 'dots') { const r = btn.getBoundingClientRect(); ctxMenu(r.left, r.bottom, row.dataset.id); } else runAction(btn.dataset.fx, row.dataset.id);
+        return;
+      }
       selectRow(row, e.ctrlKey || e.metaKey);
     });
     body.addEventListener('dblclick', (e) => {
-      if (S.view === 'mine' || S.view === 'trash') return;
+      if (S.view !== 'search') return;
       const row = e.target.closest('tr[data-id]');
       if (row) runAction('open', row.dataset.id);
     });
@@ -157,9 +187,12 @@
       if (S.view === 'mine') return;
       const row = e.target.closest('tr[data-id]');
       if (!row || e.target !== row) return;
-      if (e.key === 'Enter' && S.view !== 'trash') { e.preventDefault(); runAction('open', row.dataset.id); }
+      if (e.key === 'Enter' && S.view === 'search') { e.preventDefault(); runAction('open', row.dataset.id); }
       if (e.key === ' ') { e.preventDefault(); selectRow(row, true); }
     });
+    // Mantiene Compartir y ⋮ en las filas que drive.js vuelve a pintar
+    new MutationObserver(decorateRows).observe(body, { childList: true });
+
     // Menú contextual: en las vistas propias se pinta uno nuevo; en Mis archivos se completa el de drive.js
     document.addEventListener('contextmenu', (e) => {
       const row = e.target.closest && e.target.closest('#filesBody tr[data-id]');
@@ -174,10 +207,30 @@
     }).observe(document.body, { childList: true });
   }
 
+  /** Mis archivos: añade «Compartir» a las acciones de cada fila y los tres puntos a las carpetas (los archivos ya los traen). */
+  function decorateRows() {
+    if (S.view !== 'mine' || !built) return;
+    $('filesBody').querySelectorAll('tr[data-id]').forEach((tr) => {
+      const box = tr.querySelector('.file-actions');
+      if (!box || box.querySelector('.fx-share-btn')) return;
+      let more = box.querySelector('[data-act="more"]');
+      if (!more && tr.dataset.type === 'folder') {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'icon-btn fx-dots'; d.title = T('fx.act.more'); d.setAttribute('aria-label', T('fx.act.more')); d.setAttribute('aria-haspopup', 'menu');
+        d.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">more_vert</span>';
+        box.appendChild(d); more = d;
+      }
+      const s = document.createElement('button');
+      s.type = 'button'; s.className = 'icon-btn fx-share-btn'; s.title = T('fx.act.share'); s.setAttribute('aria-label', T('fx.act.share'));
+      s.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">link</span>';
+      box.insertBefore(s, more || null);
+    });
+  }
+
   /** Envuelve las funciones de drive.js que app.js llama (callDrive) para respetar la vista activa. */
   function hookDrive() {
     const m = B.m;
-    ['loadDriveFolder', 'renderFiles', 'driveDeleteSelected'].forEach((k) => { orig[k] = m[k]; });
+    ['loadDriveFolder', 'renderFiles', 'renderFilesFromDrive', 'driveDeleteSelected'].forEach((k) => { orig[k] = m[k]; });
     m.loadDriveFolder = function (id, opts) {
       if (S.view !== 'mine') {
         if (opts && opts.force) return refresh();   // Ctrl+R, botón actualizar: recarga la vista actual
@@ -186,6 +239,7 @@
       return orig.loadDriveFolder.apply(m, arguments);
     };
     m.renderFiles = function () { return S.view !== 'mine' ? refresh() : orig.renderFiles.apply(m, arguments); };
+    m.renderFilesFromDrive = function () { return S.view !== 'mine' ? undefined : orig.renderFilesFromDrive.apply(m, arguments); };
     m.driveDeleteSelected = function () {
       if (S.view === 'mine') return orig.driveDeleteSelected.apply(m, arguments);
       if (!S.sel.size) return undefined;
@@ -198,20 +252,20 @@
     opts = opts || {};
     S.view = v; S.sel.clear(); S.seq++;
     root.classList.toggle('fx-alt', v !== 'mine');
-    ['trash', 'large', 'search'].forEach((k) => root.classList.toggle('fx-v-' + k, v === k));
+    ['trash', 'search'].forEach((k) => root.classList.toggle('fx-v-' + k, v === k));
     root.querySelectorAll('.fx-tab').forEach((b) => {
       const on = b.dataset.fxview === v;
       b.setAttribute('aria-selected', on ? 'true' : 'false'); b.classList.toggle('active', on); b.tabIndex = on ? 0 : -1;
     });
-    $('fxActions').hidden = v !== 'trash';
-    $('fxStorage').hidden = v !== 'trash' && v !== 'large';
+    $('fxTrashActions').hidden = v !== 'trash';
     $('fxMore').parentNode.hidden = true;
+    if (v !== 'search') togglePop(false);
     if (v === 'mine') {
       if (!opts.noLoad) orig.loadDriveFolder.call(B.m, state().driveFolderId || 'root');
       return;
     }
-    if (v !== 'search') toggleSearch(false);
     state().selectedFiles.clear();
+    updateActions();
     loadView(false);
   }
 
@@ -219,10 +273,7 @@
 
   function crumb() {
     const el = $('filesBreadcrumb');
-    let label = '';
-    if (S.view === 'trash') label = T('fx.trash.crumb');
-    else if (S.view === 'large') label = T('fx.large.crumb');
-    else label = S.query && S.query.q ? T('fx.search.results', S.query.q) : T('fx.search.resultsFilters');
+    const label = S.view === 'trash' ? T('fx.trash.crumb') : (S.query && S.query.q ? T('fx.search.results', S.query.q) : T('fx.search.resultsFilters'));
     el.innerHTML = '<button type="button" class="crumb link" id="fxHome">' + esc(T('fx.home')) + '</button><span class="crumb-sep">/</span><span class="crumb current">' + esc(label) + '</span>';
     $('fxHome').onclick = () => setView('mine');
   }
@@ -236,71 +287,37 @@
       body.innerHTML = '<tr><td colspan="4" class="files-loading">' + esc(T('fx.loading')) + '</td></tr>';
       $('fxMore').parentNode.hidden = true;
     }
-    S.loading = true;
     try {
       const params = more ? { pageToken: S.next } : {};
-      let data;
-      if (S.view === 'trash') data = await getJson('trash', params);
-      else if (S.view === 'large') data = await getJson('large', params);
-      else data = await getJson('search', Object.assign({}, S.query, params));
+      const data = S.view === 'trash' ? await getJson('trash', params) : await getJson('search', Object.assign({}, S.query, params));
       if (my !== S.seq) return;
       S.list = more ? S.list.concat(data.files || []) : (data.files || []);
       S.next = data.nextPageToken || null;
       S.skipped += data.noSizeSkipped || 0;
-      S.scope = data.scope || S.scope;
       render();
-      if (S.view === 'trash' || S.view === 'large') loadStorage(my);
     } catch (e) {
       if (my !== S.seq) return;
-      if (!more) body.innerHTML = '<tr><td colspan="4" class="fx-error">' + esc(errText(e)) + '</td></tr>';
+      if (!more) body.innerHTML = '<tr><td colspan="4" class="fx-error-cell">' + esc(errText(e)) + '</td></tr>';
       else toast(errText(e), 'error');
-    } finally { if (my === S.seq) S.loading = false; }
-  }
-
-  async function loadStorage(my) {
-    const el = $('fxStorage');
-    try {
-      const d = await getJson('storage');
-      if (my !== S.seq) return;
-      const parts = [];
-      let pct = null;
-      if (d.limit && d.usage != null) {
-        pct = Math.min(100, Math.round((d.usage / d.limit) * 100));
-        parts.push(T('fx.storage.used', fmtBytes(d.usage), fmtBytes(d.limit)));
-      } else if (d.usage != null) parts.push(T('fx.storage.unlimited', fmtBytes(d.usage)));
-      if (d.usageInTrash) parts.push(T('fx.storage.trash', fmtBytes(d.usageInTrash)));
-      if (!parts.length) { el.hidden = true; return; }
-      el.innerHTML = (pct != null
-        ? '<div class="fx-meter" role="progressbar" aria-label="' + esc(T('fx.storage.aria')) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="fx-meter-fill' + (pct >= 90 ? ' high' : '') + '" style="width:' + pct + '%"></div></div>'
-        : '') + '<div class="fx-storage-text">' + esc(parts.join(' · ')) + '</div>';
-      el.hidden = false;
-    } catch (_) { el.hidden = true; } // la barra es informativa: si falla, la lista sigue siendo útil
+    }
   }
 
   function actionsFor(f) {
-    const b = (act, icon, label, cls) => '<button type="button" class="icon-btn fx-act' + (cls ? ' ' + cls : '') + '" data-fx="' + act + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"><span class="material-symbols-outlined" aria-hidden="true">' + icon + '</span></button>';
-    if (S.view === 'trash') return b('restore', 'restore_from_trash', T('fx.act.restore')) + b('purge', 'delete_forever', T('fx.act.purge'), 'danger');
-    const isFolder = f.type === 'folder';
-    return b('open', isFolder ? 'folder_open' : 'visibility', T('fx.act.open')) + (isFolder ? '' : b('download', 'download', T('fx.act.download'))) +
-      b('share', 'link', T('fx.act.share')) + b('trash', 'delete', T('fx.act.trash'));
+    const dots = iconBtn('fx-act', 'dots', 'more_vert', T('fx.act.more'));
+    if (S.view === 'trash') return iconBtn('fx-act', 'restore', 'restore_from_trash', T('fx.act.restore')) + iconBtn('fx-act danger', 'purge', 'delete_forever', T('fx.act.purge')) + dots;
+    return (f.type === 'folder' ? '' : iconBtn('fx-act', 'download', 'download', T('fx.act.download'))) +
+      iconBtn('fx-act', 'share', 'link', T('fx.act.share')) + iconBtn('fx-act danger', 'trash', 'delete', T('fx.act.trash')) + dots;
   }
 
   function render() {
     const body = $('filesBody');
     if (!S.list.length) {
-      const key = S.view === 'trash' ? 'fx.trash.empty' : (S.view === 'large' ? 'fx.large.empty' : 'fx.search.empty');
-      body.innerHTML = '<tr><td colspan="4" class="u-dim">' + esc(T(key)) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="4" class="u-dim">' + esc(T(S.view === 'trash' ? 'fx.trash.empty' : 'fx.search.empty')) + '</td></tr>';
     } else {
       body.innerHTML = S.list.map((f) => {
         const isFolder = f.type === 'folder';
         let sizeTxt = '—'; let sizeTitle = '';
-        if (S.view === 'large') {
-          const q = f.quotaBytes != null ? f.quotaBytes : (f.hasSize ? f.size : null);
-          sizeTxt = q != null ? fmtBytes(q) : '—';
-          if (!f.hasSize && !q) sizeTitle = T('fx.noSizeKnown');
-        } else if (!isFolder) {
-          if (f.hasSize) sizeTxt = fmtBytes(f.size); else sizeTitle = T('fx.noSizeKnown');
-        }
+        if (!isFolder) { if (f.hasSize) sizeTxt = fmtBytes(f.size); else sizeTitle = T('fx.noSizeKnown'); }
         const dateIso = S.view === 'trash' ? (f.trashedTime || f.modified) : f.modified;
         return '<tr class="' + (isFolder ? 'folder-row' : 'file-row') + (S.sel.has(f.id) ? ' selected' : '') + '" data-id="' + esc(f.id) + '" tabindex="0">' +
           '<td class="file-name-cell"><span class="name-inner"><span class="material-symbols-outlined ' + (isFolder ? 'folder-icon' : 'file-icon') + '" aria-hidden="true">' + (isFolder ? 'folder' : 'draft') + '</span><span>' + esc(f.name) + '</span></span></td>' +
@@ -328,6 +345,7 @@
 
   /* ---------- acciones sobre elementos ---------- */
   const fileById = (id) => S.list.find((f) => f.id === id);
+  const idsFor = (id) => (S.sel.has(id) && S.sel.size > 1 ? [...S.sel] : [id]);
 
   function runAction(act, id) {
     const f = fileById(id);
@@ -335,19 +353,17 @@
     if (act === 'open') return openItem(f);
     if (act === 'download') return download(f);
     if (act === 'share') return openShare(f);
-    if (act === 'trash') return trashItems(S.sel.has(id) && S.sel.size > 1 ? [...S.sel] : [id]);
-    if (act === 'restore') return restore(S.sel.has(id) && S.sel.size > 1 ? [...S.sel] : [id]);
-    if (act === 'purge') return purge(S.sel.has(id) && S.sel.size > 1 ? [...S.sel] : [id]);
+    if (act === 'trash') return trashItems(idsFor(id));
+    if (act === 'restore') return restore(idsFor(id));
+    if (act === 'purge') return purge(idsFor(id));
   }
   function openItem(f) {
     if (f.type === 'folder') {
       // Se entra en la carpeta desde la raíz: Drive no devuelve la ruta completa en los resultados
       setView('mine', { noLoad: true });
       state().driveStack = [{ id: 'root', name: T('files.myDrive') }];
-      B.m.openDriveItem(f);
-      return;
     }
-    B.m.openDriveItem(f); // vista previa de drive.js
+    B.m.openDriveItem(f); // carpeta → navegar; archivo → vista previa de drive.js
   }
   function download(f) {
     const a = document.createElement('a');
@@ -357,21 +373,19 @@
     toast(T('app.download_started_2') + (f.name || ''));
   }
 
-  function summarize(res, okKey, ids) {
+  function summarize(res, okKey) {
     const rs = (res && res.results) || [];
     const failed = rs.filter((r) => !r.ok).length;
     const okN = rs.length - failed;
     if (okN) toast(T(okKey, okN));
     if (failed) toast(T('fx.trash.someFailed', failed), 'error');
-    return ids;
   }
 
   function trashItems(ids) {
     confirmModal(T('files.deleteFromDrive'), T('fx.trashConfirm', ids.length), T('fx.act.trash'), async () => {
       try {
         const res = await B.ctx.withLoader(T('app.deleting'), () => post('delete', { ids })); // drive/delete envía a la papelera
-        const rs = (res && res.results) || [];
-        const failed = rs.filter((r) => !r.ok).length;
+        const failed = ((res && res.results) || []).filter((r) => !r.ok).length;
         if (failed) toast(T('fx.trash.someFailed', failed), 'error'); else toast(T('fx.trashed'));
         resetDriveCache();
         loadView(false);
@@ -383,7 +397,7 @@
     if (!ids.length) return toast(T('fx.trash.selectFirst'), 'error');
     try {
       const res = await B.ctx.withLoader(T('fx.loading'), () => post('restore', { ids }));
-      summarize(res, 'fx.trash.restored', ids);
+      summarize(res, 'fx.trash.restored');
       resetDriveCache();
       loadView(false);
     } catch (e) { toast(errText(e), 'error'); }
@@ -394,7 +408,7 @@
     confirmModal(T('fx.trash.purgeTitle'), T('fx.trash.purgeConfirm', ids.length), T('fx.trash.purge'), async () => {
       try {
         const res = await B.ctx.withLoader(T('fx.loading'), () => post('purge', { ids }));
-        summarize(res, 'fx.trash.purged', ids);
+        summarize(res, 'fx.trash.purged');
         resetDriveCache();
         loadView(false);
       } catch (e) { toast(errText(e), 'error'); }
@@ -412,17 +426,21 @@
     });
   }
 
-  /* ---------- menú contextual ---------- */
+  /* ---------- menú contextual / tres puntos ---------- */
   function ctxMenu(x, y, id) {
     document.getElementById('fxCtx') && document.getElementById('fxCtx').remove();
     const f = fileById(id);
     if (!f) return;
-    const items = S.view === 'trash'
-      ? [['restore', T('fx.act.restore')], ['purge', T('fx.act.purge'), true]]
-      : [['open', T('fx.act.open')]].concat(f.type === 'folder' ? [] : [['download', T('fx.act.download')]], [['share', T('fx.act.share')], ['trash', T('fx.act.trash'), true]]);
+    let items;
+    if (S.view === 'trash') items = [['restore', T('fx.act.restore')], ['purge', T('fx.act.purge'), true]];
+    else {
+      items = [];
+      if (f.type === 'folder') items.push(['open', T('fx.act.open')]); else items.push(['download', T('fx.act.download')]);
+      items.push(['share', T('fx.act.share')], ['trash', T('fx.act.trash'), true]);
+    }
     const menu = document.createElement('div');
     menu.id = 'fxCtx'; menu.className = 'context-menu'; menu.setAttribute('role', 'menu');
-    menu.style.left = Math.min(x, innerWidth - 220) + 'px'; menu.style.top = Math.min(y, innerHeight - 40 * items.length - 20) + 'px';
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - 220)) + 'px'; menu.style.top = Math.max(8, Math.min(y, innerHeight - 40 * items.length - 20)) + 'px';
     menu.innerHTML = items.map((it) => '<button type="button" role="menuitem" data-act="' + it[0] + '"' + (it[2] ? ' class="danger"' : '') + '>' + esc(it[1]) + '</button>').join('');
     document.body.appendChild(menu);
     const close = () => menu.remove();
@@ -436,30 +454,47 @@
     if (!f || menu.querySelector('[data-act="fxshare"]')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.act = 'fxshare'; b.textContent = T('fx.act.share');
-    const del = menu.querySelector('button.danger');
-    menu.insertBefore(b, del || null);
+    menu.insertBefore(b, menu.querySelector('button.danger') || null);
     b.onclick = (e) => { e.stopPropagation(); menu.remove(); openShare(f); };
   }
 
-  /* ---------- búsqueda con filtros ---------- */
-  function toggleSearch(force) {
-    const p = $('fxSearchPanel');
+  /* ---------- filtros y búsqueda ---------- */
+  function togglePop(force) {
+    const p = $('fxPop');
+    if (!p) return;
     const open = typeof force === 'boolean' ? force : p.hidden;
     p.hidden = !open;
-    $('fxSearchToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { syncScopeNote(); $('fxQ').focus(); }
+    $('fxFilterBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) $('fxType').focus();
   }
-  function syncScopeNote() {
-    const limited = (S.scope || '') === 'drive.file';
-    $('fxScopeNote').hidden = !limited;
-  }
-  const searchErr = (key) => { const e = $('fxSearchErr'); e.textContent = key ? T(key) : ''; e.hidden = !key; return !key; };
+  const popErr = (key) => { const e = $('fxErr'); e.textContent = key ? T(key) : ''; e.hidden = !key; return !key; };
 
-  function parseSize(id, unitId) {
+  function activeFilters() {
+    let n = 0;
+    if ($('fxType').value) n++;
+    if ($('fxFrom').value) n++;
+    if ($('fxTo').value) n++;
+    if ($('fxMin').value.trim() || $('fxMax').value.trim()) n++;
+    return n;
+  }
+  function updateBadge() {
+    const n = activeFilters();
+    const b = $('fxBadge');
+    b.hidden = n === 0; b.textContent = String(n);
+  }
+  function clearFilters() {
+    $('fxPop').reset(); popErr('');
+    const s = $('filesSearch'); if (s) s.value = '';
+    updateBadge();
+    if (S.view === 'search') setView('mine');
+    else togglePop(false);
+  }
+
+  function parseSize(id) {
     const raw = $(id).value.trim().replace(',', '.');
     if (!raw) return { v: '' };
     if (!/^\d+(\.\d+)?$/.test(raw)) return { bad: true };
-    const n = Math.round(parseFloat(raw) * parseInt($(unitId).value, 10));
+    const n = Math.round(parseFloat(raw) * parseInt($('fxUnit').value, 10));
     return (n >= 0 && String(n).length <= 13) ? { v: String(n) } : { bad: true };
   }
   const validDate = (s) => {
@@ -470,37 +505,38 @@
     return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] && +m[1] >= 1990 && +m[1] <= 2100;
   };
 
-  /** Mismas reglas que el servidor (que las vuelve a validar). */
-  function submitSearch() {
-    const q = $('fxQ').value.trim();
-    const types = [...document.querySelectorAll('input[name="fxType"]:checked')].map((c) => c.value).filter((v) => TYPES.indexOf(v) >= 0);
+  /** Texto = el campo de búsqueda de siempre. Mismas reglas que el servidor (que las vuelve a validar). */
+  function submitSearch(fromEnter) {
+    const q = (($('filesSearch') || {}).value || '').trim();
+    const type = $('fxType').value;
     const from = $('fxFrom').value; const to = $('fxTo').value;
-    const min = parseSize('fxMin', 'fxMinU'); const max = parseSize('fxMax', 'fxMaxU');
-    if (!validDate(from) || !validDate(to)) return searchErr('fx.err.date');
-    if (from && to && from > to) return searchErr('fx.err.dateOrder');
-    if (min.bad || max.bad) return searchErr('fx.err.size');
-    if (min.v !== '' && max.v !== '' && Number(min.v) > Number(max.v)) return searchErr('fx.err.sizeOrder');
+    const min = parseSize('fxMin'); const max = parseSize('fxMax');
     const hasSize = min.v !== '' || max.v !== '';
-    if (hasSize && types.length === 1 && types[0] === 'folder') return searchErr('fx.err.foldersSize');
-    if (!q && !types.length && !from && !to && !hasSize) return searchErr('fx.err.criteria');
-    searchErr('');
-    S.query = { q, in: $('fxIn').value, types: types.join(','), from, to, minSize: min.v, maxSize: max.v, scope: $('fxScope').value, folderId: state().driveFolderId || 'root' };
+    if (fromEnter && !q && !type && !from && !to && !hasSize) return; // Intro con todo vacío: no hace nada
+    if (TYPES.indexOf(type) < 0 && type !== '') return popErr('fx.err.bad_filter');
+    const fail = (key) => { if (fromEnter) togglePop(true); return popErr(key); };
+    if (!validDate(from) || !validDate(to)) return fail('fx.err.date');
+    if (from && to && from > to) return fail('fx.err.dateOrder');
+    if (min.bad || max.bad) return fail('fx.err.size');
+    if (min.v !== '' && max.v !== '' && Number(min.v) > Number(max.v)) return fail('fx.err.sizeOrder');
+    if (hasSize && type === 'folder') return fail('fx.err.foldersSize');
+    if (!q && !type && !from && !to && !hasSize) return fail('fx.err.criteria');
+    popErr('');
+    S.query = { q, in: 'both', types: type, from, to, minSize: min.v, maxSize: max.v, scope: $('fxScope').value, folderId: state().driveFolderId || 'root' };
+    togglePop(false);
     setView('search');
   }
 
   /* ---------- Compartir enlace ---------- */
-  function levelLabel(l) { return T('fx.share.lvl.' + l); }
-
   async function openShare(file) {
-    const title = T('fx.share.title');
-    B.ctx.showModal(title, '<p class="fx-share-file">' + esc(T('fx.share.file', file.name)) + '</p><p>' + esc(T('fx.share.loading')) + '</p>',
+    B.ctx.showModal(T('fx.share.title'), '<p class="fx-share-file">' + esc(file.name) + '</p><p class="fx-muted">' + esc(T('fx.share.loading')) + '</p>',
       '<button type="button" class="ghost-btn" id="fxShClose">' + esc(T('common.close')) + '</button>');
     $('fxShClose').onclick = B.ctx.hideModal;
     try {
       const d = await getJson('share', { id: file.id });
       renderShare(file, d.share);
     } catch (e) {
-      B.ctx.showModal(title, '<p class="fx-error">' + esc(errText(e)) + '</p>', '<button type="button" class="ghost-btn" id="fxShClose">' + esc(T('common.close')) + '</button>');
+      B.ctx.showModal(T('fx.share.title'), '<p class="fx-error">' + esc(errText(e)) + '</p>', '<button type="button" class="ghost-btn" id="fxShClose">' + esc(T('common.close')) + '</button>');
       $('fxShClose').onclick = B.ctx.hideModal;
     }
   }
@@ -508,24 +544,22 @@
   function renderShare(file, sh) {
     const known = sh.level !== 'unknown';
     const link = safeUrl(sh.webViewLink);
-    const notes = [];
-    if (sh.sharedWithPeople) notes.push(T('fx.share.people', sh.sharedWithPeople));
-    if (sh.domainAccess) notes.push(T('fx.share.domain'));
-    if (!known) notes.push(T('fx.share.unknown'));
-    const disabled = (!known || sh.canShare === false) ? ' disabled' : '';
+    const locked = !known || sh.canShare === false;
     const body =
-      '<p class="fx-share-file">' + esc(T('fx.share.file', file.name)) + '</p>' +
-      (known ? '<p class="fx-share-state">' + esc(T('fx.share.current', levelLabel(sh.level))) + '</p>' : '') +
-      (sh.canShare === false ? '<p class="fx-error">' + esc(T('fx.err.share_forbidden')) + '</p>' : '') +
-      '<fieldset class="fx-levels"' + disabled + '><legend>' + esc(T('fx.share.level')) + '</legend>' +
-      LEVELS.map((l) => '<label class="fx-level"><input type="radio" name="fxLevel" value="' + l + '"' + (sh.level === l ? ' checked' : '') + '><span><strong>' + esc(levelLabel(l)) + '</strong><small>' + esc(T('fx.share.lvl.' + l + '.d')) + '</small></span></label>').join('') + '</fieldset>' +
-      notes.map((n) => '<p class="fx-note">' + esc(n) + '</p>').join('') +
-      (link ? '<div class="fx-link"><input type="text" readonly id="fxLinkInput" value="' + esc(link) + '" aria-label="' + esc(T('fx.share.copy')) + '"><button type="button" class="secondary-btn" id="fxCopy">' + esc(T('fx.share.copy')) + '</button></div>' : '<p class="fx-note">' + esc(T('fx.share.noLink')) + '</p>');
+      '<p class="fx-share-file" title="' + esc(file.name) + '">' + esc(file.name) + '</p>' +
+      (!known ? '<p class="fx-error">' + esc(T('fx.err.share_unknown')) + '</p>' : (sh.canShare === false ? '<p class="fx-error">' + esc(T('fx.err.share_forbidden')) + '</p>' : '')) +
+      '<div class="fx-levels" role="radiogroup" aria-label="' + esc(T('fx.share.title')) + '">' +
+      LEVELS.map((l) => '<label class="fx-level' + (sh.level === l ? ' on' : '') + (locked ? ' disabled' : '') + '"><input type="radio" name="fxLevel" value="' + l + '"' + (sh.level === l ? ' checked' : '') + (locked ? ' disabled' : '') + '><span>' + esc(T('fx.share.lvl.' + l)) + '</span></label>').join('') +
+      '</div>' +
+      (link ? '<div class="fx-link"><input type="text" readonly id="fxLinkInput" value="' + esc(link) + '" aria-label="' + esc(T('fx.share.copy')) + '"><button type="button" class="secondary-btn" id="fxCopy">' + esc(T('fx.share.copy')) + '</button></div>' : '<p class="fx-muted">' + esc(T('fx.share.noLink')) + '</p>');
     const footer =
       '<button type="button" class="ghost-btn" id="fxShClose">' + esc(T('common.close')) + '</button>' +
-      (sh.level !== 'restricted' && known ? '<button type="button" class="ghost-btn danger" id="fxShStop"' + disabled + '>' + esc(T('fx.share.stop')) + '</button>' : '') +
-      '<button type="button" class="primary-btn" id="fxShApply"' + disabled + '>' + esc(T('fx.share.apply')) + '</button>';
+      (sh.level !== 'restricted' && known ? '<button type="button" class="ghost-btn danger" id="fxShStop"' + (locked ? ' disabled' : '') + '>' + esc(T('fx.share.stop')) + '</button>' : '') +
+      '<button type="button" class="primary-btn" id="fxShApply"' + (locked ? ' disabled' : '') + '>' + esc(T('fx.share.apply')) + '</button>';
     B.ctx.showModal(T('fx.share.title'), body, footer);
+    document.querySelectorAll('input[name="fxLevel"]').forEach((r) => r.addEventListener('change', () => {
+      document.querySelectorAll('.fx-level').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+    }));
     $('fxShClose').onclick = B.ctx.hideModal;
     if ($('fxCopy')) $('fxCopy').onclick = () => copyLink(link);
     if ($('fxShStop')) $('fxShStop').onclick = () => applyShare(file, sh, 'restricted', false);
