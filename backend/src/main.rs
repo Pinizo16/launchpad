@@ -1,6 +1,7 @@
 mod auth;
 mod clean;
 mod config;
+mod convert;
 mod ctx;
 mod data_routes;
 mod db;

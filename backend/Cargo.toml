@@ -6,7 +6,7 @@ rust-version = "1.75"
 
 [dependencies]
 axum = { version = "0.7", features = ["multipart"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time", "fs", "io-util"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time", "fs", "io-util", "process", "sync"] }
 tokio-util = { version = "0.7", features = ["io"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros"] }
 # preserve_order: los objetos JSON conservan el orden de inserción, como los arrays asociativos de PHP
@@ -23,5 +23,7 @@ aes-gcm = "0.10"
 sha2 = "0.10"
 rand = "0.8"
 base64 = "0.22"
-# CRC-32 de los archivos del ZIP
+# CRC-32 de los archivos del ZIP de carpetas
 crc32fast = "1"
+# Comprimir un archivo en ZIP (deflate) desde las conversiones
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
