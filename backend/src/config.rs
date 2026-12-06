@@ -21,6 +21,7 @@ pub struct Config {
     pub app_url: String,
     pub cookie_secure: bool,
     pub trust_proxy: bool,
+    pub upload_max_mb: u32,
     pub google_client_id: Option<String>,
     pub google_client_secret: Option<String>,
     pub google_redirect_uri: Option<String>,
@@ -71,6 +72,15 @@ impl Config {
             ));
         }
 
+        // Igual que PHP (upload_max_mb): 1-500 MB por archivo, 25 por defecto.
+        let upload_max_mb = match opt_env("LP_UPLOAD_MAX_MB") {
+            Some(v) => v
+                .parse::<u32>()
+                .map_err(|e| ConfigError::Invalid("LP_UPLOAD_MAX_MB", e.to_string()))?
+                .clamp(1, 500),
+            None => 25,
+        };
+
         let mut app_url = opt_env("LP_APP_URL").unwrap_or_else(|| "/app/".to_string());
         if !app_url.ends_with('/') {
             app_url.push('/');
@@ -101,6 +111,7 @@ impl Config {
             app_url,
             cookie_secure: parse_bool("LP_COOKIE_SECURE", false)?,
             trust_proxy: parse_bool("LP_TRUST_PROXY", false)?,
+            upload_max_mb,
             google_client_id: opt_env("GOOGLE_CLIENT_ID"),
             google_client_secret: opt_env("GOOGLE_CLIENT_SECRET"),
             google_redirect_uri: opt_env("GOOGLE_REDIRECT_URI"),
