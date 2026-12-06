@@ -8,7 +8,8 @@
 //! reintentos con espera creciente; después se omite y se anota en `LEEME-omitidos.txt`).
 //!
 //! El estado de los trabajos está en memoria: si el servidor se reinicia, los ZIP en curso se pierden
-//! y los ficheros temporales se borran al arrancar. No se limita la velocidad (`zip_rate_kbps` de PHP).
+//! y los ficheros temporales se borran al arrancar. No se limita la velocidad (`zip_rate_kbps` de PHP)
+//! ni se comprueba el espacio libre en disco.
 
 use std::{
     collections::{HashMap, HashSet, VecDeque},
@@ -51,7 +52,6 @@ const MAX_RETRIES: u32 = 6;
 const READY_TTL: Duration = Duration::from_secs(1800); // ZIP listo: 30 min
 const ERROR_TTL: Duration = Duration::from_secs(600);
 const JOB_TTL: Duration = Duration::from_secs(86_400);
-const DELIVERED_TTL: Duration = Duration::from_secs(120);
 const POLL_MS: u64 = 700;
 
 // ------------------------------------------------------------------ estado
@@ -123,10 +123,14 @@ impl Registry {
     }
     /// Trabajos del usuario que no han fallado (cuentan para el límite de 2).
     fn active_for(&self, user_id: &str) -> usize {
-        lock(&self.jobs)
-            .values()
-            .filter(|j| j.user_id == user_id && lock(&j.state).phase != "error")
-            .count()
+        let jobs = lock(&self.jobs);
+        let mut n = 0;
+        for j in jobs.values() {
+            if j.user_id == user_id && lock(&j.state).phase != "error" {
+                n += 1;
+            }
+        }
+        n
     }
     fn all(&self) -> Vec<Arc<ZipJob>> {
         lock(&self.jobs).values().cloned().collect()
@@ -142,7 +146,7 @@ pub async fn clean_leftovers() {
     let _ = tokio::fs::remove_dir_all(base_dir()).await;
 }
 
-/// Caducidad: ZIP listo 30 min, error 10 min, cualquier trabajo 24 h, entregado 2 min.
+/// Caducidad: ZIP listo 30 min, error 10 min, cualquier trabajo 24 h.
 pub fn spawn_cleanup(reg: Arc<Registry>) {
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_secs(60));
@@ -150,11 +154,13 @@ pub fn spawn_cleanup(reg: Arc<Registry>) {
             tick.tick().await;
             let now = Instant::now();
             for job in reg.all() {
-                let drop_it = {
+                let drop_it: bool = {
                     let s = lock(&job.state);
-                    (s.phase == "ready" && s.ready_at.is_some_and(|r| now - r > READY_TTL))
-                        || (s.phase == "error" && now - s.updated > ERROR_TTL)
-                        || now - s.created > JOB_TTL
+                    let ready_old = s.phase == "ready"
+                        && s.ready_at.map_or(false, |r| now.duration_since(r) > READY_TTL);
+                    let error_old = s.phase == "error" && now.duration_since(s.updated) > ERROR_TTL;
+                    let too_old = now.duration_since(s.created) > JOB_TTL;
+                    ready_old || error_old || too_old
                 };
                 if drop_it {
                     job.cancel.store(true, Ordering::Relaxed);
@@ -200,7 +206,7 @@ fn public(job: &ZipJob, wait_ms: u64) -> Value {
     })
 }
 
-// ------------------------------------------------------------------ utilidades (copias de drive.rs)
+// ------------------------------------------------------------------ utilidades
 
 fn err(status: u16, body: Value) -> AppError {
     AppError::Custom(
@@ -260,6 +266,27 @@ fn zip_segment(name: &str) -> String {
     }
 }
 
+/// `lp_disposition` de PHP: nombre ASCII de respaldo y `filename*` en UTF-8.
+fn content_disposition(kind: &str, name: &str) -> String {
+    let mut ascii: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ' ' | '-') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if ascii.is_empty() {
+        ascii = "file".to_string();
+    }
+    format!(
+        "{kind}; filename=\"{ascii}\"; filename*=UTF-8''{}",
+        rawurlencode(name)
+    )
+}
+
 // ------------------------------------------------------------------ fechas DOS
 
 fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
@@ -287,8 +314,7 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 
 /// `2024-05-01T12:34:56.789Z` (UTC, como lo devuelve Drive) a segundos Unix.
 fn parse_rfc3339(s: &str) -> Option<i64> {
-    let b = s.as_bytes();
-    if b.len() < 19 {
+    if s.len() < 19 {
         return None;
     }
     let num = |r: std::ops::Range<usize>| -> Option<i64> { s.get(r)?.parse::<i64>().ok() };
@@ -313,7 +339,9 @@ fn dos_time(ts: i64) -> (u16, u16) {
         return (0, (1 << 5) | 1);
     }
     let y = y.min(2107);
-    let time = (((secs / 3600) as u16) << 11) | ((((secs % 3600) / 60) as u16) << 5) | (((secs % 60) / 2) as u16);
+    let time = (((secs / 3600) as u16) << 11)
+        | ((((secs % 3600) / 60) as u16) << 5)
+        | (((secs % 60) / 2) as u16);
     let date = (((y - 1980) as u16) << 9) | ((m as u16) << 5) | d as u16;
     (time, date)
 }
@@ -487,7 +515,7 @@ struct Scan {
     bytes_total: i64,
 }
 
-fn add_entry(job: &ZipJob, scan: &mut Scan, m: &Value, parent: &str, flat_root: bool) {
+fn add_entry(job: &ZipJob, sc: &mut Scan, m: &Value, parent: &str, flat_root: bool) {
     let Some(id) = m.get("id").and_then(Value::as_str).and_then(drive_id) else {
         return;
     };
@@ -512,14 +540,11 @@ fn add_entry(job: &ZipJob, scan: &mut Scan, m: &Value, parent: &str, flat_root: 
             job.skip(&name, "Carpeta demasiado profunda");
             return;
         }
-        scan.folders.push_back((id, path));
+        sc.folders.push_back((id, path));
         return;
     }
-    if scan.files.len() >= MAX_ENTRIES {
-        job.skip(
-            &name,
-            &format!("Demasiados archivos (máximo {MAX_ENTRIES})"),
-        );
+    if sc.files.len() >= MAX_ENTRIES {
+        job.skip(&name, &format!("Demasiados archivos (máximo {MAX_ENTRIES})"));
         return;
     }
     let mut size: Option<i64> = None;
@@ -564,7 +589,7 @@ fn add_entry(job: &ZipJob, scan: &mut Scan, m: &Value, parent: &str, flat_root: 
         Some(i) => (rel[..=i].to_string(), rel[i + 1..].to_string()),
         None => (String::new(), rel.clone()),
     };
-    while scan.used.contains(&fin.to_lowercase()) {
+    while sc.used.contains(&fin.to_lowercase()) {
         n += 1;
         fin = match base_part.rfind('.') {
             Some(dot) if dot > 0 => format!(
@@ -575,8 +600,8 @@ fn add_entry(job: &ZipJob, scan: &mut Scan, m: &Value, parent: &str, flat_root: 
             _ => format!("{dir_part}{base_part} ({n})"),
         };
     }
-    scan.used.insert(fin.to_lowercase());
-    scan.files.push(FileEntry {
+    sc.used.insert(fin.to_lowercase());
+    sc.files.push(FileEntry {
         id,
         rel: fin,
         size,
@@ -588,14 +613,14 @@ fn add_entry(job: &ZipJob, scan: &mut Scan, m: &Value, parent: &str, flat_root: 
             .unwrap_or_else(now_secs),
     });
     if let Some(sz) = size {
-        scan.bytes_total += sz;
+        sc.bytes_total += sz;
     }
 }
 
-fn sync_scan(job: &ZipJob, scan: &Scan) {
+fn sync_scan(job: &ZipJob, sc: &Scan) {
     job.with(|s| {
-        s.files_total = scan.files.len();
-        s.bytes_total = scan.bytes_total;
+        s.files_total = sc.files.len();
+        s.bytes_total = sc.bytes_total;
     });
 }
 
@@ -607,11 +632,7 @@ enum Fail {
     Skip(String),
 }
 
-async fn drive_get(
-    state: &AppState,
-    job: &ZipJob,
-    url: &str,
-) -> Result<(u16, String), Fail> {
+async fn drive_get(state: &AppState, job: &ZipJob, url: &str) -> Result<(u16, String), Fail> {
     google::drive_call(state, &job.user_id, Method::GET, url, None)
         .await
         .map_err(|e| match e {
@@ -804,10 +825,12 @@ async fn download_file(
                                     let n = buf.len() as i64;
                                     zip.write(&buf).await.map_err(io_fail)?;
                                     buf.clear();
+                                    let pos = zip.pos;
                                     job.with(|s| {
                                         s.bytes_done += n;
-                                        s.zip_size = zip.pos;
-                                        s.current = Some((f.rel.clone(), written, Some(size as i64)));
+                                        s.zip_size = pos;
+                                        s.current =
+                                            Some((f.rel.clone(), written, Some(size as i64)));
                                     });
                                     fails = 0;
                                 }
@@ -826,9 +849,10 @@ async fn download_file(
                     if !buf.is_empty() {
                         let n = buf.len() as i64;
                         zip.write(&buf).await.map_err(io_fail)?;
+                        let pos = zip.pos;
                         job.with(|s| {
                             s.bytes_done += n;
-                            s.zip_size = zip.pos;
+                            s.zip_size = pos;
                         });
                     }
                     if stream_ok && written >= size {
@@ -850,9 +874,10 @@ async fn download_file(
                 // Se deshace lo escrito de este archivo y se omite
                 let done = written as i64;
                 zip.truncate(start_off).await.map_err(io_fail)?;
+                let pos = zip.pos;
                 job.with(|s| {
                     s.bytes_done -= done;
-                    s.zip_size = zip.pos;
+                    s.zip_size = pos;
                     s.retry = 0;
                 });
                 return Err(Fail::Skip(last_reason));
@@ -903,14 +928,20 @@ async fn export_file(
             .await;
         let mut reason = "No se pudo exportar".to_string();
         match resp {
-            Ok(r) if r.status().is_success() => match r.bytes().await {
-                Ok(b) if !b.is_empty() => break b,
-                _ => {}
-            },
-            Ok(r) if r.status().as_u16() == 401 => {
-                let _ = google::refresh_access_token(state, &job.user_id, false).await;
+            Ok(r) => {
+                let status = r.status().as_u16();
+                if r.status().is_success() {
+                    if let Ok(b) = r.bytes().await {
+                        if !b.is_empty() {
+                            break b;
+                        }
+                    }
+                } else if status == 401 {
+                    let _ = google::refresh_access_token(state, &job.user_id, false).await;
+                } else {
+                    reason = format!("No se pudo exportar ({status})");
+                }
             }
-            Ok(r) => reason = format!("No se pudo exportar ({})", r.status().as_u16()),
             Err(_) => {}
         }
         fails += 1;
@@ -929,10 +960,11 @@ async fn export_file(
     let hdr = local_header(&f.rel, size, crc, t, d, size >= 0xFFFF_FFFF);
     zip.write(&hdr).await.map_err(io_fail)?;
     zip.write(&bytes).await.map_err(io_fail)?;
+    let pos = zip.pos;
     job.with(|s| {
         s.bytes_done += size as i64;
         s.bytes_total += size as i64;
-        s.zip_size = zip.pos;
+        s.zip_size = pos;
         s.retry = 0;
     });
     Ok(Done {
@@ -1093,8 +1125,7 @@ pub async fn route(
         ("start", "POST") => start(state, user, ctx).await,
         ("tick", "POST") => tick(state, user, ctx).await,
         ("status", "GET") => status(state, user, ctx),
-        ("cancel", "POST") => finish(state, user, ctx, false).await,
-        ("delivered", "POST") => finish(state, user, ctx, true).await,
+        ("cancel" | "delivered", "POST") => finish(state, user, ctx).await,
         ("download", "GET") => download(state, user, ctx).await,
         _ => Err(AppError::NotFound),
     }
@@ -1105,7 +1136,11 @@ async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
     let (roots, flat) = match b.get("folderId").filter(|x| php_bool(x)) {
         Some(fid) => (vec![need_id(fid.as_str())?], true),
         None => {
-            let list = b.get("ids").and_then(Value::as_array).cloned().unwrap_or_default();
+            let list = b
+                .get("ids")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             if list.is_empty() || list.len() > 200 {
                 return Err(AppError::BadRequest(
                     "ids requeridos (máximo 200)".to_string(),
@@ -1134,6 +1169,7 @@ async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
         .await
         .map_err(|_| AppError::Internal)?;
     let now = Instant::now();
+    let name = if flat { "carpeta" } else { "launchpad-download" };
     let job = Arc::new(ZipJob {
         id,
         user_id: user.id.clone(),
@@ -1141,7 +1177,7 @@ async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
         cancel: AtomicBool::new(false),
         state: Mutex::new(ZipState {
             phase: "scan".to_string(),
-            name: if flat { "carpeta" } else { "launchpad-download" }.to_string(),
+            name: name.to_string(),
             files_total: 0,
             files_done: 0,
             bytes_total: 0,
@@ -1180,9 +1216,11 @@ fn gone(msg: &str) -> AppError {
 }
 
 fn wait_for(job: &ZipJob) -> u64 {
-    match lock(&job.state).phase.as_str() {
-        "scan" | "download" => POLL_MS,
-        _ => 0,
+    let phase = lock(&job.state).phase.clone();
+    if phase == "scan" || phase == "download" {
+        POLL_MS
+    } else {
+        0
     }
 }
 
@@ -1207,12 +1245,7 @@ fn status(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Response, A
 }
 
 /// `cancel` y `delivered`: detienen el trabajo y borran el ZIP del servidor.
-async fn finish(
-    state: &AppState,
-    user: &CurrentUser,
-    ctx: &mut Ctx,
-    _delivered: bool,
-) -> Result<Response, AppError> {
+async fn finish(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Response, AppError> {
     let b = body_json(&ctx.json_body().await?);
     let id = job_id(&b, ctx)?;
     if let Some(job) = state.zip_jobs.get(&id, &user.id) {
@@ -1224,16 +1257,21 @@ async fn finish(
 }
 
 async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Response, AppError> {
+    const GONE: &str = "El ZIP ya no está disponible (caduca a los 30 minutos o tras descargarse).";
     let id = job_id(&Value::Null, ctx)?;
-    let job = state.zip_jobs.get(&id, &user.id).ok_or_else(|| {
-        gone("El ZIP ya no está disponible (caduca a los 30 minutos o tras descargarse).")
-    })?;
+    let job = state
+        .zip_jobs
+        .get(&id, &user.id)
+        .ok_or_else(|| gone(GONE))?;
     let (ready, name) = {
         let s = lock(&job.state);
         (s.phase == "ready", format!("{}.zip", s.name))
     };
     let path = job.dir.join("data.zip");
-    let size = tokio::fs::metadata(&path).await.map(|m| m.len()).unwrap_or(0);
+    let size = tokio::fs::metadata(&path)
+        .await
+        .map(|m| m.len())
+        .unwrap_or(0);
     if !ready || size == 0 {
         return Err(err(409, json!({ "error": "El ZIP todavía no está listo" })));
     }
@@ -1241,7 +1279,7 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
     let mut start: u64 = 0;
     let mut end: u64 = size - 1;
     let mut partial = false;
-    if let Some((a, b)) = ctx
+    let range = ctx
         .headers
         .get(header::RANGE)
         .and_then(|v| v.to_str().ok())
@@ -1251,8 +1289,8 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
             (!a.is_empty() || !b.is_empty())
                 && a.bytes().all(|c| c.is_ascii_digit())
                 && b.bytes().all(|c| c.is_ascii_digit())
-        })
-    {
+        });
+    if let Some((a, b)) = range {
         if a.is_empty() {
             start = size.saturating_sub(b.parse::<u64>().unwrap_or(0));
         } else {
@@ -1262,9 +1300,13 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
             }
         }
         if start > end || start >= size {
-            let mut res = err(416, json!({ "error": "Rango no válido" })).into_response_with_range(size);
-            res.headers_mut().remove(header::CONTENT_LENGTH);
-            return Ok(res);
+            return Response::builder()
+                .status(416)
+                .header(header::CONTENT_TYPE, "application/json; charset=utf-8")
+                .header(header::CONTENT_RANGE, format!("bytes */{size}"))
+                .header(header::CACHE_CONTROL, "no-store")
+                .body(Body::from(json!({ "error": "Rango no válido" }).to_string()))
+                .map_err(|_| AppError::Internal);
         }
         partial = true;
     }
@@ -1272,7 +1314,7 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
 
     let mut file = tokio::fs::File::open(&path)
         .await
-        .map_err(|_| gone("El ZIP ya no está disponible (caduca a los 30 minutos o tras descargarse)."))?;
+        .map_err(|_| gone(GONE))?;
     file.seek(SeekFrom::Start(start))
         .await
         .map_err(|_| AppError::Internal)?;
@@ -1283,7 +1325,7 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
         .header(header::CONTENT_TYPE, "application/zip")
         .header(
             header::CONTENT_DISPOSITION,
-            crate::drive::content_disposition("attachment", &name),
+            content_disposition("attachment", &name),
         )
         .header(header::ACCEPT_RANGES, "bytes")
         .header(header::CONTENT_LENGTH, length)
@@ -1294,20 +1336,4 @@ async fn download(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Res
     builder
         .body(Body::from_stream(stream))
         .map_err(|_| AppError::Internal)
-}
-
-trait RangeError {
-    fn into_response_with_range(self, size: u64) -> Response;
-}
-
-impl RangeError for AppError {
-    /// 416 con `Content-Range: bytes */tamaño`.
-    fn into_response_with_range(self, size: u64) -> Response {
-        use axum::response::IntoResponse;
-        let mut res = self.into_response();
-        if let Ok(v) = header::HeaderValue::from_str(&format!("bytes */{size}")) {
-            res.headers_mut().insert(header::CONTENT_RANGE, v);
-        }
-        res
-    }
 }

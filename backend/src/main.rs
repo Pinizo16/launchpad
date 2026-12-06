@@ -11,6 +11,7 @@ mod ratelimit;
 mod repo;
 mod routes;
 mod util;
+mod zip;
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 
@@ -28,6 +29,8 @@ pub struct AppState {
     /// Cliente para descargas y subidas largas de Drive (sigue hasta 3 redirecciones, sin tope global).
     pub stream_http: reqwest::Client,
     pub limiter: Arc<ratelimit::RateLimiter>,
+    /// Trabajos de ZIP en curso (en memoria).
+    pub zip_jobs: Arc<zip::Registry>,
 }
 
 #[tokio::main]
@@ -83,6 +86,9 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .build()?;
 
     spawn_session_cleanup(pool.clone());
+    let zip_jobs = Arc::new(zip::Registry::default());
+    zip::clean_leftovers().await;
+    zip::spawn_cleanup(zip_jobs.clone());
 
     let state = AppState {
         pool,
@@ -90,6 +96,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         http,
         stream_http,
         limiter: Arc::new(ratelimit::RateLimiter::default()),
+        zip_jobs,
     };
     let app = routes::router(state);
 
