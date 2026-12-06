@@ -1,0 +1,61 @@
+/* Launchpad — Archivos (bloque C): vistas, búsqueda con filtros, almacenamiento y «Compartir enlace». Carga ext.js junto a files-ext.js. */
+.fx-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+.fx-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+.fx-tab { border: none; background: transparent; color: var(--text-muted); font: inherit; padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; }
+.fx-tab:hover { background: var(--bg-hover); color: var(--text); }
+.fx-tab.active, .fx-tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+.fx-tab:focus-visible, .fx-act:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+.fx-search { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; display: flex; flex-direction: column; gap: 12px; }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
+.fx-f { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-muted); }
+.fx-f.fx-wide { grid-column: 1 / -1; }
+.fx-f input, .fx-f select { width: 100%; box-sizing: border-box; }
+.fx-inline { display: flex; gap: 6px; }
+.fx-inline input { flex: 1 1 auto; min-width: 0; }
+.fx-types { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.fx-types legend { padding: 0 6px; font-size: 0.85rem; color: var(--text-muted); }
+.fx-chk { display: inline-flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+.fx-btns { display: flex; gap: 8px; }
+.fx-note { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+.fx-error { margin: 0; color: var(--danger); }
+.fx-hint { color: var(--text-muted); font-size: 0.85rem; }
+
+.fx-storage { margin: 0 0 10px; }
+.fx-meter { height: 8px; border-radius: 999px; background: var(--bg-hover); overflow: hidden; border: 1px solid var(--border); }
+.fx-meter-fill { height: 100%; background: var(--accent); }
+.fx-meter-fill.high { background: var(--warning); }
+.fx-storage-text { margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); }
+
+.fx-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.fx-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+.fx-more { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; }
+.fx-skipped { color: var(--text-muted); font-size: 0.85rem; }
+.fx-act.danger:hover { color: var(--danger); }
+
+/* En las vistas propias se ocultan los controles que solo valen dentro de una carpeta */
+#view-files.fx-alt #newFolderBtn,
+#view-files.fx-alt #uploadBtn,
+#view-files.fx-alt #filesSort,
+#view-files.fx-alt #filesSearch,
+#view-files.fx-alt #dropZone,
+#view-files.fx-alt #filesSelectionBar { display: none !important; }
+
+/* Compartir enlace */
+.fx-share-file { margin: 0 0 8px; font-weight: 600; word-break: break-word; }
+.fx-share-state { margin: 0 0 10px; color: var(--text-muted); }
+.fx-levels { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
+.fx-levels legend { padding: 0 6px; font-size: 0.85rem; color: var(--text-muted); }
+.fx-levels[disabled] { opacity: 0.6; }
+.fx-level { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.fx-level input { margin-top: 4px; }
+.fx-level small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.fx-link { display: flex; gap: 8px; margin-top: 8px; }
+.fx-link input { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 640px) {
+  .fx-bar { flex-direction: column; align-items: stretch; }
+  .fx-tabs { width: 100%; }
+  .fx-tab { flex: 1 1 0; padding: 8px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-meter-fill { transition: none; } }
