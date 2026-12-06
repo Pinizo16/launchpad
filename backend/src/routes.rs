@@ -12,7 +12,7 @@ use serde_json::json;
 use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
-use crate::{auth, ctx::Ctx, data_routes, drive, error::AppError, repo, AppState};
+use crate::{auth, ctx::Ctx, data_routes, drive, error::AppError, repo, zip, AppState};
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
 ///
@@ -117,6 +117,9 @@ async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Respons
         (r, "POST" | "PUT") if repo::RESOURCES.contains(&r) => {
             let body = ctx.json_body().await?;
             return data_routes::resource_save(state, &user, r, &body).await;
+        }
+        ("drive", _) if segments.get(1) == Some(&"zip-job") => {
+            return zip::route(state, &user, ctx, &segments).await
         }
         ("drive", _) => return drive::route(state, &user, ctx, &segments).await,
         _ => {}
