@@ -3,6 +3,7 @@
 //!
 //! Los tokens se guardan cifrados en `google_tokens` con el mismo sobre que escribe `auth.rs`
 //! (`v1:` + base64(nonce[12] + AES-256-GCM)); la clave es `sha256(LP_TOKEN_KEY)`.
+//! `encrypt_tokens` y `decrypt_tokens` también cifran las API keys de la IA (`ai_keys`).
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -25,7 +26,7 @@ fn derive_key(token_key: &str) -> [u8; 32] {
     key
 }
 
-fn encrypt_tokens(token_key: &str, plain: &Value) -> Option<String> {
+pub fn encrypt_tokens(token_key: &str, plain: &Value) -> Option<String> {
     let cipher = Aes256Gcm::new_from_slice(&derive_key(token_key)).ok()?;
     let mut nonce = vec![0u8; 12];
     rand::thread_rng().fill_bytes(&mut nonce);
@@ -36,7 +37,7 @@ fn encrypt_tokens(token_key: &str, plain: &Value) -> Option<String> {
     Some(format!("v1:{}", STANDARD.encode(nonce)))
 }
 
-fn decrypt_tokens(token_key: &str, payload: &str) -> Option<Value> {
+pub fn decrypt_tokens(token_key: &str, payload: &str) -> Option<Value> {
     let blob = STANDARD.decode(payload.strip_prefix("v1:")?).ok()?;
     if blob.len() < 13 {
         return None;
