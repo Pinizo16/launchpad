@@ -13,7 +13,24 @@
 
   const MODULES = [
     { id: 'focus', view: 'clock', js: 'js/focus.js', css: 'css/focus.css', strings: 'focus', global: 'LPFocus', bootKey: 'launchpad_focus_run_v1' },
+    { id: 'filesx', view: 'files', js: 'js/files-ext.js', css: 'css/files-ext.css', strings: 'filesx', global: 'LPFilesExt' },
   ];
+
+  // Puente con drive.js (lo carga app.js bajo demanda): se envuelve su fábrica para publicar window.LPDriveBridge = { ctx, m }
+  // (utilidades de app.js y funciones del módulo) y avisar con el evento «lp:drive-ready». Así files-ext.js se integra sin
+  // que app.js ni drive.js tengan que conocerlo. Si drive.js no llega a cargarse, no pasa nada.
+  (function () {
+    let real = typeof window.LPDriveFactory === 'function' ? window.LPDriveFactory : null;
+    function wrapped(ctx) {
+      const m = real(ctx);
+      window.LPDriveBridge = { ctx, m };
+      document.dispatchEvent(new CustomEvent('lp:drive-ready'));
+      return m;
+    }
+    try {
+      Object.defineProperty(window, 'LPDriveFactory', { configurable: true, get() { return real ? wrapped : undefined; }, set(f) { real = f; } });
+    } catch (e) { console.error('ext: no se pudo enlazar con drive.js', e); }
+  })();
   const loading = {};
 
   function loadCss(href) {

@@ -37,8 +37,9 @@
       <ul>
         <li>Haz clic en una carpeta para entrar. La ruta (migas de pan) te permite subir de nivel.</li>
         <li><kbd>Backspace</kbd> sube a la carpeta padre.</li>
-        <li>Busca en la carpeta actual con el campo de búsqueda.</li>
+        <li>Escribe en el campo de búsqueda para filtrar por nombre los elementos de la carpeta actual. Pulsa <kbd>Intro</kbd> para buscar en todo Drive (ver <em>Buscar y filtrar</em>).</li>
         <li>Ordena por nombre, fecha de modificación o tamaño.</li>
+        <li>Las pestañas <strong>Mis archivos</strong> y <strong>Papelera</strong> cambian entre tu Drive y la papelera.</li>
         <li>Actualiza la vista con el botón de refrescar si cambiaste algo fuera de Launchpad.</li>
       </ul>
 
@@ -54,10 +55,46 @@
             <li>Si el contenido es pesado, la creación del ZIP puede tardar <strong>varios minutos</strong>; no cierres la pestaña hasta que termine.</li>
           </ul>
         </li>
-        <li><strong>Renombrar:</strong> cambia el nombre del archivo o carpeta seleccionado.</li>
-        <li><strong>Eliminar:</strong> mueve a la papelera de Drive (o elimina según los permisos de la instancia).</li>
+        <li><strong>Renombrar:</strong> cambia el nombre del archivo o carpeta seleccionado. En las carpetas, el mismo diálogo permite elegir también su icono.</li>
+        <li><strong>Eliminar:</strong> mueve a la papelera de Drive; nunca borra de forma definitiva. Puedes recuperarlo desde la pestaña <em>Papelera</em>.</li>
+        <li><strong>Compartir (enlace):</strong> el botón del enlace de cada fila (también en el menú contextual) abre <em>Compartir enlace</em>; ver más abajo.</li>
         <li><strong>Seleccionar todos / Quitar selección:</strong> gestiona la selección múltiple para acciones en lote.</li>
-        <li><strong>Más acciones (⋮):</strong> el botón de tres puntos de cada archivo abre un menú con <em>Convertir a…</em>, <em>Comprimir…</em> y <em>Reducir resolución…</em> (imágenes y vídeos), además de abrir, descargar, renombrar y eliminar.</li>
+        <li><strong>Más acciones (⋮):</strong> el botón de tres puntos de cada fila abre un menú. En los archivos incluye <em>Convertir a…</em>, <em>Comprimir…</em> y <em>Reducir resolución…</em> (imágenes y vídeos), además de abrir, descargar, renombrar y eliminar. En las carpetas incluye <em>Convertir a…</em> y <em>Comprimir…</em> (que procesan también su contenido), <em>Descargar</em>, <em>Renombrar</em> y <em>Eliminar</em>; el clic derecho sobre una carpeta abre este mismo menú.</li>
+      </ul>
+
+      <h2>Papelera</h2>
+      <ul>
+        <li>La pestaña <strong>Papelera</strong> lista lo que enviaste a la papelera de Drive. Si borras una carpeta, solo aparece la carpeta, no su contenido.</li>
+        <li><strong>Restaurar</strong> devuelve los elementos seleccionados a su sitio, también carpetas.</li>
+        <li><strong>Eliminar definitivamente</strong> no se puede deshacer y pide confirmación. Solo actúa sobre elementos que ya están en la papelera: nunca borra algo que no hayas enviado antes.</li>
+        <li><strong>Vaciar papelera</strong> elimina de forma definitiva todo lo que hay en la papelera de Drive, también lo que no se muestra en la lista, y pide confirmación.</li>
+        <li>Los elementos de la papelera siguen ocupando espacio en tu cuenta de Google hasta que se eliminan definitivamente.</li>
+        <li>Selecciona con clic (<kbd>Ctrl</kbd> para varios) y usa los botones de arriba, los iconos de cada fila o el menú ⋮.</li>
+      </ul>
+
+      <h2>Buscar y filtrar</h2>
+      <ul>
+        <li>Escribe el texto en el campo de búsqueda y pulsa <kbd>Intro</kbd>, o abre <strong>Filtros</strong> y pulsa <em>Aplicar</em>. El número junto a «Filtros» indica cuántos hay activos.</li>
+        <li>El texto se busca en el <strong>nombre</strong> y en el <strong>contenido</strong> de los archivos (Drive indexa el contenido de documentos, PDF y similares; no el de imágenes ni vídeos).</li>
+        <li><strong>Buscar en:</strong> <em>Todo Drive</em> o <em>Esta carpeta</em>. Esta carpeta solo incluye lo que está directamente dentro, no las subcarpetas.</li>
+        <li><strong>Tipo:</strong> carpetas, documentos, hojas de cálculo, presentaciones, PDF, imágenes, vídeo, audio o comprimidos. Documentos, hojas y presentaciones incluyen también los formatos de Office (docx, xlsx, pptx).</li>
+        <li><strong>Modificado desde / hasta:</strong> rango de fechas, ambos extremos incluidos. Las fechas se interpretan en UTC.</li>
+        <li><strong>Tamaño:</strong> mínimo y máximo. Drive no permite filtrar por tamaño, así que se aplica a los resultados recibidos. Los elementos sin tamaño (por ejemplo los Documentos de Google) no se pueden comparar y no se incluyen; la tabla indica cuántos se han dejado fuera.</li>
+        <li>Si hay más resultados, el botón <em>Cargar más</em> trae la siguiente página. Con filtro de tamaño puede tardar un poco más.</li>
+        <li>Haz doble clic en una carpeta de los resultados para abrirla, o en un archivo para ver su vista previa. <em>Limpiar</em> vacía el texto y los filtros y vuelve a Mis archivos.</li>
+      </ul>
+
+      <h2>Compartir enlace</h2>
+      <ul>
+        <li><strong>Restringido:</strong> quita el acceso público por enlace. Solo conservan acceso las personas a las que ya se compartió el archivo de forma explícita; esos permisos no se modifican desde aquí. <em>Dejar de compartir</em> equivale a esta opción.</li>
+        <li><strong>Cualquiera con el enlace: ver / comentar / editar:</strong> quien tenga el enlace accede sin iniciar sesión con ese nivel. El enlace no aparece en las búsquedas de Google.</li>
+        <li><strong>Comentar</strong> solo está disponible en algunos tipos de archivo (Documentos, Hojas, Presentaciones). Si Google no lo admite para el archivo, se muestra un aviso.</li>
+        <li><strong>Editar:</strong> cualquiera con el enlace podrá modificar o borrar el contenido. Antes de concederlo se muestra una confirmación.</li>
+        <li><strong>Copiar enlace</strong> copia la dirección del archivo en Drive.</li>
+        <li>Launchpad solo da por hecho un cambio si Google lo confirma: después de aplicarlo vuelve a leer los permisos y muestra el estado real. Si Google lo rechaza, verás el estado anterior y un aviso.</li>
+        <li>En cuentas de Google Workspace, la política de tu organización puede impedir compartir fuera del dominio; en ese caso no se puede activar el enlace público.</li>
+        <li>Solo puedes cambiar archivos en los que tengas permiso para compartir. Si Launchpad no puede leer los permisos de un archivo, no muestra su estado y bloquea los cambios.</li>
+        <li>Hay un límite de operaciones por usuario para evitar abusos; si lo alcanzas, espera unos minutos.</li>
       </ul>
 
       <h2>Convertir, comprimir y reducir resolución</h2>
@@ -78,6 +115,8 @@
       <ul>
         <li>Solo ves lo que permiten los scopes de Google concedidos al iniciar sesión.</li>
         <li>Si la lista está vacía o falla, reconecta Google o comprueba que la Drive API esté habilitada en el proyecto de Cloud Console del operador de la instancia.</li>
+        <li>Con el permiso <strong>drive.file</strong>, Launchpad solo ve los archivos que ha creado o abierto: la Papelera, la búsqueda y compartir solo afectan a esos archivos. Para trabajar con todo tu Drive hace falta el permiso de Drive completo.</li>
+        <li>Con acceso de solo lectura no se puede restaurar, eliminar, vaciar la papelera ni cambiar cómo se comparte un archivo.</li>
       </ul>
 
     </div>
@@ -89,8 +128,9 @@
       <ul>
         <li>Click a folder to enter. The breadcrumb trail lets you go up.</li>
         <li><kbd>Backspace</kbd> goes to the parent folder.</li>
-        <li>Search in the current folder.</li>
+        <li>Type in the search box to filter the current folder by name. Press <kbd>Enter</kbd> to search all of Drive (see <em>Search and filter</em>).</li>
         <li>Sort by name, modified date or size.</li>
+        <li>The <strong>My files</strong> and <strong>Trash</strong> tabs switch between your Drive and the trash.</li>
         <li>Refresh if you changed something outside Launchpad.</li>
       </ul>
 
@@ -106,10 +146,46 @@
             <li>If the content is large, building the ZIP can take <strong>several minutes</strong>; do not close the tab until it finishes.</li>
           </ul>
         </li>
-        <li><strong>Rename:</strong> changes the name of the selected file or folder.</li>
-        <li><strong>Delete:</strong> moves to Drive trash (or deletes, depending on instance permissions).</li>
+        <li><strong>Rename:</strong> changes the name of the selected file or folder. For folders, the same dialog also lets you pick their icon.</li>
+        <li><strong>Delete:</strong> moves to the Drive trash; it never deletes permanently. You can recover it from the <em>Trash</em> tab.</li>
+        <li><strong>Share (link):</strong> the link button on each row (also in the context menu) opens <em>Share link</em>; see below.</li>
         <li><strong>Select all / Clear selection:</strong> manage multi-select for batch actions.</li>
-        <li><strong>More actions (⋮):</strong> the three-dot button on each file opens a menu with <em>Convert to…</em>, <em>Compress…</em> and <em>Reduce resolution…</em> (images and videos), plus open, download, rename and delete.</li>
+        <li><strong>More actions (⋮):</strong> the three-dot button on each row opens a menu. For files it includes <em>Convert to…</em>, <em>Compress…</em> and <em>Reduce resolution…</em> (images and videos), plus open, download, rename and delete. For folders it includes <em>Convert to…</em> and <em>Compress…</em> (which also process their contents), <em>Download</em>, <em>Rename</em> and <em>Delete</em>; right-clicking a folder opens this same menu.</li>
+      </ul>
+
+      <h2>Trash</h2>
+      <ul>
+        <li>The <strong>Trash</strong> tab lists what you sent to the Drive trash. If you delete a folder, only the folder appears, not its contents.</li>
+        <li><strong>Restore</strong> puts the selected items back, folders included.</li>
+        <li><strong>Delete permanently</strong> cannot be undone and asks for confirmation. It only acts on items that are already in the trash: it never deletes something you did not send there first.</li>
+        <li><strong>Empty trash</strong> permanently deletes everything in the Drive trash, including items not shown in the list, and asks for confirmation.</li>
+        <li>Items in the trash keep using space in your Google account until they are permanently deleted.</li>
+        <li>Select with a click (<kbd>Ctrl</kbd> for several) and use the buttons above, the icons on each row or the ⋮ menu.</li>
+      </ul>
+
+      <h2>Search and filter</h2>
+      <ul>
+        <li>Type the text in the search box and press <kbd>Enter</kbd>, or open <strong>Filters</strong> and press <em>Apply</em>. The number next to “Filters” shows how many are active.</li>
+        <li>The text is searched in file <strong>names</strong> and <strong>content</strong> (Drive indexes the content of documents, PDFs and similar; not images or videos).</li>
+        <li><strong>Search in:</strong> <em>All of Drive</em> or <em>This folder</em>. This folder only covers what is directly inside it, not subfolders.</li>
+        <li><strong>Type:</strong> folders, documents, spreadsheets, presentations, PDF, images, video, audio or archives. Documents, spreadsheets and presentations also include the Office formats (docx, xlsx, pptx).</li>
+        <li><strong>Modified from / until:</strong> a date range, both ends included. Dates are interpreted in UTC.</li>
+        <li><strong>Size:</strong> minimum and maximum. Drive cannot filter by size, so it is applied to the results received. Items without a size (for example Google Docs) cannot be compared and are not included; the table tells you how many were left out.</li>
+        <li>If there are more results, <em>Load more</em> fetches the next page. With a size filter it may take a little longer.</li>
+        <li>Double-click a folder in the results to open it, or a file to preview it. <em>Clear</em> empties the text and filters and returns to My files.</li>
+      </ul>
+
+      <h2>Share link</h2>
+      <ul>
+        <li><strong>Restricted:</strong> removes public access by link. Only people who were already given explicit access to the file keep it; those permissions are not changed from here. <em>Stop sharing</em> is the same as this option.</li>
+        <li><strong>Anyone with the link: view / comment / edit:</strong> whoever has the link gets that level without signing in. The link does not appear in Google searches.</li>
+        <li><strong>Comment</strong> is only available for some file types (Docs, Sheets, Slides). If Google does not support it for the file, a notice is shown.</li>
+        <li><strong>Edit:</strong> anyone with the link will be able to modify or delete the content. A confirmation is shown before granting it.</li>
+        <li><strong>Copy link</strong> copies the file’s Drive address.</li>
+        <li>Launchpad only treats a change as done if Google confirms it: after applying it, it reads the permissions again and shows the real state. If Google rejects it, you will see the previous state and a notice.</li>
+        <li>In Google Workspace accounts, your organization’s policy may block sharing outside the domain; in that case the public link cannot be enabled.</li>
+        <li>You can only change files you have permission to share. If Launchpad cannot read a file’s permissions, it does not show its state and blocks changes.</li>
+        <li>There is a per-user operation limit to prevent abuse; if you reach it, wait a few minutes.</li>
       </ul>
 
       <h2>Convert, compress and reduce resolution</h2>
@@ -130,6 +206,8 @@
       <ul>
         <li>You only see what the Google scopes granted at sign-in allow.</li>
         <li>If the list is empty or fails, reconnect Google or check that the Drive API is enabled in the instance operator’s Cloud Console project.</li>
+        <li>With the <strong>drive.file</strong> permission, Launchpad only sees files it created or opened: Trash, search and sharing only affect those files. Working with all of your Drive requires the full Drive permission.</li>
+        <li>With read-only access you cannot restore, delete, empty the trash or change how a file is shared.</li>
       </ul>
 
     </div>
