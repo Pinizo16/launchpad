@@ -717,6 +717,17 @@ body.edit-mode .card.dragging { opacity: 0.5; }
   color: var(--text);
   cursor: pointer;
 }
+.group-actions .ghost-btn.icon-only {
+  padding: 8px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.group-actions .ghost-btn.icon-only .material-symbols-outlined {
+  font-size: 18px;
+  line-height: 1;
+}
 .group-actions .ghost-btn:hover { background: var(--bg-hover); }
 .group-actions .ghost-btn.danger:hover { border-color: #ef4444; color: #ef4444; }
 .group-disabled-hint {

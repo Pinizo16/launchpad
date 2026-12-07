@@ -228,8 +228,8 @@
       '<div class="ai-app" id="aiApp">' +
       '<aside class="ai-side" id="aiSide" aria-label="' + esc(T('chats')) + '">' +
       '<div class="ai-side-top"><button type="button" class="primary-btn ai-new" data-act="new">' + ic('add') + '<span data-t="newChat"></span></button>' +
-      '<div class="ai-seg" role="tablist"><button type="button" role="tab" data-act="side" data-side="chats">' + ic('chat') + '<span data-t="chats"></span></button>' +
-      '<button type="button" role="tab" data-act="side" data-side="library">' + ic('library_books') + '<span data-t="library"></span></button></div></div>' +
+      '<div class="ai-seg" role="tablist"><button type="button" role="tab" data-act="side" data-side="chats"><span data-t="chats"></span></button>' +
+      '<button type="button" role="tab" data-act="side" data-side="library"><span data-t="library"></span></button></div></div>' +
       '<div class="ai-side-body" id="aiSideBody"></div></aside>' +
       '<section class="ai-main"><header class="ai-head" id="aiHead"></header>' +
       '<div class="ai-scroll" id="aiScroll"><div class="ai-thread" id="aiThread"></div>' +
@@ -1762,7 +1762,7 @@
     closePops();
     m.innerHTML = '<div class="ai-tmenu-t">' + esc(T('toolsMenuTitle')) + '</div>' + Object.keys(TOOL_PILLS).map((n) => {
       const d = TOOL_PILLS[n];
-      return '<button type="button" data-act="tool-pick" data-tool="' + n + '" class="' + d.cls + (st.useTools.indexOf(n) >= 0 ? ' on' : '') + '">' + ic(d.icon) + '<span class="tx"><b>' + esc(T(d.label)) + '</b><small>' + esc(T(d.desc)) + '</small></span>' + (st.useTools.indexOf(n) >= 0 ? ic('check') : '') + '</button>';
+      return '<button type="button" data-act="tool-pick" data-tool="' + n + '" class="' + d.cls + (st.useTools.indexOf(n) >= 0 ? ' on' : '') + '">' + ic(d.icon) + '<span class="tx"><b>' + esc(T(d.label)) + '</b></span>' + (st.useTools.indexOf(n) >= 0 ? ic('check') : '') + '</button>';
     }).join('') + '<hr><button type="button" data-act="attach">' + ic('attach_file') + '<span class="tx"><b>' + esc(T('attach')) + '</b></span></button>';
     m.hidden = false;
   }

@@ -529,8 +529,7 @@
       return '<div class="ai-field"><div class="lb">' + esc(T('sToolsTitle')) + '</div>' +
         sw('aiTlConfirm', T('sConfirmJs'), !!tl.confirmJs) + sw('aiTlRecall', T('sMemoryRecall'), tl.memoryRecall !== false) +
         '<label class="ai-switch"><span>' + esc(T('sProgress')) + ' <a href="../docs/help/ai.html#progress" target="_blank" rel="noopener" class="ai-help-q" title="' + esc(T('sProgressMore')) + '" aria-label="' + esc(T('sProgressMore')) + '">?</a></span><input type="checkbox" id="aiTlProgress"' + (tl.progress !== false ? ' checked' : '') + '></label>' +
-        '<div class="ai-row">' + num('aiTlRounds', T('sMaxRounds'), tl.maxRounds, 2, 60) + num('aiTlCalls', T('sMaxCalls'), tl.maxToolCalls, 1, 100) + num('aiTlSecs', T('sTurnSecs'), tl.turnSeconds, 30, 1800) + '</div>' +
-        '<div class="ai-help">' + esc(T('sToolsHelp')) + '</div></div>' + searchHtml();
+        '<div class="ai-row">' + num('aiTlRounds', T('sMaxRounds'), tl.maxRounds, 2, 60) + num('aiTlCalls', T('sMaxCalls'), tl.maxToolCalls, 1, 100) + num('aiTlSecs', T('sTurnSecs'), tl.turnSeconds, 30, 1800) + '</div></div>' + searchHtml();
     };
     const searchHtml = () => {
       const sr = Object.assign({ provider: 'auto', searxUrl: '' }, st.settings.search || {});
@@ -541,7 +540,7 @@
         '<select id="aiSrProv">' + opt('auto', T('sSearchAuto')) + opt('brave', 'Brave Search API') + opt('tavily', 'Tavily') + opt('searxng', 'SearXNG') + '</select>' +
         (keyed ? '<input type="password" id="aiSrKey" autocomplete="off" placeholder="' + esc(hints[sr.provider] ? '•••• ' + hints[sr.provider] + ' — ' + T('sSearchKeyChange') : T('sSearchKey')) + '">' : '') +
         (sr.provider === 'searxng' ? '<input type="url" id="aiSrUrl" placeholder="https://searx.example.org" value="' + esc(sr.searxUrl || '') + '">' : '') +
-        '<div class="ai-help">' + esc(T('sSearchHelp')) + '</div></div>';
+        '</div>';
     };
     const personasHtml = () => {
       const list = st.settings.personas.map((p) => '<div class="ai-card"><div class="grow"><b>' + esc(p.name) + (st.settings.activePersona === p.id ? '<span class="ai-badge ok">' + esc(T('sDefaultPersona')) + '</span>' : '') + '</b><small>' + esc(p.prompt.replace(/\s+/g, ' ').slice(0, 90)) + '</small></div>' +

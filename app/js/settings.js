@@ -203,7 +203,6 @@
                 <option value="compact" ${state.config.density === 'compact' ? 'selected' : ''}>${t('settings.compact')}</option>
               </select>
             </label>
-            <p class="muted u-m-8-0-4">${t('settings.newsSection')}</p>
             <p class="muted u-m-8-0-4">${t('settings.panelSection')}</p>
             <label class="settings-row">${t('settings.panelOn')}
               <input type="checkbox" id="setPanelOn" ${pcfg.enabled ? 'checked' : ''} />
@@ -225,7 +224,6 @@
             <label class="settings-row">${t('settings.newsPers')}
               <input type="checkbox" id="setNewsPers" ${newsPrefs.personalize !== false ? 'checked' : ''} />
             </label>
-            <p class="muted u-m-0-0-8">${t('settings.newsPersHint')}</p>
             <p class="muted u-m-8-0-4">${t('settings.sidebarTabs')}</p>
             <label class="settings-row">${t('nav.news')}
               <input type="checkbox" id="tabNews" ${tabEnabled(tabs, 'news') ? 'checked' : ''} />

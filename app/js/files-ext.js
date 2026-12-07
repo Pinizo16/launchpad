@@ -93,7 +93,8 @@
     const fbtn = document.createElement('button');
     fbtn.type = 'button'; fbtn.id = 'fxFilterBtn'; fbtn.className = 'secondary-btn';
     fbtn.setAttribute('aria-expanded', 'false'); fbtn.setAttribute('aria-controls', 'fxPop'); fbtn.setAttribute('aria-haspopup', 'dialog');
-    fbtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">tune</span><span>' + esc(T('fx.filters')) + '</span><span class="fx-badge" id="fxBadge" hidden></span>';
+    fbtn.setAttribute('title', T('fx.filters')); fbtn.setAttribute('aria-label', T('fx.filters'));
+    fbtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">tune</span><span class="fx-badge" id="fxBadge" hidden></span>';
     sort.parentNode.insertBefore(fbtn, sort.nextSibling);
     const search = $('filesSearch');
     if (search) search.placeholder = T('fx.searchPh');

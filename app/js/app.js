@@ -1519,9 +1519,8 @@
         </div>
         <div class="group-actions">
           <button type="button" class="open-all primary-btn" data-id="${escapeAttr(g.id)}" title="${t('app.open_all_tabs')}">${t('common.open')}</button>
-          <button type="button" class="ghost-btn" data-action="edit" data-id="${escapeAttr(g.id)}">${t('app.edit')}</button>
-          <button type="button" class="ghost-btn" data-action="dup" data-id="${escapeAttr(g.id)}">${t('app.duplicate')}</button>
-          <button type="button" class="ghost-btn danger" data-action="del" data-id="${escapeAttr(g.id)}">${t('app.delete')}</button>
+          <button type="button" class="ghost-btn icon-only" data-action="edit" data-id="${escapeAttr(g.id)}" title="${t('app.edit')}" aria-label="${t('app.edit')}"><span class="material-symbols-outlined">edit</span></button>
+          <button type="button" class="ghost-btn danger icon-only" data-action="del" data-id="${escapeAttr(g.id)}" title="${t('app.delete')}" aria-label="${t('app.delete')}"><span class="material-symbols-outlined">delete</span></button>
         </div>
       </div>`;
     }).join('');
@@ -1534,18 +1533,6 @@
     });
     grid.querySelectorAll('[data-action="edit"]').forEach(btn => {
       btn.onclick = () => openGroupModal(state.groups.find(x => x.id === btn.dataset.id));
-    });
-    grid.querySelectorAll('[data-action="dup"]').forEach(btn => {
-      btn.onclick = () => {
-        const g = state.groups.find(x => x.id === btn.dataset.id);
-        if (g) {
-          const copy = { ...JSON.parse(JSON.stringify(g)), id: uid(), name: g.name + (t('app.copy')) };
-          state.groups.push(copy);
-          scheduleSave({ key: 'groups', data: state.groups });
-          renderGroups();
-          toast(t('app.group_duplicated'));
-        }
-      };
     });
     grid.querySelectorAll('[data-action="del"]').forEach(btn => {
       btn.onclick = () => {
