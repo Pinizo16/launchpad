@@ -161,8 +161,8 @@
         const f = (state().driveFiles || []).find((x) => x.id === row.dataset.id);
         if (f) openShare(f);
       } else {
-        const r = b.getBoundingClientRect();
-        row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom }));
+        const f = (state().driveFiles || []).find((x) => x.id === row.dataset.id);
+        if (f) folderMenu(b, f);
       }
     }, true);
     // Vistas propias (Papelera / Búsqueda)
@@ -197,7 +197,14 @@
     document.addEventListener('contextmenu', (e) => {
       const row = e.target.closest && e.target.closest('#filesBody tr[data-id]');
       if (!row || !root.contains(row)) return;
-      if (S.view === 'mine') { S.ctxId = row.dataset.id; return; }
+      if (S.view === 'mine') {
+        S.ctxId = row.dataset.id;
+        if (row.dataset.type === 'folder') {
+          const f = (state().driveFiles || []).find((x) => x.id === row.dataset.id);
+          if (f) { e.preventDefault(); e.stopImmediatePropagation(); folderMenu({ x: e.clientX, y: e.clientY }, f); }
+        }
+        return;
+      }
       e.preventDefault();
       if (!S.sel.has(row.dataset.id)) selectRow(row, false);
       ctxMenu(e.clientX, e.clientY, row.dataset.id);
@@ -446,6 +453,58 @@
     const close = () => menu.remove();
     setTimeout(() => document.addEventListener('click', close, { once: true }), 0);
     menu.querySelectorAll('button').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); close(); runAction(b.dataset.act, id); }; });
+    const first = menu.querySelector('button'); if (first) first.focus();
+  }
+
+  /**
+   * Menú ⋮ / clic derecho de una CARPETA en Mis archivos (los archivos ya tienen el suyo en drive.js / convert.js).
+   * Las acciones reutilizan los botones de la barra de selección (que app.js ya enlaza con cada función), así no se duplica
+   * ninguna lógica. Cambiar el icono de la carpeta vive en Renombrar.
+   */
+  function folderMenu(anchor, file) {
+    ['fxFolderMenu', 'convMenu', 'fileCtx', 'fxCtx'].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
+    const item = (icon, label, act, danger) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.act = act; b.setAttribute('role', 'menuitem');
+      if (danger) b.className = 'danger';
+      const ic = document.createElement('span'); ic.className = 'material-symbols-outlined'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = icon;
+      const tx = document.createElement('span'); tx.textContent = label;
+      b.append(ic, tx);
+      return b;
+    };
+    const menu = document.createElement('div');
+    menu.id = 'fxFolderMenu'; menu.className = 'context-menu conv-menu'; menu.setAttribute('role', 'menu');
+    menu.append(
+      item('swap_horiz', T('conv.convert'), 'convert'), item('compress', T('conv.compress'), 'compress'),
+      Object.assign(document.createElement('div'), { className: 'conv-menu-sep' }),
+      item('download', T('common.download'), 'download'), item('edit', T('common.rename'), 'rename'), item('delete', T('common.delete'), 'delete', true)
+    );
+    document.body.appendChild(menu);
+    // Posición: bajo el botón ⋮ (alineado a su derecha) o en el puntero; si no cabe, se voltea
+    const mw = menu.offsetWidth; const mh = menu.offsetHeight;
+    let left; let top;
+    if (anchor && anchor.getBoundingClientRect) {
+      const r = anchor.getBoundingClientRect();
+      left = r.right - mw; top = r.bottom + 4;
+      if (top + mh > innerHeight - 8) top = r.top - mh - 4;
+    } else { left = anchor.x; top = anchor.y; }
+    menu.style.left = Math.max(8, Math.min(left, innerWidth - mw - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(top, innerHeight - mh - 8)) + 'px';
+    const off = () => { menu.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', off); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); off(); } };
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', off);
+    setTimeout(() => document.addEventListener('click', off, { once: true }), 0);
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      e.stopPropagation(); off();
+      const st = state();
+      st.selectedFiles.clear(); st.selectedFiles.add(file.id);
+      if (B.m.updateSelectionBar) B.m.updateSelectionBar();
+      const target = { convert: 'selConvertBtn', compress: 'selCompressBtn', download: 'selDownloadBtn', rename: 'selRenameBtn', delete: 'selDeleteBtn' }[b.dataset.act];
+      if (target && $(target)) $(target).click();
+    });
     const first = menu.querySelector('button'); if (first) first.focus();
   }
 
