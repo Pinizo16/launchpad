@@ -14,6 +14,7 @@
   const MODULES = [
     { id: 'focus', view: 'clock', js: 'js/focus.js', css: 'css/focus.css', strings: 'focus', global: 'LPFocus', bootKey: 'launchpad_focus_run_v1' },
     { id: 'filesx', view: 'files', js: 'js/files-ext.js', css: 'css/files-ext.css', strings: 'filesx', global: 'LPFilesExt' },
+    { id: 'activityx', view: 'stats', js: 'js/activity-ext.js', css: 'css/activity-ext.css', strings: 'activityx', global: 'LPActivityExt' },
   ];
 
   // Puente con drive.js (lo carga app.js bajo demanda): se envuelve su fábrica para publicar window.LPDriveBridge = { ctx, m }
