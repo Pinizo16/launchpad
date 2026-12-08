@@ -147,6 +147,7 @@ async fn health(state: &AppState, headers: &HeaderMap) -> Result<Response, AppEr
 }
 
 /// Cabeceras de seguridad de `lp_security_headers()` en todas las respuestas.
+/// `microphone=(self)` porque el dictado por voz de las IAs (LPVoice) usa el micrófono del navegador.
 async fn security_headers(req: Request, next: Next) -> Response {
     let mut res = next.run(req).await;
     let h = res.headers_mut();
@@ -158,7 +159,7 @@ async fn security_headers(req: Request, next: Next) -> Response {
     );
     h.insert(
         "permissions-policy",
-        HeaderValue::from_static("camera=(), microphone=(), geolocation=()"),
+        HeaderValue::from_static("camera=(), microphone=(self), geolocation=()"),
     );
     res
 }
