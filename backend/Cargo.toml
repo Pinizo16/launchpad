@@ -8,6 +8,8 @@ rust-version = "1.75"
 axum = { version = "0.7", features = ["multipart"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time", "fs", "io-util", "process", "sync"] }
 tokio-util = { version = "0.7", features = ["io"] }
+# ReceiverStream para las respuestas SSE del chat de IA
+tokio-stream = "0.1"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros"] }
 # preserve_order: los objetos JSON conservan el orden de inserción, como los arrays asociativos de PHP
 serde_json = { version = "1", features = ["preserve_order"] }

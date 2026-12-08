@@ -1,3 +1,4 @@
+mod ai;
 mod auth;
 mod clean;
 mod config;
