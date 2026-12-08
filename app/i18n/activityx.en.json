@@ -1,0 +1,20 @@
+{
+  "ax.weekly.title": "Activity by day and hour",
+  "ax.daily.title": "Opens in the last {0} days",
+  "ax.daily.sum": "{0} in this period.",
+  "ax.empty": "No opens recorded yet. They are counted each time you open a shortcut from Launchpad.",
+  "ax.summary": "{0} since {1}.",
+  "ax.peak": "Busiest time: {0} at {1} ({2}).",
+  "ax.opens.one": "{0} open",
+  "ax.opens.other": "{0} opens",
+  "ax.less": "Less",
+  "ax.more": "More",
+  "ax.error": "Activity could not be loaded.",
+  "ax.focus.title": "Focus",
+  "ax.focus.empty": "No focus sessions yet. They are recorded when you use the Pomodoro in Organization.",
+  "ax.focus.week": "Last 7 days: {0} min, {1} session(s).",
+  "ax.focus.perDay": "Focus minutes per day",
+  "ax.focus.min": "{0} min",
+  "ax.focus.sess.one": "{0} session",
+  "ax.focus.sess.other": "{0} sessions"
+}

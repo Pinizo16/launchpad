@@ -1,0 +1,20 @@
+{
+  "ax.weekly.title": "Actividad por día y hora",
+  "ax.daily.title": "Aperturas de los últimos {0} días",
+  "ax.daily.sum": "{0} en este periodo.",
+  "ax.empty": "Todavía no hay aperturas registradas. Se cuentan cada vez que abres un atajo desde Launchpad.",
+  "ax.summary": "{0} desde el {1}.",
+  "ax.peak": "Momento más activo: {0} a las {1} ({2}).",
+  "ax.opens.one": "{0} apertura",
+  "ax.opens.other": "{0} aperturas",
+  "ax.less": "Menos",
+  "ax.more": "Más",
+  "ax.error": "No se pudo cargar la actividad.",
+  "ax.focus.title": "Enfoque",
+  "ax.focus.empty": "Todavía no hay sesiones de enfoque. Se registran al usar el Pomodoro de Organización.",
+  "ax.focus.week": "Últimos 7 días: {0} min, {1} sesión(es).",
+  "ax.focus.perDay": "Minutos de enfoque por día",
+  "ax.focus.min": "{0} min",
+  "ax.focus.sess.one": "{0} sesión",
+  "ax.focus.sess.other": "{0} sesiones"
+}

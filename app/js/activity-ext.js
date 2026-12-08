@@ -46,7 +46,7 @@
   }
   function hideTip(cell) { if (tip) tip.hidden = true; if (cell) cell.removeAttribute('aria-describedby'); }
 
-  /** Cuadrícula accesible: tabla con role=grid, navegación con flechas y tooltip al pasar el tazón o enfocar. */
+  /** Cuadrícula accesible: tabla con role=grid, navegación con flechas y tooltip al pasar el ratón o enfocar. */
   function heatTable(opts) {
     const rows = opts.rows; const cols = opts.cols;
     let html = '<table class="ax-heat ' + (opts.cls || '') + '" role="grid" aria-label="' + esc(opts.label) + '"><thead><tr><td class="ax-corner"></td>' +

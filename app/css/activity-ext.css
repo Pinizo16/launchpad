@@ -1,0 +1,37 @@
+/* Launchpad — Actividad (bloque E1): mapa de calor, 90 días y Enfoque. Claro/oscuro con las variables del tema. */
+.ax-host { display: flex; flex-direction: column; gap: 22px; margin: 22px 0; }
+.ax-host[hidden], .ax-tip[hidden] { display: none !important; }
+.ax-sec .section-title { margin-bottom: 8px; }
+.ax-sum { margin: 0 0 12px; color: var(--text-muted); font-size: .9rem; }
+.ax-err { color: var(--danger); }
+.ax-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+.ax-heat { border-collapse: separate; border-spacing: 3px; font-size: .72rem; color: var(--text-muted); }
+.ax-heat th { font-weight: 500; white-space: nowrap; padding: 0; text-align: left; }
+.ax-colh { text-align: center; min-width: 0; }
+.ax-rowh { padding-right: 8px; }
+.ax-c { width: 22px; height: 22px; padding: 0; border-radius: 5px; border: 1px solid transparent; }
+.ax-daily .ax-c { width: 16px; height: 16px; border-radius: 4px; }
+.ax-blank { background: transparent; }
+.ax-c[role="gridcell"] { cursor: default; }
+.ax-c[role="gridcell"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ax-c[role="gridcell"]:hover { border-color: var(--text-muted); }
+
+/* Niveles: del color de fondo al acento (válido en tema claro y oscuro) */
+.ax-l0 { background: var(--bg-hover); }
+.ax-l1 { background: color-mix(in srgb, var(--accent) 25%, var(--bg-elevated)); }
+.ax-l2 { background: color-mix(in srgb, var(--accent) 45%, var(--bg-elevated)); }
+.ax-l3 { background: color-mix(in srgb, var(--accent) 70%, var(--bg-elevated)); }
+.ax-l4 { background: var(--accent); }
+
+.ax-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: .75rem; color: var(--text-muted); }
+.ax-sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+
+.ax-tip { position: fixed; z-index: 3000; max-width: 260px; padding: 6px 10px; border-radius: 8px; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); font-size: .8rem; pointer-events: none; }
+
+/* Enfoque: minutos por día de la última semana */
+.ax-bars { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 10px; height: 130px; }
+.ax-bar { flex: 1 1 0; max-width: 64px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; border-radius: 6px; }
+.ax-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ax-bar-fill { width: 100%; min-height: 3px; border-radius: 6px 6px 3px 3px; background: var(--accent); }
+.ax-bar-l { font-size: .72rem; color: var(--text-muted); }
