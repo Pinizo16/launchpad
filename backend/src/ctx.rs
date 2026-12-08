@@ -1,6 +1,6 @@
 //! Contexto de una petición a la API: método, cabeceras, query, IP y cuerpo sin consumir.
 
-use std::{collections::HashMap, net::SocketAddr};
+use std::{collections::HashMap, net::SocketAddr, sync::Mutex};
 
 use axum::{
     body::Bytes,
@@ -18,7 +18,9 @@ pub struct Ctx {
     pub headers: HeaderMap,
     pub query: HashMap<String, String>,
     pub ip: String,
-    req: Option<Request>,
+    /// El cuerpo de axum es `Send` pero no `Sync`; el `Mutex` hace que `&Ctx` se pueda mantener
+    /// prestado a través de un `.await` (si no, los manejadores dejarían de ser `Send`).
+    req: Mutex<Option<Request>>,
 }
 
 impl Ctx {
@@ -31,13 +33,20 @@ impl Ctx {
             headers,
             query,
             ip,
-            req: Some(req),
+            req: Mutex::new(Some(req)),
         }
+    }
+
+    fn take(&mut self) -> Option<Request> {
+        self.req
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
     }
 
     /// Lee el cuerpo como JSON (máx. 6 MB). Solo se puede consumir una vez.
     pub async fn json_body(&mut self) -> Result<Bytes, AppError> {
-        let Some(req) = self.req.take() else {
+        let Some(req) = self.take() else {
             return Ok(Bytes::new());
         };
         axum::body::to_bytes(req.into_body(), MAX_JSON_BODY)
@@ -47,6 +56,6 @@ impl Ctx {
 
     /// Entrega la petición completa (para extraer multipart). Solo se puede consumir una vez.
     pub fn take_request(&mut self) -> Option<Request> {
-        self.req.take()
+        self.take()
     }
 }
