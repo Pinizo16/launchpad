@@ -21,6 +21,8 @@ pub struct Ctx {
     /// El cuerpo de axum es `Send` pero no `Sync`; el `Mutex` hace que `&Ctx` se pueda mantener
     /// prestado a través de un `.await` (si no, los manejadores dejarían de ser `Send`).
     req: Mutex<Option<Request>>,
+    /// Cuerpo JSON ya leído y modificado por un módulo previo (p. ej. adjuntos de Drive del chat de IA).
+    override_body: Mutex<Option<Bytes>>,
 }
 
 impl Ctx {
@@ -34,6 +36,7 @@ impl Ctx {
             query,
             ip,
             req: Mutex::new(Some(req)),
+            override_body: Mutex::new(None),
         }
     }
 
@@ -44,8 +47,24 @@ impl Ctx {
             .take()
     }
 
+    /// Sustituye el cuerpo JSON que devolverá `json_body` (el original ya se consumió).
+    pub fn set_body(&mut self, body: Bytes) {
+        *self
+            .override_body
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner()) = Some(body);
+    }
+
     /// Lee el cuerpo como JSON (máx. 6 MB). Solo se puede consumir una vez.
     pub async fn json_body(&mut self) -> Result<Bytes, AppError> {
+        if let Some(b) = self
+            .override_body
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        {
+            return Ok(b);
+        }
         let Some(req) = self.take() else {
             return Ok(Bytes::new());
         };
