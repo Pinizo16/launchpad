@@ -1,0 +1,63 @@
+/* Launchpad — IAs (bloque D): extras del chat, chat rápido de Inicio y pestaña IAs de Ajustes. Lo carga js/ext.js. */
+.aix-quick[hidden] { display: none !important; }
+
+/* Compositor: botones nuevos y estado del dictado */
+.aix-drive, .aix-mic { flex: 0 0 auto; }
+.aix-mic.on { color: #fff; background: var(--danger, #e5484d); animation: aix-pulse 1.4s ease-in-out infinite; }
+.aix-mic.err { color: var(--danger, #e5484d); }
+.aix-voice-live { font-size: .75rem; color: var(--text-muted); margin-inline: 4px; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aix-voice-live.err { color: var(--danger, #e5484d); }
+.aix-voice-live:empty { display: none; }
+@keyframes aix-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger, #e5484d) 45%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+
+/* Consumo en la cabecera del chat */
+.aix-cost { font-size: .78rem; color: var(--text-muted); padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Selector de archivos de Drive */
+.aix-pick-list { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; margin: 8px 0; }
+.aix-pick-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+.aix-pick-row:hover { background: var(--bg-hover); }
+.aix-pick-row.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.aix-pick-row:focus-visible, .aix-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.aix-pick-row .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aix-more { align-self: center; margin-top: 6px; }
+
+/* Chat rápido (Inicio) */
+.aix-quick { margin: 10px auto 0; width: min(720px, 100%); box-sizing: border-box; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 14px 34px rgba(0, 0, 0, .25); overflow: hidden; text-align: left; }
+.aix-q-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--border); }
+.aix-q-title { font-weight: 600; font-size: .85rem; }
+.aix-q-sp { flex: 1 1 auto; }
+.aix-q-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: .8rem; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+.aix-q-btn:hover:not(:disabled) { background: var(--bg-hover); }
+.aix-q-btn:disabled { opacity: .5; cursor: not-allowed; }
+.aix-q-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.aix-q-btn .material-symbols-outlined { font-size: 18px; }
+.aix-q-btn.aix-q-mic.on { background: var(--danger, #e5484d); border-color: var(--danger, #e5484d); color: #fff; }
+.aix-q-btn:focus-visible, .aix-q-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.aix-q-body { padding: 12px 14px; max-height: 50vh; overflow: auto; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.aix-q-body.err, .aix-q-err { color: var(--danger, #e5484d); }
+.aix-q-hint { color: var(--text-muted); font-size: .85rem; }
+.aix-q-q { font-weight: 600; margin: 0 0 6px; }
+.aix-q-msg + .aix-q-msg { margin-top: 10px; }
+.aix-q-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--accent); animation: aix-blink 1s steps(2) infinite; }
+.aix-q-link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+@keyframes aix-blink { 50% { opacity: 0; } }
+
+/* Ajustes generales › IAs: la pantalla de ai-settings.js incrustada */
+.aix-embedded.ai-dlg { position: static; width: auto; max-width: none; max-height: none; box-shadow: none; background: transparent; border: 0; padding: 0; transform: none; }
+.aix-embedded .ai-dlg-body { max-height: none; overflow: visible; padding: 12px 0 0; }
+.aix-panel { padding-top: 12px; }
+.aix-table-wrap { overflow-x: auto; margin: 8px 0; }
+.aix-table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.aix-table th, .aix-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.aix-table .num { text-align: right; }
+.aix-table tr.aix-prov th { background: var(--bg-hover); }
+.aix-table tfoot th, .aix-table tfoot td { font-weight: 600; border-top: 2px solid var(--border); }
+.aix-price { width: 100%; min-width: 7ch; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.aix-price:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.aix-cur { width: 5ch; text-align: center; }
+.aix-add { gap: 8px; flex-wrap: wrap; }
+.aix-add input[type="text"] { flex: 1 1 140px; min-width: 0; }
+
+@media (max-width: 640px) { .aix-quick { border-radius: 12px; } .aix-q-body { max-height: 40vh; } .aix-cost { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; } }
+@media (prefers-reduced-motion: reduce) { .aix-mic.on, .aix-q-caret { animation: none; } }
