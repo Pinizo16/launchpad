@@ -12,7 +12,7 @@ use serde_json::json;
 use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
-use crate::{ai, auth, convert, ctx::Ctx, data_routes, drive, error::AppError, repo, zip, AppState};
+use crate::{ai_x, auth, convert, ctx::Ctx, data_routes, drive, error::AppError, repo, zip, AppState};
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
 ///
@@ -100,7 +100,10 @@ async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Respons
     match (resource, method.as_str()) {
         ("wipe", "POST") => {
             let body = ctx.json_body().await?;
-            return data_routes::wipe(state, &user, &body).await;
+            let res = data_routes::wipe(state, &user, &body).await?;
+            // Ganchos de las extensiones (`lp_ext_fire('wipe')` en PHP)
+            ai_x::wipe(state, &user).await;
+            return Ok(res);
         }
         ("track", "POST") => {
             let body = ctx.json_body().await?;
@@ -118,7 +121,9 @@ async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Respons
             let body = ctx.json_body().await?;
             return data_routes::resource_save(state, &user, r, &body).await;
         }
-        ("ai", _) => return ai::route(state, &user, ctx, &segments).await,
+        // Las extensiones se despachan ANTES que el núcleo (`lp_ext_dispatch` en PHP): ai_x atiende lo suyo
+        // y para el resto llama a ai::route.
+        ("ai", _) => return ai_x::route(state, &user, ctx, &segments).await,
         ("drive", _) if segments.get(1) == Some(&"zip-job") => {
             return zip::route(state, &user, ctx, &segments).await
         }
