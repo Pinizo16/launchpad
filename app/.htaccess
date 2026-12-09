@@ -2,3 +2,11 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^api/(.*)$ api/index.php?path=$1 [QSA,L]
+
+# Permisos del navegador para la interfaz: el dictado por voz de la pestaña IAs necesita el micrófono (solo para este mismo origen).
+# Se repite aquí, además de en el .htaccess de la raíz, porque este fichero se aplica siempre que la API funciona, mientras que el de
+# la raíz puede no desplegarse (ficheros ocultos) o quedar tapado por el .htaccess de una carpeta superior. Un «Header always set»
+# en una carpeta más profunda sustituye al de las carpetas superiores.
+<IfModule mod_headers.c>
+  Header always set Permissions-Policy "geolocation=(), microphone=(self), camera=()"
+</IfModule>
