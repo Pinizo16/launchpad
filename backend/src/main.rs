@@ -1,4 +1,5 @@
 mod ai;
+mod ai_tools;
 mod ai_x;
 mod auth;
 mod clean;

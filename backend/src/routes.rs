@@ -13,7 +13,8 @@ use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
 use crate::{
-    ai_x, auth, convert, ctx::Ctx, data_routes, drive, drive_views, error::AppError, org, repo, zip, AppState,
+    ai_tools, ai_x, auth, convert, ctx::Ctx, data_routes, drive, drive_views, error::AppError, org, repo, zip,
+    AppState,
 };
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.
@@ -127,7 +128,12 @@ async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Respons
         // Las extensiones se despachan ANTES que el núcleo (`lp_ext_dispatch` en PHP)
         ("focus", _) => return org::focus(state, &user, ctx, &segments).await,
         ("zones", _) => return org::zones(state, &user, ctx).await,
-        ("ai", _) => return ai_x::route(state, &user, ctx, &segments).await,
+        ("ai", _) => {
+            if let Some(res) = ai_tools::route(state, &user, ctx, &segments).await? {
+                return Ok(res);
+            }
+            return ai_x::route(state, &user, ctx, &segments).await;
+        }
         ("drive", _) => {
             if let Some(res) = drive_views::route(state, &user, ctx, &segments).await? {
                 return Ok(res);
