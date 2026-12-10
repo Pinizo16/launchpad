@@ -53,6 +53,23 @@
         <li>Si usas el Pomodoro de <strong>Organización</strong>, esta sección muestra los minutos de enfoque de cada uno de los últimos 7 días y el total de sesiones de la semana. Son los mismos registros del Pomodoro: aquí no se guarda nada nuevo.</li>
         <li>Si todavía no has completado ninguna sesión, la sección lo indica. Si la pestaña Organización no está disponible en tu instancia, la sección no aparece.</li>
       </ul>
+      <h2>Datos y copias</h2>
+      <ul>
+        <li><strong>Exportar datos</strong> descarga un archivo JSON con tus datos: atajos, secciones, fijados, datos de uso, historial, búsquedas, grupos, configuración (incluidos los modos), planificador, notas, tareas, cuentas atrás y, si existen, registros de enfoque, zonas horarias y perfil de noticias. Con <em>Incluir chats</em> se añaden las conversaciones de IA. El archivo se descarga a tu equipo y no se guarda en ningún otro sitio.</li>
+        <li><strong>Crear copia ahora</strong> guarda ese mismo contenido en tu Google Drive, en <code>Launchpad/Backups/</code>, con el nombre <code>launchpad-backup-AAAA-MM-DD.json</code>. Si haces otra copia el mismo día, sustituye a la anterior de ese día. La copia lleva un número de versión del formato.</li>
+        <li>Nunca se incluyen los permisos de Google ni las claves de API de las IAs, ni en la exportación ni en las copias. Tampoco se restauran, aunque alguien añadiera esas claves a mano a un archivo.</li>
+        <li>Los chats son opcionales y una copia no puede superar los 12 MB. Si los chats no caben, se omiten los que sobran y se avisa.</li>
+        <li>La lista muestra las copias que hay en esa carpeta de Drive. Con el permiso <strong>drive.file</strong> solo aparecen las que creó Launchpad; con acceso de solo lectura no se pueden crear copias.</li>
+      </ul>
+      <h2>Restaurar una copia</h2>
+      <ul>
+        <li>Pulsa <em>Restaurar</em> en una copia. Verás, recurso por recurso, cuántos elementos tienes ahora y cuántos tendrías tras restaurar, y cuáles cambian.</li>
+        <li>Al confirmar, <strong>primero se guarda una copia previa</strong> de tus datos actuales en la misma carpeta (<code>…-prerestore-…</code>, marcada como «Previa») y solo si eso sale bien se restaura. Si Drive rechaza la copia previa, no se restaura nada.</li>
+        <li>Lo restaurado pasa por las mismas comprobaciones que cualquier dato que guardas desde la aplicación: lo que no sea válido se descarta (enlaces con direcciones no permitidas, ajustes desconocidos…). Solo se pueden restaurar archivos de la carpeta <code>Launchpad/Backups/</code>.</li>
+        <li>Se reemplazan los recursos incluidos en la copia; los que la copia no contiene no se tocan. Los chats solo se restauran si marcas <em>Restaurar también los chats</em>: se añaden o sustituyen por su identificador y no se borran los que ya tienes.</li>
+        <li>Al terminar, la página se recarga para mostrar los datos restaurados. Si te equivocas, restaura la copia previa.</li>
+        <li>Hay un límite de operaciones por usuario (por ejemplo, 5 restauraciones cada 10 minutos).</li>
+      </ul>
       <h2>Historial reciente</h2>
       <ul>
         <li>Lista cronológica de acciones: abrir enlaces, crear o editar grupos, cambios de configuración, etc.</li>
@@ -83,6 +100,23 @@
       <ul>
         <li>If you use the <strong>Organization</strong> Pomodoro, this section shows the focus minutes for each of the last 7 days and the total number of sessions this week. These are the Pomodoro’s own records: nothing new is stored here.</li>
         <li>If you have not completed any session yet, the section says so. If the Organization tab is not available on your instance, the section does not appear.</li>
+      </ul>
+      <h2>Data and backups</h2>
+      <ul>
+        <li><strong>Export data</strong> downloads a JSON file with your data: shortcuts, sections, pinned items, usage data, history, searches, groups, settings (modes included), planner, notes, tasks, countdowns and, if they exist, focus records, time zones and news profile. <em>Include chats</em> adds your AI conversations. The file is downloaded to your computer and stored nowhere else.</li>
+        <li><strong>Create backup now</strong> saves that same content to your Google Drive, in <code>Launchpad/Backups/</code>, named <code>launchpad-backup-YYYY-MM-DD.json</code>. Making another backup on the same day replaces that day’s one. The backup carries a format version number.</li>
+        <li>Google permissions and AI API keys are never included, neither in the export nor in backups. They are not restored either, even if someone added such keys to a file by hand.</li>
+        <li>Chats are optional and a backup cannot exceed 12 MB. If chats do not fit, the extra ones are left out and you are told.</li>
+        <li>The list shows the backups in that Drive folder. With the <strong>drive.file</strong> permission only those created by Launchpad appear; with read-only access backups cannot be created.</li>
+      </ul>
+      <h2>Restoring a backup</h2>
+      <ul>
+        <li>Press <em>Restore</em> on a backup. You will see, resource by resource, how many items you have now, how many you would have after restoring, and which ones change.</li>
+        <li>When you confirm, <strong>a backup of your current data is saved first</strong> in the same folder (<code>…-prerestore-…</code>, marked “Pre-restore”), and only if that succeeds is anything restored. If Drive rejects the pre-restore backup, nothing is restored.</li>
+        <li>Restored data goes through the same checks as anything you save from the app: whatever is not valid is discarded (links with disallowed addresses, unknown settings…). Only files in the <code>Launchpad/Backups/</code> folder can be restored.</li>
+        <li>The resources included in the backup are replaced; those the backup does not contain are left alone. Chats are only restored if you tick <em>Also restore chats</em>: they are added or replaced by their identifier and existing ones are not deleted.</li>
+        <li>When finished, the page reloads to show the restored data. If you made a mistake, restore the pre-restore backup.</li>
+        <li>There is a per-user operation limit (for example, 5 restores every 10 minutes).</li>
       </ul>
       <h2>Recent history</h2>
       <ul>
