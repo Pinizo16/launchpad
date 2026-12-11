@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 use axum::response::Response;
 use reqwest::Method;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use crate::{
     auth::CurrentUser,
@@ -236,10 +236,11 @@ fn file_json(f: &Value) -> Option<Value> {
         .and_then(Value::as_str)
         .and_then(drive_id);
     let text = |k: &str, max: usize| text_of(f.get(k), max);
+    let kind = if is_folder { "folder" } else { "file" };
     Some(json!({
         "id": id,
         "name": text("name", 255),
-        "type": if is_folder { "folder" } else { "file" },
+        "type": kind,
         "mime": text("mimeType", 120),
         "size": size.unwrap_or(0),
         "hasSize": size.is_some(),
@@ -652,7 +653,8 @@ async fn restore(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<
             crate::drive::rawurlencode(&id)
         );
         let (code, _) = call(state, user, Method::PATCH, &url, Some(json!({ "trashed": false }))).await?;
-        results.push(json!({ "id": id, "ok": code == 200, "code": code }));
+        let ok = code == 200;
+        results.push(json!({ "id": id, "ok": ok, "code": code }));
     }
     clear_size_cache(state, user).await;
     Ok(json_ok(json!({ "ok": true, "restored": true, "results": results })))
@@ -675,7 +677,8 @@ async fn purge(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
         )
         .await?;
         if gc >= 400 {
-            results.push(json!({ "id": id, "ok": gc == 404, "code": gc, "gone": gc == 404 }));
+            let gone = gc == 404;
+            results.push(json!({ "id": id, "ok": gone, "code": gc, "gone": gone }));
             continue;
         }
         let g: Value = serde_json::from_str(&graw).unwrap_or(Value::Null);
@@ -691,7 +694,9 @@ async fn purge(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
             None,
         )
         .await?;
-        results.push(json!({ "id": id, "ok": [204, 200, 404].contains(&code), "code": code }));
+        // 204 y 200: borrado; 404: ya no existía
+        let ok = matches!(code, 200 | 204 | 404);
+        results.push(json!({ "id": id, "ok": ok, "code": code }));
     }
     clear_size_cache(state, user).await;
     Ok(json_ok(json!({ "ok": true, "purged": true, "results": results })))
@@ -778,11 +783,12 @@ async fn search(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Respo
     let mut matched: Vec<Value> = Vec::new();
     let mut skipped = 0;
     let mut loops = 0;
+    let page_size = if s.size.is_some() { "100" } else { "50" };
     let deadline = Instant::now() + Duration::from_secs(10);
     let next: Option<String> = loop {
         let mut params: Vec<(&str, String)> = vec![
             ("q", s.q.clone()),
-            ("pageSize", if s.size.is_some() { "100" } else { "50" }.to_string()),
+            ("pageSize", page_size.to_string()),
             ("fields", format!("nextPageToken,files({FIELDS})")),
         ];
         if !s.has_text {
@@ -948,6 +954,3 @@ async fn share_set(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Resul
     }
     Ok(json_ok(json!({ "ok": true, "share": after.json })))
 }
-
-#[allow(dead_code)]
-fn _unused(_: Map<String, Value>) {}
