@@ -54,7 +54,7 @@ const REQ_CHARS: usize = 360_000; // texto máximo de adjuntos por solicitud
 const PDF_NATIVE: usize = 3_145_728; // PDF enviado tal cual al proveedor
 const READ_SECONDS: u64 = 9; // presupuesto de lectura de Drive por solicitud
 const API: &str = "https://www.googleapis.com/drive/v3/";
-const TEXT_EXT: [&str; 43] = [
+const TEXT_EXT: &[&str] = &[
     "txt", "md", "markdown", "csv", "tsv", "json", "xml", "html", "htm", "css", "scss", "js", "mjs", "ts",
     "jsx", "tsx", "py", "java", "c", "cpp", "h", "hpp", "cs", "go", "rs", "php", "rb", "sh", "bash",
     "sql", "yaml", "yml", "toml", "ini", "log", "tex", "srt", "vtt", "conf", "swift", "kt", "dart",
@@ -437,8 +437,20 @@ async fn drive_meta(state: &AppState, uid: &str, id: &str) -> (Option<Value>, &'
     if code >= 400 {
         let limited = state.config.drive_scope.ends_with("drive.file");
         let e = match code {
-            404 => if limited { "scope_file" } else { "not_found" },
-            403 => if limited { "scope_file" } else { "forbidden" },
+            404 => {
+                if limited {
+                    "scope_file"
+                } else {
+                    "not_found"
+                }
+            }
+            403 => {
+                if limited {
+                    "scope_file"
+                } else {
+                    "forbidden"
+                }
+            }
             _ => "drive_error",
         };
         return (None, e);
@@ -493,7 +505,11 @@ async fn fetch_bytes(
     let code = r.status().as_u16();
     if code >= 400 {
         return Err(if code == 403 {
-            if export_mime.is_empty() { "forbidden" } else { "export_limit" }
+            if export_mime.is_empty() {
+                "forbidden"
+            } else {
+                "export_limit"
+            }
         } else {
             "drive_error"
         });
@@ -646,15 +662,6 @@ fn col_index(col: &str) -> usize {
 }
 
 fn xlsx_csv(z: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Option<String> {
-    let shared: Vec<String> = zip_entry(z, "xl/sharedStrings.xml", 8_000_000)
-        .map(|x| {
-            tag_texts(&x, "si")
-                .into_iter()
-                .map(|si| tag_texts(&format!("<si>{si}</si>"), "t").join(""))
-                .collect()
-        })
-        .unwrap_or_default();
-    // Las cadenas compartidas se leen de nuevo sin desescapar dos veces
     let shared: Vec<String> = match zip_entry(z, "xl/sharedStrings.xml", 8_000_000) {
         Some(x) => {
             let mut v = Vec::new();
@@ -667,7 +674,7 @@ fn xlsx_csv(z: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Option<String> {
             }
             v
         }
-        None => shared,
+        None => Vec::new(),
     };
     let sheet = zip_entry(z, "xl/worksheets/sheet1.xml", 15_000_000)?;
     let mut rows: Vec<String> = Vec::new();
@@ -696,16 +703,16 @@ fn xlsx_csv(z: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Option<String> {
             let Some(ce) = row[inner_start..].find("</c>") else { break };
             let inner = &row[inner_start..inner_start + ce];
             cpos = inner_start + ce + 4;
-            let attr = |name: &str| -> Option<&str> {
+            let attr = |name: &str| -> Option<String> {
                 let pat = format!(" {name}=\"");
                 let s = attrs.find(&pat)? + pat.len();
                 let e = attrs[s..].find('"')?;
-                Some(&attrs[s..s + e])
+                Some(attrs[s..s + e].to_string())
             };
             let col: String = attr("r")
-                .unwrap_or("")
+                .unwrap_or_default()
                 .chars()
-                .take_while(char::is_ascii_alphabetic)
+                .take_while(|c| c.is_ascii_alphabetic())
                 .collect();
             let idx = col_index(&col);
             let raw = tag_texts(inner, "v")
@@ -713,7 +720,7 @@ fn xlsx_csv(z: &mut zip::ZipArchive<Cursor<&[u8]>>) -> Option<String> {
                 .next()
                 .or_else(|| tag_texts(inner, "t").into_iter().next())
                 .unwrap_or_default();
-            let val = if attr("t") == Some("s") {
+            let val = if attr("t").as_deref() == Some("s") {
                 raw.trim().parse::<usize>().ok().and_then(|n| shared.get(n).cloned()).unwrap_or_default()
             } else {
                 raw
@@ -1093,12 +1100,18 @@ async fn attach(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<R
             }));
             continue;
         }
+        let tokens = if r.note == "native_pdf" {
+            r.chars
+        } else {
+            (r.chars as f64 / 4.0).ceil() as usize
+        };
+        let approx = r.note == "native_pdf";
         items.push(json!({
             "id": id, "name": name, "ok": true, "kind": kind, "size": size,
             "mime": clean_str(mime, 120),
             "ref": mark(secret, &user.sub, id),
-            "tokens": if r.note == "native_pdf" { r.chars } else { (r.chars as f64 / 4.0).ceil() as usize },
-            "approx": r.note == "native_pdf",
+            "tokens": tokens,
+            "approx": approx,
             "note": r.note,
         }));
     }
