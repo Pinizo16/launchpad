@@ -65,11 +65,3 @@
 }
 .reduce-motion .fz-fill { transition: none; }
 @media (prefers-reduced-motion: reduce) { .fz-fill { transition: none; } }
-
-/* Fila del Pomodoro dentro de Temporizadores */
-.fz-trow { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card, var(--bg-elevated)); }
-.fz-trow[hidden] { display: none; }
-.fz-trow.is-running { border-color: var(--accent); }
-.fz-tr-txt { flex: 1 1 auto; min-width: 0; font-size: .9rem; }
-.fz-tr-phase { color: var(--text-muted); }
-.fz-tr-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.05rem; }

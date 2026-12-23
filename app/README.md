@@ -16,4 +16,3 @@ Interfaz sin compilación. Los módulos pesados se cargan solo al abrir la vista
 | `sounds/` | Sonidos de alarma y temporizador: campana, carillón, digital, retro, sirena y suave |
 | `sandbox/` | Iframe aislado y sin red donde se ejecuta el JavaScript que propone la IA |
 | `vendor/` | Librerías de terceros generadas ([detalle](vendor/THIRD_PARTY.md)); no editar a mano |
-| `api/` | Backend PHP antiguo ([nota](api/README.md)) |

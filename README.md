@@ -20,7 +20,7 @@ Panel de inicio personal y multiusuario: en una sola web reúne tus atajos, grup
 | Base de datos | PostgreSQL, con migraciones al arrancar |
 | Servicios externos | Google OAuth y Drive, SMTP y las APIs de IA que configure cada usuario |
 
-El backend PHP original sigue en `app/api/` como **referencia histórica**: ya no se mantiene y el servidor Rust no lo sirve.
+El backend original en PHP ya ha sido eliminado; toda la API la sirve el servidor Rust (incluyendo las rutas heredadas `/app/api/index.php?path=…` y `/app/api/auth/*.php`).
 
 ## Puesta en marcha (local)
 
@@ -50,6 +50,35 @@ En Windows, `backend/iniciar_launchpad.bat` compila si hace falta, arranca el se
 **Tareas periódicas** (correos, noticias, recomendaciones y limpieza): define `LP_CRON_SECRET` y ejecuta `./scripts/cron-local.sh`, o llama cada minuto a `/app/api/index.php?path=cron/admin&secret=…`.
 
 La lista completa de variables está en [`backend/README.md`](backend/README.md).
+
+## Herramientas del servidor (vistas previas y conversiones)
+
+Algunos visores y conversiones (vídeos/audios no nativos, metadatos `ffprobe`, imágenes PSD/TGA/EPS/JP2, documentos Office, LaTeX/RST/Org, archivos comprimidos raros) requieren herramientas externas instaladas en el sistema y disponibles en el `PATH`.
+
+- **Windows (`winget`)**:
+  ```powershell
+  winget install --id Gyan.FFmpeg -e                  # ffmpeg y ffprobe
+  winget install --id ImageMagick.ImageMagick -e      # magick (en Windows no usar system32\convert.exe)
+  winget install --id TheDocumentFoundation.LibreOffice -e  # soffice
+  winget install --id JohnMacFarlane.Pandoc -e        # pandoc
+  winget install --id 7zip.7zip -e                    # 7z
+  winget install --id oschwartz10612.Poppler -e       # pdftoppm
+  winget install --id ArtifexSoftware.Ghostscript -e  # gs
+  ```
+- **Debian / Ubuntu**:
+  ```bash
+  sudo apt install ffmpeg imagemagick libreoffice pandoc p7zip-full poppler-utils ghostscript qpdf
+  ```
+- **macOS (`brew`)**:
+  ```bash
+  brew install ffmpeg imagemagick libreoffice pandoc p7zip poppler ghostscript qpdf
+  ```
+
+Tras instalarlas, **reinicia el servidor Rust** (las herramientas se detectan una sola vez al arrancar). Puedes comprobar cuáles detecta en `/app/api/drive/tools`.
+
+Variables útiles en `backend/.env`:
+- `LP_SERVER_TOOLS=auto|on|off` (por defecto `auto`, activado solo en entorno local).
+- `LP_BIN_DIR` o `LP_BIN_<NOMBRE>` (por ejemplo `LP_BIN_FFMPEG`) si algún ejecutable no está en el `PATH`.
 
 ## Tests
 

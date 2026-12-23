@@ -378,7 +378,6 @@
     paintTimer();
     paintSettings();
     paintStats();
-    paintTimerRow();
   }
 
   function buildPanel() {
@@ -407,7 +406,7 @@
     const panel = document.getElementById('panel-timer');
     if (!panel) return [];
     const sub = panel.querySelector('.pl-sub');
-    return Array.from(panel.children).filter((c) => c !== sub && c !== els.panel && c !== trow);
+    return Array.from(panel.children).filter((c) => c !== sub && c !== els.panel);
   }
   function selectFocus() {
     if (!mountedRoot) return;
@@ -428,7 +427,6 @@
     if (pencil) pencil.hidden = true;
     // Ocultar Cronómetro y Cuenta atrás y desmarcar sus sub-pestañas
     timerSiblings().forEach((c) => { c.hidden = true; });
-    if (trow) trow.hidden = true;
     if (timerPanel) {
       timerPanel.querySelectorAll('.pl-sub button').forEach((b) => {
         b.setAttribute('aria-pressed', b.id === 'sub-focus' ? 'true' : 'false');
@@ -450,41 +448,6 @@
     if (els.panel) els.panel.hidden = true;
   }
 
-  /* ------------------------------ fila del Pomodoro en Temporizadores ------------------------------ */
-  // El Pomodoro también aparece como resumen al pie de Cuenta atrás: estado, tiempo restante,
-  // iniciar/pausar y acceso a su sub-pestaña completa. tools.js no se toca.
-  let trow = null;
-  function injectTimerRow() {
-    const panel = document.getElementById('panel-timer');
-    if (!panel) return false;
-    if (trow && trow.isConnected) return true;
-    const phase = h('span', { class: 'fz-tr-phase' });
-    const time = h('span', { class: 'fz-tr-time', role: 'timer', 'aria-live': 'off' });
-    const act = h('button', { type: 'button', class: 'ghost-btn fz-tr-act' });
-    const open = h('button', { type: 'button', class: 'ghost-btn fz-tr-open', title: t('fz.tab'), 'aria-label': t('fz.tab') }, icon('open_in_new'));
-    act.addEventListener('click', () => { if (run.status === 'running') actPause(); else actStart(); paintTimerRow(); });
-    open.addEventListener('click', () => { selectFocus(); });
-    trow = h('div', { class: 'fz-trow' }, icon('timer'), h('div', { class: 'fz-tr-txt' }, h('strong', { text: t('fz.tab') }), phase), time, act, open);
-    trow._els = { phase, time, act };
-    panel.append(trow);
-    paintTimerRow();
-    return true;
-  }
-  function paintTimerRow() {
-    if (!trow || !trow.isConnected) return;
-    const tm = document.getElementById('panel-timer');
-    const e = trow._els;
-    const ms = remainingMs();
-    const sec = Math.ceil(ms / 1000);
-    e.time.textContent = pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
-    e.phase.textContent = ' · ' + phaseName(run.phase) + (run.phase === 'focus' ? ' (' + t('fz.cycle', run.cycle, prefs.cycles) + ')' : '');
-    e.act.textContent = run.status === 'running' ? t('fz.pause') : (run.status === 'paused' ? t('fz.resume') : t('fz.start'));
-    trow.classList.toggle('is-running', run.status === 'running');
-    // Solo se ve junto a Cuenta atrás (ni en Cronómetro ni dentro del propio Pomodoro)
-    const tmPanel = tm && Array.from(tm.children).find((c) => c !== trow && c !== els.panel && c.querySelector && c.querySelector('.tm-inputs'));
-    trow.hidden = selected || !!(tm && tmPanel && tmPanel.hidden);
-  }
-
   function injectTab() {
     const timerPanel = document.getElementById('panel-timer');
     const subBar = timerPanel && timerPanel.querySelector('.pl-sub');
@@ -502,7 +465,7 @@
     // Al elegir Cronómetro o Cuenta atrás, se oculta Pomodoro antes de que tools.js muestre el suyo
     subBar.querySelectorAll('button').forEach((b) => {
       if (b.id === 'sub-focus') return;
-      b.addEventListener('click', () => { deselectFocus(); setTimeout(paintTimerRow, 0); }, true);
+      b.addEventListener('click', () => { deselectFocus(); }, true);
     });
     // Al cambiar de pestaña principal, también se oculta Pomodoro
     ['clock', 'alarms', 'timer'].forEach((n) => {
@@ -634,8 +597,6 @@
     if (!visible) return;
     if (lang() !== lastLang && els.panel) { lastLang = lang(); dtf.clear(); const tab = document.getElementById('sub-focus'); if (tab) tab.textContent = t('fz.tab'); paintAll(); paintZones(); return; }
     paintZoneTimes();
-    injectTimerRow();
-    paintTimerRow();
   }
 
   function mount(root) {
@@ -645,7 +606,6 @@
     const tryInject = () => {
       const a = injectTab();
       const b = injectZones();
-      injectTimerRow();
       if (a && b) resume();
       return a && b;
     };

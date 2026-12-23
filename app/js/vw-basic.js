@@ -151,11 +151,113 @@
 
   /* ============================== VÍDEO / AUDIO ============================== */
   const MEDIA_MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', ogv: 'video/ogg', mkv: 'video/x-matroska', '3gp': 'video/3gpp', mpg: 'video/mpeg', mpeg: 'video/mpeg', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', adts: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', wav: 'audio/wav' };
+  const fmtPlayerTime = (s) => (isFinite(s) && s >= 0 ? clock(s) : '0:00');
+  function buildPlayerControls(kind, ctx) {
+    const playBtn = h('button', { type: 'button', class: 'lp-btn lp-play', 'aria-label': ctx.T('player.playPause') }, h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'play_arrow' }));
+    const curEl = h('span', { class: 'lp-time lp-current', text: '0:00' });
+    const seekBuf = h('div', { class: 'lp-seek-buf' });
+    const seekFill = h('div', { class: 'lp-seek-fill' });
+    const seek = h('div', { class: 'lp-seek', role: 'slider', tabindex: '0', 'aria-label': ctx.T('player.seek') }, h('div', { class: 'lp-seek-track' }, seekBuf, seekFill));
+    const durEl = h('span', { class: 'lp-time lp-duration', text: '0:00' });
+    const muteBtn = h('button', { type: 'button', class: 'lp-btn lp-mute', 'aria-label': ctx.T('player.mute') }, h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'volume_up' }));
+    const volFill = h('div', { class: 'lp-vol-fill' });
+    const vol = h('div', { class: 'lp-vol', role: 'slider', tabindex: '0', 'aria-label': ctx.T('player.volume') }, h('div', { class: 'lp-vol-track' }, volFill));
+    const fsBtn = kind === 'video' ? h('button', { type: 'button', class: 'lp-btn lp-fs', 'aria-label': ctx.T('player.fullscreen') }, h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'fullscreen' })) : null;
+    return h('div', { class: 'lp-controls' + (kind === 'audio' ? ' lp-controls-audio' : '') }, playBtn, curEl, seek, durEl, muteBtn, vol, fsBtn);
+  }
+  function bindPlayerControls(root, media, stage) {
+    const playBtn = root.querySelector('.lp-play');
+    const muteBtn = root.querySelector('.lp-mute');
+    const fsBtn = root.querySelector('.lp-fs');
+    const seek = root.querySelector('.lp-seek');
+    const seekFill = root.querySelector('.lp-seek-fill');
+    const seekBuf = root.querySelector('.lp-seek-buf');
+    const vol = root.querySelector('.lp-vol');
+    const volFill = root.querySelector('.lp-vol-fill');
+    const curEl = root.querySelector('.lp-current');
+    const durEl = root.querySelector('.lp-duration');
+    const playIcon = playBtn && playBtn.querySelector('.material-symbols-outlined');
+    const muteIcon = muteBtn && muteBtn.querySelector('.material-symbols-outlined');
+    const offs = [];
+    const on = (el, ev, fn, opts) => { if (!el) return; el.addEventListener(ev, fn, opts); offs.push(() => el.removeEventListener(ev, fn, opts)); };
+
+    media.controls = false;
+    media.removeAttribute('controls');
+
+    const markPortrait = () => {
+      if (media.tagName !== 'VIDEO') return;
+      const w = media.videoWidth || 0, hh = media.videoHeight || 0;
+      root.classList.toggle('portrait-video', w > 0 && hh > w);
+    };
+    const syncPlay = () => { if (playIcon) playIcon.textContent = media.paused ? 'play_arrow' : 'pause'; };
+    const syncMute = () => {
+      if (!muteIcon) return;
+      muteIcon.textContent = (media.muted || media.volume === 0) ? 'volume_off' : media.volume < 0.4 ? 'volume_down' : 'volume_up';
+      if (volFill) volFill.style.width = ((media.muted ? 0 : media.volume) * 100) + '%';
+    };
+    const syncTime = () => {
+      if (curEl) curEl.textContent = fmtPlayerTime(media.currentTime);
+      if (durEl) durEl.textContent = fmtPlayerTime(media.duration);
+      if (seekFill) seekFill.style.width = (isFinite(media.duration) && media.duration > 0 ? (media.currentTime / media.duration) * 100 : 0) + '%';
+      if (seekBuf && media.buffered && media.buffered.length && isFinite(media.duration) && media.duration > 0) {
+        try { seekBuf.style.width = ((media.buffered.end(media.buffered.length - 1) / media.duration) * 100) + '%'; } catch (_) { /* noop */ }
+      }
+    };
+    const togglePlay = () => { if (media.paused) media.play().catch(() => {}); else media.pause(); };
+
+    on(playBtn, 'click', togglePlay);
+    if (media.tagName === 'VIDEO') on(stage, 'click', (e) => { if (!e.target.closest('.lp-controls')) togglePlay(); });
+    on(muteBtn, 'click', () => { media.muted = !media.muted; syncMute(); });
+    on(fsBtn, 'click', () => {
+      if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.();
+    });
+
+    const ratioOf = (e, el) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      return r.width > 0 ? Math.min(1, Math.max(0, x / r.width)) : 0;
+    };
+    let seeking = false, voling = false;
+    on(seek, 'pointerdown', (e) => { seeking = true; seek.setPointerCapture?.(e.pointerId); if (isFinite(media.duration)) media.currentTime = ratioOf(e, seek) * media.duration; });
+    on(seek, 'pointermove', (e) => { if (seeking && isFinite(media.duration)) media.currentTime = ratioOf(e, seek) * media.duration; });
+    on(seek, 'pointerup', () => { seeking = false; });
+    on(seek, 'pointercancel', () => { seeking = false; });
+    on(vol, 'pointerdown', (e) => { voling = true; vol.setPointerCapture?.(e.pointerId); media.muted = false; media.volume = ratioOf(e, vol); syncMute(); });
+    on(vol, 'pointermove', (e) => { if (voling) { media.muted = false; media.volume = ratioOf(e, vol); syncMute(); } });
+    on(vol, 'pointerup', () => { voling = false; });
+    on(vol, 'pointercancel', () => { voling = false; });
+
+    on(media, 'loadedmetadata', () => { markPortrait(); syncTime(); });
+    on(media, 'play', syncPlay);
+    on(media, 'pause', syncPlay);
+    on(media, 'timeupdate', syncTime);
+    on(media, 'progress', syncTime);
+    on(media, 'volumechange', syncMute);
+    on(media, 'ended', syncPlay);
+
+    markPortrait(); syncPlay(); syncMute(); syncTime();
+    return () => { offs.forEach((f) => f()); };
+  }
   async function viewMedia(ctx) {
     const kind = ctx.route.kind === 'audio' ? 'audio' : 'video';
-    const root = h('div', { class: 'vw-media ' + kind }); let blobUrl = null; let infoPanel = null;
-    const el = h(kind, { controls: true, preload: 'metadata', playsinline: true, 'aria-label': ctx.file.name });
-    root.append(el);
+    const root = h('div', { class: 'vw-media ' + kind + ' media-viewer media-viewer-' + kind, 'data-player': kind });
+    let blobUrl = null; let infoPanel = null; let unbind = null;
+    const controls = buildPlayerControls(kind, ctx);
+    const makeMedia = () => h(kind, { preload: 'metadata', playsinline: true, 'aria-label': ctx.file.name });
+    const el = makeMedia();
+    let stage;
+    if (kind === 'audio') {
+      stage = h('div', { class: 'audio-stage' },
+        h('div', { class: 'audio-art' }, h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'music_note' })),
+        h('div', { class: 'audio-meta', text: ctx.file.name }),
+        el,
+        controls);
+    } else {
+      stage = h('div', { class: 'video-stage' }, el, controls);
+    }
+    root.append(stage);
+    unbind = bindPlayerControls(root, el, stage);
     const finish = () => { ctx.setBody(root); };
     const probeBtn = pill(ctx.T('vw.media.info'), async () => {
       if (infoPanel) { infoPanel.remove(); infoPanel = null; return; }
@@ -180,13 +282,16 @@
       el.src = ctx.contentUrl(mime ? { as: mime } : {});
       try { await ok; } catch (_) {
         // el navegador no reproduce este códec/contenedor: se pide una versión convertida al servidor (si se puede)
-        const e2 = h(kind, { controls: true, preload: 'metadata', playsinline: true, 'aria-label': ctx.file.name }); root.replaceChild(e2, el);
+        const e2 = makeMedia();
+        if (unbind) unbind();
+        stage.replaceChild(e2, el);
+        unbind = bindPlayerControls(root, e2, stage);
         const again = new Promise((res, rej) => { e2.addEventListener('loadedmetadata', res, { once: true }); e2.addEventListener('error', () => rej(new Error('media')), { once: true }); });
         try { ctx.status(ctx.T('vw.media.converting')); const blob = await ctx.server(kind); blobUrl = toBlobUrl(blob); e2.src = blobUrl; await again; ctx.status(ctx.T('vw.viaServer') + ' · ' + (kind === 'video' && e2.videoWidth ? e2.videoWidth + ' × ' + e2.videoHeight + ' · ' : '') + clock(e2.duration)); }
         catch (e) { throw e.code ? e : Object.assign(new Error(ctx.T('vw.media.cannot')), { code: 'unsupported' }); }
       }
     }
-    return { destroy() { root.querySelectorAll('video,audio').forEach((m) => { try { m.pause(); m.removeAttribute('src'); m.load(); } catch (_) { /* noop */ } }); if (blobUrl) URL.revokeObjectURL(blobUrl); } };
+    return { destroy() { if (unbind) unbind(); root.querySelectorAll('video,audio').forEach((m) => { try { m.pause(); m.removeAttribute('src'); m.load(); } catch (_) { /* noop */ } }); if (blobUrl) URL.revokeObjectURL(blobUrl); } };
   }
   const clock = (s) => (isFinite(s) ? (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, '0') + ':' + String(Math.floor(s) % 60).padStart(2, '0') : '');
   function renderProbe(el, p, ctx) {

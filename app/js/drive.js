@@ -949,8 +949,7 @@
 
 
     /**
-     * Visor nuevo (viewer.js): por ahora abre lo que el visor antiguo no sabe mostrar (imágenes raras, fuentes, certificados, claves
-     * privadas, binarios, medios que solo ffmpeg puede reproducir, pandoc…). Para probarlo con TODO: localStorage.lp_viewer_all = '1'.
+     * Visor nuevo a pantalla completa (viewer.js) para todos los tipos compatibles.
      */
     async function tryNewViewer(file) {
       const FT = window.LPFileTypes;
@@ -959,11 +958,10 @@
       const V = await window.LPExt.load('viewer');
       const route = V._t.pick(info, file);
       if (!V.supports(route.viewer)) return false;
-      let all = false; try { all = localStorage.getItem('lp_viewer_all') === '1'; } catch (_) { /* sin almacenamiento */ }
-      const onlyNew = ['imgdecode', 'font', 'cert', 'secret', 'hex', 'srvhtml'].includes(route.viewer) || (route.viewer === 'media' && /^server:/.test(info.prev));
-      if (!all && !onlyNew) return false;
-      const files = (state.driveFiles || []).filter((f) => f.type !== 'folder');
-      V.open({ files, index: files.findIndex((f) => f.id === file.id), helpers: {} });
+      const list = (state.driveFiles || []).filter((f) => f.type !== 'folder');
+      const idx = list.findIndex((f) => f.id === file.id);
+      const files = idx >= 0 ? list : [file];
+      V.open({ files, index: idx >= 0 ? idx : 0, helpers: {} });
       return true;
     }
     function openInAppPreview(file) {
