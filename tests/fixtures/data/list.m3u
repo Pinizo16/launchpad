@@ -1,0 +1,6 @@
+#EXTM3U
+#EXTINF:123,Artista - Canción
+musica/a.mp3
+#EXTINF:-1,Radio
+http://radio.test/stream
+sin_info.ogg

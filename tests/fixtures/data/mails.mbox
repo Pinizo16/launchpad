@@ -1,0 +1,42 @@
+From MAILER-DAEMON Sat Dec 19 14:48:53 2026
+From: u0@ex.com
+To: v@ex.com
+Subject: Mensaje 0 =?utf-8?q?=C3=B1?=
+Date: Fri, 18 Dec 2026 10:00:00 +0100
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Cuerpo del mensaje 0
+
+>From aquí no es separador
+Fin
+
+From MAILER-DAEMON Sat Dec 19 14:48:53 2026
+From: u1@ex.com
+To: v@ex.com
+Subject: Mensaje 1 =?utf-8?q?=C3=B1?=
+Date: Fri, 18 Dec 2026 10:01:00 +0100
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Cuerpo del mensaje 1
+
+>From aquí no es separador
+Fin
+
+From MAILER-DAEMON Sat Dec 19 14:48:53 2026
+From: u2@ex.com
+To: v@ex.com
+Subject: Mensaje 2 =?utf-8?q?=C3=B1?=
+Date: Fri, 18 Dec 2026 10:02:00 +0100
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Cuerpo del mensaje 2
+
+>From aquí no es separador
+Fin
+

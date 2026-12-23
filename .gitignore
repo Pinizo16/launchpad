@@ -1,0 +1,30 @@
+# Secretos y configuración real (nunca al repo)
+private/
+.env
+.env.*
+!.env.example
+*.secret
+
+# Datos de usuarios y copias de seguridad de la migración (contienen datos personales y tokens)
+/data/
+/backups/
+
+# Dependencias y builds
+node_modules/
+vendor/
+!app/vendor/
+!scripts/vendor/
+backend/target/
+
+# Logs y temporales
+*.log
+*.tmp
+*.sqlite
+*.db
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+scripts/vendor/node_modules/

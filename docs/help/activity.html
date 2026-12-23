@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Actividad — Launchpad" data-title-en="Help — Activity — Launchpad">Ayuda — Actividad — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+      <a href="news.html" data-i18n-es>Noticias</a><a href="news.html" data-i18n-en>News</a>
+      <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" class="active" data-i18n-es>Actividad</a><a href="activity.html" class="active" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Actividad</h1>
+    <h1 data-i18n-en>Activity</h1>
+<div data-i18n-es>
+
+<p class="lead">La pestaña <strong>Actividad</strong> te enseña cuánto usas el panel: seis contadores y el historial de los últimos enlaces abiertos. Viene <strong>desactivada</strong> por defecto: actívala en Ajustes → Pestañas de la barra lateral. Con la letra <kbd>I</kbd> (configurable) vas directo a ella.</p>
+<nav class="toc" aria-label="Índice"><a href="#resumen">Contadores</a><a href="#historial">Historial reciente</a><a href="#datos">Qué se guarda y límites</a><a href="#ia">Relación con la IA</a><a href="#privacidad">Privacidad y borrado</a><a href="#faq">Preguntas frecuentes</a></nav>
+
+<h2 id="resumen">Contadores</h2>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Tarjeta</th><th>Qué cuenta</th></tr></thead>
+  <tbody>
+    <tr><td>Clics totales</td><td>Suma de todas las veces que abriste un enlace desde Launchpad (atajos, fijadas, recientes, grupos).</td></tr>
+    <tr><td>Enlaces usados</td><td>Cuántas URL distintas abriste al menos una vez.</td></tr>
+    <tr><td>Fijados</td><td>Atajos con chincheta.</td></tr>
+    <tr><td>Grupos</td><td>Grupos de pestañas que tienes creados.</td></tr>
+    <tr><td>En carpeta Drive</td><td>Elementos de la carpeta de Drive cargada ahora en la pestaña Archivos (no es el total de tu Drive).</td></tr>
+    <tr><td>Historial</td><td>Entradas guardadas en el historial (cada apertura es una entrada).</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="historial">Historial reciente</h2>
+<ul>
+  <li>Lista cronológica (la más reciente primero) de los <strong>40</strong> últimos enlaces abiertos, cada uno con su icono, nombre y fecha.</li>
+  <li>Un clic sobre una entrada vuelve a abrir el enlace en una pestaña nueva.</li>
+  <li>Si aún no abriste nada verás «Sin historial todavía. Los atajos que abras aparecerán aquí».</li>
+  <li>Las búsquedas web <strong>no</strong> aparecen aquí: se guardan aparte, solo para sugerencias y recomendaciones.</li>
+</ul>
+
+<h2 id="datos">Qué se guarda y límites</h2>
+<div class="limits">
+  <div><b>100</b><span>aperturas en el historial (por defecto; hasta 500)</span></div>
+  <div><b>500</b><span>enlaces con contador de uso</span></div>
+  <div><b>2 000</b><span>búsquedas guardadas</span></div>
+  <div><b>40</b><span>aperturas recordadas por grupo</span></div>
+</div>
+<ul>
+  <li>Al superar el límite del historial se descartan las entradas más antiguas.</li>
+  <li>Si superas los 500 enlaces con contador, se conservan los más usados (y, a igualdad, los usados más recientemente).</li>
+  <li>El contador sube al instante en pantalla y se envía al servidor en segundo plano; no se pierde aunque el clic abra la misma pestaña.</li>
+  <li>Todo vive en tu cuenta del servidor, no en el navegador, así que es el mismo en todos tus dispositivos.</li>
+</ul>
+
+<h2 id="ia">Relación con la IA del panel</h2>
+<p>Si activaste <em>Recomendaciones de cambios por IA</em>, el uso (clics, grupos abiertos, búsquedas y atajos que abres juntos) es el material con el que la IA propone cambios: añadir o quitar atajos, renombrar o reordenar secciones, ajustar grupos o iconos. Se ejecuta como mucho cada 7 días, propone hasta 10 cambios y no aplica ninguno sin tu aceptación. Los cambios que rechazas no se vuelven a proponer durante 60 días. Los detalles de qué proveedor se usa están en la <a href="settings.html#ia">ayuda de Ajustes</a>.</p>
+
+<h2 id="privacidad">Privacidad y borrado</h2>
+<ul>
+  <li>El historial y los contadores son solo tuyos; no se comparten con otros usuarios.</li>
+  <li>Para vaciarlos usa Ajustes → <strong>Borrar datos del panel</strong> (pide doble confirmación). Borra también secciones, atajos y grupos y no elimina tu cuenta de Google ni archivos de Drive.</li>
+  <li>Más detalle en la <a href="../privacy.html">política de privacidad</a>.</li>
+</ul>
+
+<h2 id="faq">Preguntas frecuentes</h2>
+<div class="faq">
+<details><summary>No veo la pestaña Actividad</summary><p>Está desactivada por defecto. Actívala en Ajustes → Pestañas de la barra lateral.</p></details>
+<details><summary>Los números no coinciden con lo que esperaba</summary><p>Solo cuentan los enlaces abiertos <em>desde Launchpad</em>. Los que abres escribiendo la URL en el navegador no se registran. «En carpeta Drive» depende de la carpeta que tengas abierta.</p></details>
+<details><summary>¿Puedo desactivar el registro?</summary><p>No hay un interruptor aparte: el contador es la base de «Más usadas». Puedes ocultar ese desplegable y borrar los datos cuando quieras.</p></details>
+</div>
+
+</div>
+<div data-i18n-en>
+
+<p class="lead">The <strong>Activity</strong> tab shows how much you use the panel: six counters and a history of the latest links you opened. It is <strong>off</strong> by default: turn it on in Settings → Sidebar tabs. The <kbd>I</kbd> key (configurable) jumps straight to it.</p>
+<nav class="toc" aria-label="Índice"><a href="#resumen">Counters</a><a href="#historial">Recent history</a><a href="#datos">What is stored and limits</a><a href="#ia">Relation to the AI</a><a href="#privacidad">Privacy and deletion</a><a href="#faq">FAQ</a></nav>
+
+<h2 id="resumen">Counters</h2>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Card</th><th>What it counts</th></tr></thead>
+  <tbody>
+    <tr><td>Total clicks</td><td>Sum of every time you opened a link from Launchpad (shortcuts, pinned, recent, groups).</td></tr>
+    <tr><td>Links used</td><td>How many different URLs you opened at least once.</td></tr>
+    <tr><td>Pinned</td><td>Shortcuts with a pin.</td></tr>
+    <tr><td>Groups</td><td>Tab groups you have created.</td></tr>
+    <tr><td>In Drive folder</td><td>Items in the Drive folder currently loaded in the Files tab (not your whole Drive).</td></tr>
+    <tr><td>History</td><td>Entries stored in the history (each opening is one entry).</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="historial">Recent history</h2>
+<ul>
+  <li>Chronological list (most recent first) of the last <strong>40</strong> links opened, each with its icon, name and date.</li>
+  <li>Clicking an entry opens the link again in a new tab.</li>
+  <li>If you haven’t opened anything yet you’ll see “No history yet. Shortcuts you open will appear here”.</li>
+  <li>Web searches do <strong>not</strong> appear here: they are stored separately, only for suggestions and recommendations.</li>
+</ul>
+
+<h2 id="datos">What is stored and limits</h2>
+<div class="limits">
+  <div><b>100</b><span>openings in history (default; up to 500)</span></div>
+  <div><b>500</b><span>links with a usage counter</span></div>
+  <div><b>2,000</b><span>stored searches</span></div>
+  <div><b>40</b><span>openings remembered per group</span></div>
+</div>
+<ul>
+  <li>When the history limit is exceeded the oldest entries are dropped.</li>
+  <li>Past 500 links with a counter, the most used are kept (and, on ties, the most recently used).</li>
+  <li>The counter rises instantly on screen and is sent to the server in the background; it isn’t lost even if the click opens the same tab.</li>
+  <li>Everything lives in your server account, not in the browser, so it is the same on all your devices.</li>
+</ul>
+
+<h2 id="ia">Relation to the panel’s AI</h2>
+<p>If you enabled <em>AI change recommendations</em>, usage (clicks, groups opened, searches and shortcuts you open together) is the material the AI uses to propose changes: adding or removing shortcuts, renaming or reordering sections, adjusting groups or icons. It runs at most every 7 days, proposes up to 10 changes and applies none without your acceptance. Changes you reject are not proposed again for 60 days. Which provider is used is explained in the <a href="settings.html#ia">Settings help</a>.</p>
+
+<h2 id="privacidad">Privacy and deletion</h2>
+<ul>
+  <li>History and counters are yours alone; they are not shared with other users.</li>
+  <li>To clear them use Settings → <strong>Delete panel data</strong> (asks twice). It also deletes sections, shortcuts and groups and does not remove your Google account or Drive files.</li>
+  <li>More detail in the <a href="../privacy.html">privacy policy</a>.</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+<details><summary>I can’t see the Activity tab</summary><p>It is off by default. Turn it on in Settings → Sidebar tabs.</p></details>
+<details><summary>The numbers don’t match what I expected</summary><p>Only links opened <em>from Launchpad</em> count. Links you open by typing the URL in the browser aren’t recorded. “In Drive folder” depends on the folder you have open.</p></details>
+<details><summary>Can I turn logging off?</summary><p>There is no separate switch: the counter is the basis of “Most used”. You can hide that dropdown and delete the data whenever you want.</p></details>
+</div>
+
+</div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

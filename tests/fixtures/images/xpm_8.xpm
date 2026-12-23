@@ -1,0 +1,37 @@
+/* XPM */
+static const char *xpm_8[] = {
+/* columns rows colors chars-per-pixel */
+"37 23 8 1 ",
+"  c #E06702BC2002",
+". c #A092017F5F04",
+"X c #CC0B1161434E",
+"o c #602B0166A008",
+"O c #1FB002ADE0CC",
+"+ c #417B0EA7C8C8",
+"@ c #F198E37FF1D2",
+"# c #8F1A1D468DF2",
+/* pixels */
+"@X                   XX@@@@@@@@@@@@@@",
+"@                             XX@@@@@",
+"@                                    ",
+"@XXXXXXX                             ",
+"@XXXXXXXXXXXXXXX                     ",
+"@.......XXXXXXXXXXXXXXX  X           ",
+"#...............XXXXXXXXXXXXXX   X   ",
+"#.......................XX.XXXXXXXXXX",
+"#................................XXXX",
+"##...................................",
+"ooooooooo#oo#........................",
+"oooooooooooooooooo##....#............",
+"oooooooooooooooooooooooo##....#......",
+"+ooooooooooooooooooooooooooooooooo###",
+"++++++++oooooooooooooooooooooooooooo#",
+"++++++++++++++oooooooooooooooooooooo#",
+"OOOOOO+++++++++++++++++ooooooooooooo#",
+"OOOOOOOOOO+OOOOO+++++++++++++o++oooo@",
+"OOOOOOOOOOOOOOOOOOOOOO++++++++++++++@",
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOO+++++++@",
+"OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO@",
+"@@@@@++OOOOOOOOOOOOOOOOOOOOOOOOOOOO+@",
+"@@@@@@@@@@@@@@+OOOOOOOOOOOOOOOOOOOO+@"
+};

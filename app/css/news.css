@@ -1,0 +1,143 @@
+/* Launchpad — Noticias (barra de Inicio + pestaña). Se carga bajo demanda junto con js/news.js.
+   Usa las variables de tema de styles.css, así que sirve para tema claro y oscuro. */
+
+/* ===== Barra de Inicio ===== */
+.news-strip { margin: 0 0 22px; }
+.news-strip[hidden] { display: none; }
+.news-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.news-strip-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+.news-strip-actions { display: flex; align-items: center; gap: 2px; }
+.news-link {
+  background: none; border: 0; padding: 6px 8px; border-radius: var(--radius-sm);
+  color: var(--accent); font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+}
+.news-link:hover { text-decoration: underline; }
+.news-link:focus-visible, .news-icon-btn:focus-visible, .news-chip:focus-visible, .news-seg button:focus-visible,
+.news-menu button:focus-visible, .news-menu-btn:focus-visible, .news-undo-btn:focus-visible, .news-title:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.news-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0;
+  background: none; border: 0; border-radius: var(--radius-sm); color: var(--text-muted); cursor: pointer;
+}
+.news-icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+.news-icon-btn .material-symbols-outlined { font-size: 20px; }
+.news-icon-btn.is-spin .material-symbols-outlined { animation: news-spin 0.9s linear infinite; }
+
+.news-strip-row {
+  display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+}
+.news-strip-row .news-card { flex: 0 0 clamp(220px, 23%, 300px); scroll-snap-align: start; }
+
+/* ===== Tarjeta ===== */
+.news-card {
+  position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  cursor: pointer; transition: border-color var(--transition), background var(--transition), opacity var(--transition);
+}
+.news-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); background: var(--bg-hover); }
+.news-card[hidden] { display: none; }
+.news-card.is-read { opacity: 0.62; }
+.news-title {
+  color: var(--text); font-weight: 600; font-size: 0.92rem; line-height: 1.3; text-decoration: none; padding-right: 26px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.news-desc {
+  margin: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.4;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.news-meta { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: auto; padding-top: 2px; color: var(--text-muted); font-size: 0.75rem; }
+.news-fav { flex: none; width: 16px; height: 16px; border-radius: 4px; }
+.news-src { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.news-dot { flex: none; }
+.news-time { flex: none; white-space: nowrap; }
+.news-liked { flex: none; margin-left: auto; font-size: 15px; color: var(--accent); }
+.news-menu-btn {
+  position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--text-muted); cursor: pointer;
+}
+.news-menu-btn:hover, .news-menu-btn[aria-expanded="true"] { background: var(--bg-hover); color: var(--text); }
+.news-menu-btn .material-symbols-outlined { font-size: 20px; }
+
+.news-card.is-feature { padding: 20px 22px; gap: 10px; margin-bottom: 14px; }
+.news-card.is-feature .news-title { font-size: 1.4rem; line-height: 1.25; -webkit-line-clamp: 3; line-clamp: 3; padding-right: 34px; }
+.news-card.is-feature .news-desc { font-size: 0.95rem; -webkit-line-clamp: 3; line-clamp: 3; }
+.news-card.is-feature .news-meta { font-size: 0.8rem; }
+
+.is-compact .news-card { padding: 8px 11px; gap: 4px; }
+.is-compact .news-card.is-feature { padding: 14px 16px; }
+.is-compact .news-desc { -webkit-line-clamp: 1; line-clamp: 1; }
+.is-compact .news-grid { gap: 8px; }
+
+/* ===== Pestaña ===== */
+.news-view { max-width: 980px; margin: 0 auto; }
+.news-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.news-h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.news-head-actions { display: flex; align-items: center; gap: 6px; }
+.news-seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; }
+.news-seg button {
+  padding: 6px 14px; background: none; border: 0; border-radius: 999px; color: var(--text-muted); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.news-seg button.is-on { background: var(--accent); color: #fff; }
+.news-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; margin-bottom: 4px; scrollbar-width: thin; }
+.news-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 999px; color: var(--text); font: inherit; font-size: 0.83rem; cursor: pointer;
+}
+.news-chip:hover { background: var(--bg-hover); }
+.news-chip.is-on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--accent); }
+.news-chip-n { color: var(--text-dim); font-size: 0.72rem; }
+.news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.news-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0 8px; }
+.news-updated { margin: 0; color: var(--text-dim); font-size: 0.78rem; }
+.news-more { min-width: 160px; }
+.news-cfg-src span { min-width: 0; }
+.news-cfg-blocked { display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 720px) {
+  .news-grid { grid-template-columns: minmax(0, 1fr); }
+  .news-card.is-feature .news-title { font-size: 1.2rem; }
+  .news-strip-row .news-card { flex-basis: 78%; }
+  .news-head-actions { width: 100%; justify-content: space-between; }
+}
+
+/* ===== Estados ===== */
+.news-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 12px; text-align: center; color: var(--text-muted); }
+.news-empty-t { margin: 0; font-weight: 600; color: var(--text); }
+.news-empty-h { margin: 0 0 6px; font-size: 0.85rem; }
+.news-loader { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 26px 12px; color: var(--text-muted); font-size: 0.9rem; }
+.news-loader-mark { display: inline-flex; width: 34px; height: 34px; color: var(--text); }
+.news-loader-mark svg { width: 100%; height: 100%; fill: currentColor; }
+.news-loader-mark path { opacity: 0.4; animation: news-pulse 1.5s ease-in-out infinite; transform-origin: 32px 30px; }
+.news-loader-mark circle { animation: news-beat 1.5s ease-in-out infinite; transform-origin: 32px 44px; }
+
+/* ===== Menú de tres puntos ===== */
+.news-menu {
+  position: fixed; z-index: 210; min-width: 210px; max-width: calc(100vw - 16px); padding: 6px;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.news-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; background: none; border: 0;
+  border-radius: var(--radius-sm); color: var(--text); font: inherit; font-size: 0.88rem; text-align: left; cursor: pointer;
+}
+.news-menu button:hover, .news-menu button:focus-visible { background: var(--bg-hover); }
+.news-menu button.is-danger { color: var(--danger); }
+.news-menu .material-symbols-outlined { font-size: 19px; }
+
+/* ===== Aviso con «Deshacer» ===== */
+.toast.news-undo { display: flex; align-items: center; gap: 14px; }
+.news-undo-btn { background: none; border: 0; padding: 4px 6px; border-radius: 6px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.news-undo-btn:hover { text-decoration: underline; }
+
+@keyframes news-spin { to { transform: rotate(360deg); } }
+@keyframes news-pulse { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.9; } }
+@keyframes news-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+/* Sin animaciones si el usuario lo pide (ajuste de la app o del sistema) */
+.reduce-motion .news-loader-mark path, .reduce-motion .news-loader-mark circle, .reduce-motion .news-icon-btn.is-spin .material-symbols-outlined { animation: none; }
+.reduce-motion .news-card { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .news-loader-mark path, .news-loader-mark circle, .news-icon-btn.is-spin .material-symbols-outlined { animation: none; }
+  .news-card { transition: none; }
+}

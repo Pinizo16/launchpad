@@ -1,0 +1,298 @@
+[
+  {
+    "lib": "pdfjs",
+    "npm": "pdfjs-dist",
+    "version": "6.5.438",
+    "license": "Apache-2.0",
+    "why": "Vista previa de PDF (build legacy: polyfills para navegadores algo antiguos)",
+    "files": [
+      {
+        "file": "pdfjs/pdf.min.mjs",
+        "bytes": 537769,
+        "sha256": "522ad2c83bc8a001"
+      },
+      {
+        "file": "pdfjs/pdf.worker.min.mjs",
+        "bytes": 1327591,
+        "sha256": "b4c8353ded0d88d2"
+      },
+      {
+        "file": "pdfjs/LICENSE",
+        "bytes": 10174,
+        "sha256": "0d542e0c8804e39a"
+      }
+    ]
+  },
+  {
+    "lib": "mammoth",
+    "npm": "mammoth",
+    "version": "1.13.1",
+    "license": "BSD-2-Clause",
+    "why": "Vista previa de .docx",
+    "files": [
+      {
+        "file": "mammoth/mammoth.browser.min.js",
+        "bytes": 405200,
+        "sha256": "766d130ab1feed41"
+      },
+      {
+        "file": "mammoth/LICENSE",
+        "bytes": 1307,
+        "sha256": "6663bbd049205d38"
+      }
+    ]
+  },
+  {
+    "lib": "xlsx",
+    "npm": "xlsx (SheetJS CE)",
+    "version": "0.18.5",
+    "license": "Apache-2.0",
+    "why": "Hojas de cálculo: xlsx, xls, ods…",
+    "files": [
+      {
+        "file": "xlsx/xlsx.full.min.js",
+        "bytes": 881727,
+        "sha256": "c9506197caf809a0"
+      },
+      {
+        "file": "xlsx/LICENSE",
+        "bytes": 11355,
+        "sha256": "4d2a38ac35cda06a"
+      }
+    ]
+  },
+  {
+    "lib": "sqljs",
+    "npm": "sql.js",
+    "version": "1.17.0",
+    "license": "MIT",
+    "why": "Bases SQLite en el navegador (visor y consola SQL)",
+    "files": [
+      {
+        "file": "sqljs/sql-wasm.js",
+        "bytes": 63692,
+        "sha256": "d6a9cc234ef1104c"
+      },
+      {
+        "file": "sqljs/sql-wasm.wasm",
+        "bytes": 688280,
+        "sha256": "6918fd54c1192011"
+      },
+      {
+        "file": "sqljs/LICENSE",
+        "bytes": 2199,
+        "sha256": "60a3f6e4d7b29b43"
+      }
+    ]
+  },
+  {
+    "lib": "lua",
+    "npm": "fengari-web",
+    "version": "0.1.4",
+    "license": "MIT",
+    "why": "Intérprete de Lua",
+    "files": [
+      {
+        "file": "lua/fengari-web.js",
+        "bytes": 219632,
+        "sha256": "fbea0ee4b2e38840"
+      },
+      {
+        "file": "lua/LICENSE",
+        "bytes": 1109,
+        "sha256": "11190e704dc56315"
+      }
+    ]
+  },
+  {
+    "lib": "highlight",
+    "npm": "@highlightjs/cdn-assets",
+    "version": "11.13.0",
+    "license": "BSD-3-Clause",
+    "why": "Resaltado de sintaxis por lenguaje",
+    "files": [
+      {
+        "file": "highlight/highlight.min.js",
+        "bytes": 137589,
+        "sha256": "06304a5de1d3fa5b"
+      },
+      {
+        "file": "highlight/languages/dart.min.js",
+        "bytes": 2625,
+        "sha256": "7c0634519ba4d971"
+      },
+      {
+        "file": "highlight/languages/dockerfile.min.js",
+        "bytes": 521,
+        "sha256": "e2af44319295bb96"
+      },
+      {
+        "file": "highlight/languages/elixir.min.js",
+        "bytes": 2563,
+        "sha256": "a9a2c4d12a7f8cae"
+      },
+      {
+        "file": "highlight/languages/erlang.min.js",
+        "bytes": 2618,
+        "sha256": "5b67e26583e6a579"
+      },
+      {
+        "file": "highlight/languages/fortran.min.js",
+        "bytes": 5829,
+        "sha256": "7471847220832872"
+      },
+      {
+        "file": "highlight/languages/gradle.min.js",
+        "bytes": 1936,
+        "sha256": "0cde30cefeaeaa7f"
+      },
+      {
+        "file": "highlight/languages/groovy.min.js",
+        "bytes": 2151,
+        "sha256": "d223aece30cd3f3d"
+      },
+      {
+        "file": "highlight/languages/haskell.min.js",
+        "bytes": 2271,
+        "sha256": "d06fd87900cac9c4"
+      },
+      {
+        "file": "highlight/languages/julia.min.js",
+        "bytes": 4081,
+        "sha256": "b3f5c107d99c4def"
+      },
+      {
+        "file": "highlight/languages/clojure.min.js",
+        "bytes": 4189,
+        "sha256": "89448ece30466e79"
+      },
+      {
+        "file": "highlight/languages/coffeescript.min.js",
+        "bytes": 3101,
+        "sha256": "58ced1d735cdab58"
+      },
+      {
+        "file": "highlight/languages/cmake.min.js",
+        "bytes": 2593,
+        "sha256": "8cb163119e2ff59d"
+      },
+      {
+        "file": "highlight/languages/nim.min.js",
+        "bytes": 1768,
+        "sha256": "5be4cebeee8f6c96"
+      },
+      {
+        "file": "highlight/languages/ocaml.min.js",
+        "bytes": 1331,
+        "sha256": "086330837d220744"
+      },
+      {
+        "file": "highlight/languages/powershell.min.js",
+        "bytes": 4659,
+        "sha256": "9cbc247af8062287"
+      },
+      {
+        "file": "highlight/languages/protobuf.min.js",
+        "bytes": 785,
+        "sha256": "814917e927e998f0"
+      },
+      {
+        "file": "highlight/languages/scala.min.js",
+        "bytes": 2155,
+        "sha256": "c7ebf4cb09cedb7e"
+      },
+      {
+        "file": "highlight/languages/verilog.min.js",
+        "bytes": 6110,
+        "sha256": "8004d0cf045bf0e0"
+      },
+      {
+        "file": "highlight/languages/vhdl.min.js",
+        "bytes": 2052,
+        "sha256": "17659ea7ad475a5d"
+      },
+      {
+        "file": "highlight/languages/vbscript.min.js",
+        "bytes": 1950,
+        "sha256": "91215e538a37eba2"
+      },
+      {
+        "file": "highlight/languages/nix.min.js",
+        "bytes": 3478,
+        "sha256": "d8272de677f06de6"
+      },
+      {
+        "file": "highlight/languages/asciidoc.min.js",
+        "bytes": 2506,
+        "sha256": "0a8f541aff31ad8a"
+      },
+      {
+        "file": "highlight/languages/latex.min.js",
+        "bytes": 3476,
+        "sha256": "c0441b3ef82ccc87"
+      },
+      {
+        "file": "highlight/languages/properties.min.js",
+        "bytes": 638,
+        "sha256": "9d1434ded1cb9558"
+      },
+      {
+        "file": "highlight/languages/nginx.min.js",
+        "bytes": 1622,
+        "sha256": "87df3032ae5175ce"
+      },
+      {
+        "file": "highlight/languages/x86asm.min.js",
+        "bytes": 19127,
+        "sha256": "ed1e5dfb5899660c"
+      },
+      {
+        "file": "highlight/LICENSE",
+        "bytes": 1514,
+        "sha256": "6c081431591d9df6"
+      }
+    ]
+  },
+  {
+    "lib": "bundles/three",
+    "npm": "three@0.187.0 (MIT)",
+    "version": "—",
+    "license": "MIT",
+    "why": "Visor 3D (gltf, glb, obj, stl, ply, dae, x3d)",
+    "files": [
+      {
+        "file": "bundles/three-viewer.js",
+        "bytes": 890678,
+        "sha256": "86c19ed7436815fb"
+      }
+    ]
+  },
+  {
+    "lib": "bundles/data",
+    "npm": "js-yaml@5.6.0 (MIT), smol-toml@1.9.1 (BSD-3-Clause), hyparquet@1.35.2 (MIT), hyparquet-compressors@1.1.5 (MIT), utif@3.1.0 (MIT)",
+    "version": "—",
+    "license": "MIT / BSD-3-Clause",
+    "why": "YAML, TOML, Parquet y TIFF",
+    "files": [
+      {
+        "file": "bundles/data-parsers.js",
+        "bytes": 322581,
+        "sha256": "673516900d4f0c0f"
+      }
+    ]
+  },
+  {
+    "lib": "bundles/sucrase",
+    "npm": "sucrase@3.35.1 (MIT)",
+    "version": "—",
+    "license": "MIT",
+    "why": "TypeScript/JSX en el intérprete",
+    "files": [
+      {
+        "file": "bundles/sucrase.js",
+        "bytes": 206120,
+        "sha256": "875254a85dbb4c7d"
+      }
+    ]
+  }
+]

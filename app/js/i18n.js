@@ -1,0 +1,73 @@
+/**
+ * Launchpad — i18n (español / inglés).
+ * Los textos viven en app/i18n/es.json y app/i18n/en.json (claves planas con prefijos:
+ * "nav.*", "settings.*", "ai.*" para el chat de IA, "tools.*" para calculadora/reloj, etc.).
+ *
+ *   LPI18n.t('clave', arg0, arg1…)   → texto con {0}, {1}… sustituidos
+ *   LPI18n.setPref('auto'|'es'|'en') → 'auto' usa el idioma del navegador
+ *   LPI18n.getLang()                 → 'es' | 'en' (idioma efectivo)
+ *   LPI18n.apply(root)               → traduce data-i18n, data-i18n-placeholder, data-i18n-title, data-i18n-aria
+ *   LPI18n.ready                     → Promise: diccionarios cargados
+ */
+(function () {
+  'use strict';
+  // Fijadas / Más usadas: se aplican antes de pintar para que no parpadeen (la CSP no permite scripts inline)
+  try {
+    if (localStorage.getItem('lp_hide_pinned') === '1') document.documentElement.classList.add('hide-pinned');
+    if (localStorage.getItem('lp_hide_most_used') === '1') document.documentElement.classList.add('hide-most-used');
+  } catch (_) { /* sin almacenamiento */ }
+  const LS = 'lp_lang';
+  const dict = { es: {}, en: {} };
+  let pref = 'auto';
+  try { const v = localStorage.getItem(LS); if (v === 'es' || v === 'en' || v === 'auto') pref = v; } catch (_) { /* noop */ }
+
+  function detect() {
+    const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+    return /^en/i.test(l) ? 'en' : 'es';
+  }
+  function getLang() { return pref === 'es' || pref === 'en' ? pref : detect(); }
+  function setPref(p) {
+    pref = p === 'es' || p === 'en' ? p : 'auto';
+    try { localStorage.setItem(LS, pref); } catch (_) { /* noop */ }
+    document.documentElement.lang = getLang();
+  }
+  function fmt(s, args) {
+    for (let i = 0; i < args.length; i++) s = s.split('{' + i + '}').join(args[i]);
+    return s;
+  }
+  function tIn(lang, key) {
+    const d = dict[lang] || {};
+    if (d[key] != null) return d[key];
+    return dict.es[key] != null ? dict.es[key] : key;
+  }
+  function t(key) {
+    const a = []; for (let i = 1; i < arguments.length; i++) a.push(arguments[i]);
+    return fmt(tIn(getLang(), key), a);
+  }
+  function has(key) { return dict.es[key] != null || dict.en[key] != null; }
+  function add(lang, obj) { dict[lang] = Object.assign(dict[lang] || {}, obj); }
+
+  function setText(el, text) {
+    if (!el.children.length) { el.textContent = text; return; }
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = text + ' '; return; }
+    }
+  }
+  function apply(root) {
+    root = root || document;
+    root.querySelectorAll('[data-i18n]').forEach((el) => setText(el, t(el.getAttribute('data-i18n'))));
+    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))));
+    root.querySelectorAll('[data-i18n-title]').forEach((el) => el.setAttribute('title', t(el.getAttribute('data-i18n-title'))));
+    root.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))));
+  }
+
+  const appSrc = document.querySelector('script[src*="js/i18n.js"]');
+  const v = appSrc ? (appSrc.src.split('?')[1] || '') : '';
+  const load = (lang) => fetch('i18n/' + lang + '.json' + (v ? '?' + v : ''), { credentials: 'same-origin' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((o) => add(lang, o))
+    .catch((e) => console.error('i18n: no se pudo cargar ' + lang, e));
+  const ready = Promise.all([load('es'), load('en')]).then(() => { document.documentElement.lang = getLang(); apply(document); });
+
+  window.LPI18n = { t, tIn, has, add, apply, setPref, getLang, detect, ready, pref: () => pref };
+})();

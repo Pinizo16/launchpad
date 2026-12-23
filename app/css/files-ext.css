@@ -1,0 +1,73 @@
+/* Launchpad — Archivos (bloque C): pestañas, desplegable de filtros, papelera y «Compartir enlace». Carga ext.js junto a files-ext.js. */
+/* Los elementos con display propio ignoran el atributo hidden: se fuerza aquí */
+.fx-bar[hidden], .fx-pop[hidden], .fx-trash-actions[hidden], .fx-more[hidden], .fx-badge[hidden], .fx-error[hidden], .fx-more button[hidden] { display: none !important; }
+
+#view-files .view-header { position: relative; }
+
+/* Pestañas + acciones de la papelera */
+.fx-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.fx-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; }
+.fx-tab { border: none; background: transparent; color: var(--text-muted); font: inherit; font-weight: 500; padding: 7px 16px; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s; }
+.fx-tab:hover { background: var(--bg-hover); color: var(--text); }
+.fx-tab.active, .fx-tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+.fx-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fx-trash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fx-trash-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.fx-trash-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Botón Filtros (dentro de la barra de herramientas existente) */
+#fxFilterBtn { display: inline-flex; align-items: center; gap: 6px; }
+.fx-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 600; display: inline-grid; place-content: center; }
+
+/* Desplegable de filtros */
+.fx-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: min(440px, calc(100vw - 32px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.fx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: .8rem; font-weight: 500; color: var(--text-muted); }
+.fx-field select, .fx-size select { width: 100%; box-sizing: border-box; font-size: .9rem; }
+.fx-input { width: 100%; box-sizing: border-box; min-width: 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+.fx-input::placeholder { color: var(--text-muted); opacity: .75; }
+.fx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+body.theme-dark .fx-input[type="date"] { color-scheme: dark; }
+body.theme-light .fx-input[type="date"] { color-scheme: light; }
+.fx-size { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+.fx-size select { width: auto; }
+.fx-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.fx-error { margin: 0; color: var(--danger); font-size: .85rem; }
+.fx-error-cell { color: var(--danger); }
+.fx-muted { margin: 0; color: var(--text-muted); font-size: .85rem; }
+
+/* Paginación de resultados */
+.fx-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; }
+.fx-skipped { color: var(--text-muted); font-size: .82rem; }
+
+/* Acciones de fila */
+.file-actions .fx-act.danger:hover, .file-actions .fx-share-btn:hover { color: var(--accent); }
+.file-actions .fx-act.danger:hover { color: var(--danger); }
+
+/* En las vistas propias se ocultan los controles que solo valen dentro de una carpeta */
+#view-files.fx-alt #newFolderBtn, #view-files.fx-alt #uploadBtn, #view-files.fx-alt #filesSort,
+#view-files.fx-alt #dropZone, #view-files.fx-alt #filesSelectionBar { display: none !important; }
+#view-files.fx-v-trash #filesSearch, #view-files.fx-v-trash #fxFilterBtn { display: none !important; }
+
+/* Compartir enlace */
+.fx-share-file { margin: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-levels { display: flex; flex-direction: column; gap: 8px; }
+.fx-level { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
+.fx-level:hover { background: var(--bg-hover); }
+.fx-level.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.fx-level.disabled { opacity: .55; cursor: not-allowed; }
+.fx-level input[type="radio"] { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 18px; height: 18px; margin: 0; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg); display: inline-grid; place-content: center; cursor: inherit; transition: border-color .15s; }
+.fx-level input[type="radio"]:checked { border-color: var(--accent); }
+.fx-level input[type="radio"]:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.fx-level input[type="radio"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fx-link { display: flex; gap: 8px; }
+.fx-link input { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 640px) {
+  .fx-bar { flex-direction: column; align-items: stretch; }
+  .fx-tabs { width: 100%; }
+  .fx-tab { flex: 1 1 0; padding: 8px 6px; }
+  .fx-pop { position: fixed; left: 16px; right: 16px; top: 72px; width: auto; max-height: calc(100vh - 96px); overflow: auto; }
+  .fx-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-tab, .fx-input, .fx-level { transition: none; } }

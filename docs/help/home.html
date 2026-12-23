@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Inicio — Launchpad" data-title-en="Help — Home — Launchpad">Ayuda — Inicio — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+      <a href="news.html" data-i18n-es>Noticias</a><a href="news.html" data-i18n-en>News</a>
+      <a href="home.html" class="active" data-i18n-es>Inicio</a><a href="home.html" class="active" data-i18n-en>Home</a>
+      <a href="groups.html" data-i18n-es>Grupos</a><a href="groups.html" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Inicio</h1>
+    <h1 data-i18n-en>Home</h1>
+<div data-i18n-es>
+
+<p class="lead">La pestaña <strong>Inicio</strong> es tu página de partida: buscador, atajos organizados en secciones, accesos recientes y, a la derecha, un panel lateral con modos, noticias, notas, tareas y eventos. Todo se guarda en tu cuenta del servidor, así que lo ves igual desde cualquier navegador.</p>
+<nav class="toc" aria-label="Índice"><a href="#vista">Vista general</a><a href="#secciones">Secciones y atajos</a><a href="#busqueda">Búsqueda</a><a href="#accesos">Fijadas, más usadas y recientes</a><a href="#teclado">Teclado</a><a href="#panel">Panel lateral</a><a href="#modos">Modos</a><a href="#notas">Notas y tareas</a><a href="#eventos">Eventos y cuentas atrás</a><a href="#faq">Preguntas frecuentes</a></nav>
+
+<h2 id="vista">Vista general</h2>
+<figure class="shot"><img class="t-dark" src="img/home-es-dark.webp" alt="Inicio en escritorio, capturado de la propia app: navegación a la izquierda, buscador y secciones en el centro, panel lateral a la derecha." loading="lazy" /><img class="t-light" src="img/home-es-light.webp" alt="Inicio en escritorio, capturado de la propia app: navegación a la izquierda, buscador y secciones en el centro, panel lateral a la derecha." loading="lazy" /><figcaption>Inicio en escritorio, capturado de la propia app: navegación a la izquierda, buscador y secciones en el centro, panel lateral a la derecha.</figcaption></figure>
+<ul>
+  <li><strong>Barra lateral izquierda:</strong> navegación entre pestañas y los desplegables <em>Fijadas</em> y <em>Más usadas</em>. Puedes ocultarla entera con su botón y volver a abrirla desde el botón flotante.</li>
+  <li><strong>Centro:</strong> buscador (Web, Imágenes, Vídeo), la franja <em>Recientes</em> y las secciones con sus tarjetas.</li>
+  <li><strong>Panel lateral (derecha):</strong> cuatro widgets independientes. En pantallas estrechas pasa debajo del contenido.</li>
+</ul>
+
+<h2 id="secciones">Secciones y atajos</h2>
+<p>Una <strong>sección</strong> es una pestaña de Inicio que agrupa atajos. Vienen cuatro por defecto: <em>Búsqueda</em>, <em>Comunicación</em>, <em>Entretenimiento</em> y <em>Productividad</em>; puedes renombrarlas, borrarlas o crear las tuyas.</p>
+<h3>Modo edición</h3>
+<ol class="steps">
+  <li>Pulsa el <strong>lápiz</strong> de la parte superior o <kbd>Ctrl</kbd>+<kbd>E</kbd> (la letra es configurable). Vuelve a pulsarlo, o el botón <em>Listo</em>, para salir.</li>
+  <li>En las pestañas de sección aparecen <strong>✎</strong> (renombrar) y <strong>×</strong> (eliminar) y el botón <strong>+</strong> para crear una sección nueva (también <kbd>Ctrl</kbd>+<kbd>N</kbd> mientras editas). Los nombres de sección no se pueden repetir.</li>
+  <li>Arrastra las <strong>pestañas</strong> para reordenar secciones y arrastra las <strong>tarjetas</strong> para reordenarlas o moverlas a otra sección.</li>
+  <li>Al eliminar una sección se pide confirmación y sus atajos <strong>se conservan en un almacén temporal</strong>, no se pierden de golpe.</li>
+</ol>
+<h3>Añadir y editar un atajo</h3>
+<ul>
+  <li>Usa la tarjeta <strong>Añadir</strong> de la sección (o <em>Sin atajos aún. Pulsa Añadir o usa una sugerencia</em> si está vacía).</li>
+  <li><strong>Nombre</strong> y <strong>URL</strong> son obligatorios; la URL debe ser <code>http</code> o <code>https</code>. Un mismo enlace no puede repetirse dentro de una sección.</li>
+  <li><strong>Icono:</strong> déjalo vacío para usar el favicon del sitio, pega la URL de una imagen o sube una desde tu dispositivo (máx. <strong>2&nbsp;MB</strong>). Las imágenes subidas se guardan en tu Drive, en <code>Launchpad/Link Icons</code>; si Drive falla, se usa una vista local solo en ese navegador.</li>
+  <li><strong>Eliminar</strong> un atajo y <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo restaura (el deshacer de Inicio cubre atajos eliminados).</li>
+  <li>Cada clic en un atajo cuenta como uso: alimenta <em>Más usadas</em>, <em>Recientes</em>, <a href="activity.html">Actividad</a> y, si las tienes activadas, las recomendaciones de IA.</li>
+  <li>Por defecto los enlaces se abren en <strong>otra pestaña</strong>; en Ajustes → <em>Abrir enlaces en</em> puedes elegir la misma pestaña.</li>
+  <li>Ajustes → <em>Sección al abrir</em> decide qué sección aparece al entrar.</li>
+</ul>
+<div class="note tip"><p><strong>Consejo:</strong> si algún enlace no carga su icono, edítalo y pega la URL de una imagen. El icono solo se guarda en el atajo; no aparece en la pestaña Archivos.</p></div>
+
+<h2 id="busqueda">Búsqueda</h2>
+<h3>Buscador de la web</h3>
+<ul>
+  <li>Elige el modo <strong>Web</strong>, <strong>Imágenes</strong> o <strong>Vídeo</strong>. El buscador por defecto se cambia en Ajustes: Google, DuckDuckGo, Bing, Brave, Ecosia o Yahoo.</li>
+  <li><strong>Sugerencias:</strong> a partir de 2 letras aparecen tus búsquedas anteriores y las sugerencias del buscador. Muévete con <kbd>↑</kbd> <kbd>↓</kbd>, elige con <kbd>Intro</kbd> y cierra con <kbd>Esc</kbd>. Las sugerencias pasan por el servidor de Launchpad; si no responden, siguen saliendo tus búsquedas anteriores y la búsqueda normal funciona igual.</li>
+  <li>El historial de búsquedas se guarda en tu cuenta y puede alimentar las recomendaciones de IA del panel (si las activaste). Puedes borrarlo con <em>Borrar datos del panel</em> en Ajustes.</li>
+</ul>
+<h3>Búsqueda global <kbd>Ctrl</kbd>+<kbd>K</kbd></h3>
+<ul>
+  <li>Enfoca el campo de búsqueda global y busca entre tus <strong>enlaces</strong>, tus <strong>grupos</strong> y los <strong>archivos</strong> de la carpeta de Drive que ya tengas cargada en la pestaña Archivos. Cada resultado indica su tipo (<em>Enlace</em>, <em>Grupo</em>, <em>Archivo</em>).</li>
+  <li>Un enlace se abre; un grupo te lleva a la pestaña Grupos y abre su editor; un archivo abre su vista previa en Archivos. <kbd>Esc</kbd> cierra la lista.</li>
+</ul>
+
+<h2 id="accesos">Fijadas, más usadas y recientes</h2>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Zona</th><th>Qué muestra</th><th>Cómo se controla</th></tr></thead>
+  <tbody>
+    <tr><td>Fijadas</td><td>Los atajos que fijaste con la chincheta de su tarjeta. Se quitan con la × de la lista.</td><td>Ajustes → <em>Ocultar desplegable «Fijadas»</em>.</td></tr>
+    <tr><td>Más usadas</td><td>Los enlaces con más clics, tantos como quepan en la altura de la barra lateral.</td><td>Ajustes → <em>Ocultar desplegable «Más usadas»</em>.</td></tr>
+    <tr><td>Recientes</td><td>Los <strong>8</strong> últimos enlaces que abriste, como fichas sobre las secciones.</td><td>Ajustes → <em>Mostrar recientes</em>.</td></tr>
+  </tbody>
+</table></div>
+<p>El contador de usos y el historial se actualizan al instante y se guardan en segundo plano; aunque el clic abra la misma pestaña, el registro no se pierde.</p>
+
+<h2 id="teclado">Atajos de teclado</h2>
+<p>Las teclas por defecto son las de esta tabla; todas se pueden cambiar en <strong>Ajustes → Atajos</strong> (una letra por acción). <kbd>?</kbd> o <kbd>Ctrl</kbd>+<kbd>/</kbd> abre directamente esa pestaña. Los atajos no se activan mientras escribes en un campo de texto.</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Tecla</th><th>Acción</th><th>Dónde</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>H</kbd> <kbd>G</kbd> <kbd>F</kbd> <kbd>I</kbd></td><td>Ir a Inicio, Grupos, Archivos, Actividad</td><td>Cualquier vista</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Saltar a la sección N</td><td>Salvo en IAs, Calculadora y Organización</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd> + <kbd>Intro</kbd></td><td>Moverte entre tarjetas y abrir la enfocada</td><td>Inicio</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Búsqueda global</td><td>Cualquier vista</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Abrir Ajustes</td><td>Cualquier vista</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Activar o salir del modo edición</td><td>Inicio</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nueva sección</td><td>Inicio, en modo edición</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Deshacer el último atajo eliminado</td><td>Inicio</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd> / <kbd>D</kbd> / <kbd>A</kbd> / <kbd>R</kbd></td><td>Subir, descargar la selección, seleccionar todo, refrescar</td><td>Archivos (ver <a href="files.html">ayuda de Archivos</a>)</td></tr>
+  </tbody>
+</table></div>
+<div class="note warn"><p><strong>Ojo:</strong> en algunos navegadores <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd> o <kbd>Ctrl</kbd>+<kbd>D</kbd> están reservados y no llegan a la página. Si no responde, reasígnalos en Ajustes → Atajos (la pantalla avisa si repites una tecla).</p></div>
+
+<h2 id="panel">Panel lateral</h2>
+<p>A la derecha de Inicio hay un <strong>panel lateral</strong> con cuatro widgets. Cada uno se activa o desactiva por separado en Ajustes → Panel, que también permite apagar el panel entero, elegir su ancho (<em>Normal</em> o <em>Estrecho</em>), el número de tarjetas de Noticias (de 3 a 5) y restablecerlo todo. En pantallas estrechas el panel pasa debajo del contenido de Inicio y cada widget se puede plegar; en escritorio puedes plegar toda la columna con el botón de su esquina. Lo que plegaste y el orden de los widgets se recuerdan.</p>
+<ul>
+  <li><strong>Modos:</strong> chips que cambian lo que ves en Inicio (secciones, grupos y atajos fijados) y la pestaña de búsqueda por defecto. Detalle en <a href="#modos">Modos</a>.</li>
+  <li><strong>Noticias:</strong> de 3 a 5 tarjetas y «Ver todas». Consulta la <a href="news.html">ayuda de Noticias</a>.</li>
+  <li><strong>Nota destacada y Tareas:</strong> la nota que fijes y tus 4 próximas tareas pendientes. Detalle en <a href="#notas">Notas y tareas</a>.</li>
+  <li><strong>Eventos y recordatorios:</strong> los próximos 5 elementos de 14 días. Detalle en <a href="#eventos">Eventos y cuentas atrás</a>.</li>
+</ul>
+<p>Si un widget no puede cargarse verás «No se pudo cargar este widget»; el resto del panel sigue funcionando.</p>
+
+<h2 id="modos">Modos</h2>
+<p>Un modo es una «vista filtrada» de tu panel: por ejemplo <em>Trabajo</em> solo enseña las secciones, grupos y atajos fijados que elijas. <strong>Todo</strong> no filtra nada.</p>
+<ol class="steps">
+  <li>Pulsa el <strong>lápiz</strong> del widget (<em>Gestionar modos</em>) y luego <em>Nuevo modo</em>. Puedes tener hasta <strong>6</strong>; el nombre admite 24 caracteres.</li>
+  <li>Para cada modo marca qué <strong>secciones de Inicio</strong>, <strong>grupos</strong> y <strong>atajos fijados</strong> se muestran (<em>Todos</em> = sin filtrar esa categoría).</li>
+  <li>En <em>Búsqueda por defecto</em> elige Web, Imágenes o Vídeo, o <em>Sin cambiar</em>.</li>
+  <li>Opcional: activa <em>Cambiar de modo automáticamente en este horario</em>, marca los <strong>días</strong> y las horas <em>Desde</em> / <em>Hasta</em> (por defecto lun–vie 09:00–17:00).</li>
+  <li>Ordena con <em>Subir</em> / <em>Bajar</em> o borra con <em>Borrar modo</em> (pide confirmación).</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font)" role="img" aria-label="Horarios automáticos de modos"><rect x="0" y="0" width="760" height="250" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1" /><line x1="110.0" y1="40" x2="110.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="110.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >00:00</text><line x1="213.33333333333331" y1="40" x2="213.33333333333331" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="213.33333333333331" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >04:00</text><line x1="316.66666666666663" y1="40" x2="316.66666666666663" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="316.66666666666663" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >08:00</text><line x1="420.0" y1="40" x2="420.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="420.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >12:00</text><line x1="523.3333333333333" y1="40" x2="523.3333333333333" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="523.3333333333333" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >16:00</text><line x1="626.6666666666666" y1="40" x2="626.6666666666666" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="626.6666666666666" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >20:00</text><line x1="730.0" y1="40" x2="730.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="730.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >24:00</text><text x="20" y="63" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Lun</text><rect x="342.5" y="50" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="50" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="85" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Mar</text><rect x="342.5" y="72" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="72" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="107" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Mié</text><rect x="342.5" y="94" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="94" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="129" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Jue</text><rect x="342.5" y="116" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="116" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="151" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Vie</text><rect x="342.5" y="138" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="138" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="173" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Sáb</text><rect x="368.3333333333333" y="160" width="206.66666666666666" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="195" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Dom</text><rect x="368.3333333333333" y="182" width="206.66666666666666" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><rect x="110" y="222" width="14" height="12" rx="3" fill="var(--accent)" stroke="none" stroke-width="1" /><text x="130" y="232" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >Modo «Trabajo» 09:00–18:00 (lun–vie)</text><rect x="410" y="222" width="14" height="12" rx="3" fill="#059669" stroke="none" stroke-width="1" /><text x="430" y="232" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >Modo «Ocio» (otro horario)</text></svg><figcaption>Ejemplo: «Trabajo» de 09:00 a 18:00 de lunes a viernes y «Ocio» en otras franjas.</figcaption></figure>
+<ul>
+  <li>El horario se comprueba cada minuto y <strong>solo actúa al entrar en la franja o al terminarla</strong>. Si eliges otro modo a mano, no se te pisa hasta la siguiente franja; al terminar la franja vuelve a <em>Todo</em> si seguías en ese modo.</li>
+  <li>Las franjas pueden <strong>cruzar la medianoche</strong> (p. ej. 22:00–06:00). Para guardar un horario hacen falta al menos un día y que <em>Desde</em> y <em>Hasta</em> sean distintas.</li>
+  <li>El filtro también se aplica a la pestaña <strong>Grupos</strong> (si un modo oculta todos, verás «Este modo no muestra ningún grupo»).</li>
+  <li><strong>En modo edición no se filtra nada</strong>, para que veas y gestiones todo.</li>
+</ul>
+
+<h2 id="notas">Notas y tareas</h2>
+<div class="limits">
+  <div><b>200</b><span>notas como máximo</span></div>
+  <div><b>20 000</b><span>caracteres por nota</span></div>
+  <div><b>500</b><span>tareas como máximo</span></div>
+  <div><b>4</b><span>tareas pendientes en el widget</span></div>
+</div>
+<ul>
+  <li><strong>Nota destacada:</strong> texto plano (los enlaces se detectan). Se fija o se quita con <em>Destacar</em> / <em>Quitar destacada</em>; si no hay ninguna, el widget ofrece <em>Crear nota</em>.</li>
+  <li><strong>Tareas:</strong> el campo <em>Nueva tarea…</em> da de alta al instante (hasta 200 caracteres). Marca la casilla para completarla. El widget ordena primero las que tienen fecha límite y después las demás por orden manual.</li>
+  <li><strong>«Ver todas»</strong> abre el modal <em>Notas y tareas</em>: búsqueda de notas, filtros <em>Pendientes</em> y <em>Completadas</em>, <strong>fecha límite</strong> opcional, <strong>prioridad</strong> normal o alta y <strong>orden manual</strong> (botones subir/bajar en las pendientes).</li>
+  <li>Completar o borrar una tarea, o borrar una nota, ofrece <strong>Deshacer</strong> durante unos segundos.</li>
+  <li>Una tarea con fecha límite aparece también en <em>Eventos y recordatorios</em>; si vence, se marca como <em>Vencida</em>.</li>
+</ul>
+
+<h2 id="eventos">Eventos, recordatorios y cuentas atrás</h2>
+<p>El widget lista lo próximo de los <strong>14 días</strong> siguientes (hasta 5 elementos) mezclando cuatro fuentes:</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Origen</th><th>Qué se ve</th><th>Se gestiona en</th></tr></thead>
+  <tbody>
+    <tr><td>Alarmas y recordatorios</td><td>La próxima vez que toca cada una</td><td><a href="clock.html#alarms">Organización → Alarmas</a></td></tr>
+    <tr><td>Planificador</td><td>Bloques con aviso</td><td><a href="clock.html#clock">Organización → Inicio</a></td></tr>
+    <tr><td>Tareas con fecha</td><td>Su fecha límite (o <em>Vencida</em>)</td><td>Notas y tareas</td></tr>
+    <tr><td>Cuentas atrás</td><td>Tiempo restante («faltan 3 días», «5 h»)</td><td>El propio widget</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>El botón <strong>+</strong> crea un <strong>Evento</strong> (un recordatorio con fecha y hora), una <strong>Tarea</strong> o una <strong>Cuenta atrás</strong>.</li>
+  <li><strong>Cuentas atrás:</strong> título (hasta 80 caracteres), fecha y hora y un emoji opcional; hasta <strong>30</strong>. Cuando pasa la fecha se marcan como <em>Caducada</em> y puedes <em>Archivar</em> / <em>Desarchivar</em> y <em>Mostrar archivadas</em>.</li>
+  <li>Las alarmas y recordatorios comparten un límite de <strong>50</strong> con la pestaña Organización.</li>
+  <li>Si no hay nada en 14 días verás «Nada en los próximos 14 días».</li>
+</ul>
+
+<h2 id="faq">Preguntas frecuentes</h2>
+<div class="faq">
+<details><summary>No veo el panel lateral</summary><p>Comprueba Ajustes → Panel: puede estar desactivado o plegado (botón de su esquina). En pantallas estrechas está <em>debajo</em> de las secciones.</p></details>
+<details><summary>Mi modo cambió solo</summary><p>Tiene un horario automático. Cámbialo a mano y se respetará hasta que empiece la siguiente franja, o desactiva el horario en <em>Gestionar modos</em>.</p></details>
+<details><summary>Creé un atajo y no aparece</summary><p>Si hay un modo activo que no incluye esa sección, queda oculto. Elige <em>Todo</em> o entra en modo edición (que no filtra).</p></details>
+<details><summary>¿Se sincroniza entre dispositivos?</summary><p>Sí: secciones, atajos, grupos, notas, tareas y modos viven en tu cuenta del servidor. Los iconos subidos van a tu Drive. Los cambios se guardan con un breve retardo (menos de un segundo) y al cerrar la pestaña.</p></details>
+<details><summary>¿Puedo exportar mi panel?</summary><p>Sí, en Ajustes → <em>Exportar panel (JSON)</em>. Ver <a href="settings.html">ayuda de Ajustes</a>.</p></details>
+</div>
+
+</div>
+<div data-i18n-en>
+
+<p class="lead">The <strong>Home</strong> tab is your starting page: search, shortcuts organized in sections, quick access to recent links and, on the right, a side panel with modes, news, notes, tasks and events. Everything is stored in your server account, so you see the same thing from any browser.</p>
+<nav class="toc" aria-label="Índice"><a href="#vista">Overview</a><a href="#secciones">Sections and shortcuts</a><a href="#busqueda">Search</a><a href="#accesos">Pinned, most used and recent</a><a href="#teclado">Keyboard</a><a href="#panel">Side panel</a><a href="#modos">Modes</a><a href="#notas">Notes and tasks</a><a href="#eventos">Events and countdowns</a><a href="#faq">FAQ</a></nav>
+
+<h2 id="vista">Overview</h2>
+<figure class="shot"><img class="t-dark" src="img/home-en-dark.webp" alt="Home on desktop, captured from the app itself: navigation on the left, search and sections in the middle, side panel on the right." loading="lazy" /><img class="t-light" src="img/home-en-light.webp" alt="Home on desktop, captured from the app itself: navigation on the left, search and sections in the middle, side panel on the right." loading="lazy" /><figcaption>Home on desktop, captured from the app itself: navigation on the left, search and sections in the middle, side panel on the right.</figcaption></figure>
+<ul>
+  <li><strong>Left sidebar:</strong> navigation between tabs plus the <em>Pinned</em> and <em>Most used</em> dropdowns. You can hide it with its button and bring it back with the floating button.</li>
+  <li><strong>Center:</strong> search (Web, Images, Video), the <em>Recent</em> strip and the sections with their cards.</li>
+  <li><strong>Side panel (right):</strong> four independent widgets. On narrow screens it moves below the content.</li>
+</ul>
+
+<h2 id="secciones">Sections and shortcuts</h2>
+<p>A <strong>section</strong> is a Home tab that groups shortcuts. Four come by default: <em>Search</em>, <em>Communication</em>, <em>Entertainment</em> and <em>Productivity</em>; you can rename or delete them and create your own.</p>
+<h3>Edit mode</h3>
+<ol class="steps">
+  <li>Press the <strong>pencil</strong> at the top or <kbd>Ctrl</kbd>+<kbd>E</kbd> (the letter is configurable). Press it again, or the <em>Done</em> button, to leave.</li>
+  <li>The section tabs show <strong>✎</strong> (rename) and <strong>×</strong> (delete) and a <strong>+</strong> button to create a section (also <kbd>Ctrl</kbd>+<kbd>N</kbd> while editing). Section names must be unique.</li>
+  <li>Drag the <strong>tabs</strong> to reorder sections and drag the <strong>cards</strong> to reorder them or move them to another section.</li>
+  <li>Deleting a section asks for confirmation and its shortcuts <strong>are kept in temporary storage</strong>, not lost at once.</li>
+</ol>
+<h3>Adding and editing a shortcut</h3>
+<ul>
+  <li>Use the section’s <strong>Add</strong> card (or <em>No shortcuts yet. Press Add or use a suggestion</em> when empty).</li>
+  <li><strong>Name</strong> and <strong>URL</strong> are required; the URL must be <code>http</code> or <code>https</code>. The same link cannot appear twice in one section.</li>
+  <li><strong>Icon:</strong> leave it empty to use the site favicon, paste an image URL or upload one from your device (max <strong>2&nbsp;MB</strong>). Uploaded images are saved to your Drive under <code>Launchpad/Link Icons</code>; if Drive fails, a local preview is used in that browser only.</li>
+  <li><strong>Deleting</strong> a shortcut and pressing <kbd>Ctrl</kbd>+<kbd>Z</kbd> restores it (Home’s undo covers deleted shortcuts).</li>
+  <li>Every click on a shortcut counts as a use: it feeds <em>Most used</em>, <em>Recent</em>, <a href="activity.html">Activity</a> and, if enabled, the AI recommendations.</li>
+  <li>Links open in a <strong>new tab</strong> by default; in Settings → <em>Open links in</em> you can pick the same tab.</li>
+  <li>Settings → <em>Section on open</em> sets which section you land on.</li>
+</ul>
+<div class="note tip"><p><strong>Tip:</strong> if a link’s icon doesn’t load, edit it and paste an image URL. The icon is only stored in the shortcut; it does not show up in the Files tab.</p></div>
+
+<h2 id="busqueda">Search</h2>
+<h3>Web search</h3>
+<ul>
+  <li>Pick <strong>Web</strong>, <strong>Images</strong> or <strong>Video</strong>. The default engine is set in Settings: Google, DuckDuckGo, Bing, Brave, Ecosia or Yahoo.</li>
+  <li><strong>Suggestions:</strong> from 2 letters your previous searches and the engine’s suggestions appear. Move with <kbd>↑</kbd> <kbd>↓</kbd>, choose with <kbd>Enter</kbd>, close with <kbd>Esc</kbd>. Suggestions go through the Launchpad server; if they don’t respond, your previous searches still appear and normal search works the same.</li>
+  <li>Search history is stored in your account and can feed the panel’s AI recommendations (if enabled). Clear it with <em>Delete panel data</em> in Settings.</li>
+</ul>
+<h3>Global search <kbd>Ctrl</kbd>+<kbd>K</kbd></h3>
+<ul>
+  <li>Focuses the global search field and looks through your <strong>links</strong>, your <strong>groups</strong> and the <strong>files</strong> of the Drive folder already loaded in the Files tab. Each result shows its type (<em>Link</em>, <em>Group</em>, <em>File</em>).</li>
+  <li>A link opens; a group takes you to the Groups tab and opens its editor; a file opens its preview in Files. <kbd>Esc</kbd> closes the list.</li>
+</ul>
+
+<h2 id="accesos">Pinned, most used and recent</h2>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Area</th><th>What it shows</th><th>How to control it</th></tr></thead>
+  <tbody>
+    <tr><td>Pinned</td><td>Shortcuts you pinned with the pin on their card. Remove them with the × in the list.</td><td>Settings → <em>Hide “Pinned” dropdown</em>.</td></tr>
+    <tr><td>Most used</td><td>The most-clicked links, as many as fit the sidebar height.</td><td>Settings → <em>Hide “Most used” dropdown</em>.</td></tr>
+    <tr><td>Recent</td><td>The last <strong>8</strong> links you opened, as chips above the sections.</td><td>Settings → <em>Show recent</em>.</td></tr>
+  </tbody>
+</table></div>
+<p>The usage counter and history update instantly and are saved in the background; even if the click opens the same tab, the record isn’t lost.</p>
+
+<h2 id="teclado">Keyboard shortcuts</h2>
+<p>The default keys are in this table; all can be changed in <strong>Settings → Shortcuts</strong> (one letter per action). <kbd>?</kbd> or <kbd>Ctrl</kbd>+<kbd>/</kbd> opens that tab directly. Shortcuts are inactive while you type in a text field.</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Key</th><th>Action</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>H</kbd> <kbd>G</kbd> <kbd>F</kbd> <kbd>I</kbd></td><td>Go to Home, Groups, Files, Activity</td><td>Any view</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Jump to section N</td><td>Except in AI, Calculator and Organization</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd> + <kbd>Enter</kbd></td><td>Move between cards and open the focused one</td><td>Home</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Global search</td><td>Any view</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Open Settings</td><td>Any view</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Toggle edit mode</td><td>Home</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New section</td><td>Home, in edit mode</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo the last deleted shortcut</td><td>Home</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd> / <kbd>D</kbd> / <kbd>A</kbd> / <kbd>R</kbd></td><td>Upload, download selection, select all, refresh</td><td>Files (see <a href="files.html">Files help</a>)</td></tr>
+  </tbody>
+</table></div>
+<div class="note warn"><p><strong>Heads-up:</strong> in some browsers <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd> or <kbd>Ctrl</kbd>+<kbd>D</kbd> are reserved and never reach the page. If one doesn’t respond, reassign it in Settings → Shortcuts (the screen warns if you repeat a key).</p></div>
+
+<h2 id="panel">Side panel</h2>
+<p>To the right of Home there is a <strong>side panel</strong> with four widgets. Each one can be turned on or off separately in Settings → Panel, which also lets you turn the whole panel off, choose its width (<em>Normal</em> or <em>Narrow</em>), the number of News cards (3 to 5) and reset everything. On narrow screens the panel moves below the Home content and each widget can be folded; on desktop you can fold the whole column with the button in its corner. What you folded and the widget order are remembered.</p>
+<ul>
+  <li><strong>Modes:</strong> chips that change what you see on Home (sections, groups and pinned shortcuts) and the default search tab. Details in <a href="#modos">Modes</a>.</li>
+  <li><strong>News:</strong> 3 to 5 cards and “See all”. See the <a href="news.html">News help</a>.</li>
+  <li><strong>Featured note and Tasks:</strong> the note you pin and your next 4 pending tasks. Details in <a href="#notas">Notes and tasks</a>.</li>
+  <li><strong>Events and reminders:</strong> the next 5 items within 14 days. Details in <a href="#eventos">Events and countdowns</a>.</li>
+</ul>
+<p>If a widget can’t load you’ll see “This widget could not be loaded”; the rest of the panel keeps working.</p>
+
+<h2 id="modos">Modes</h2>
+<p>A mode is a “filtered view” of your panel: for example <em>Work</em> only shows the sections, groups and pinned shortcuts you choose. <strong>All</strong> filters nothing.</p>
+<ol class="steps">
+  <li>Press the widget’s <strong>pencil</strong> (<em>Manage modes</em>) and then <em>New mode</em>. You can have up to <strong>6</strong>; names allow 24 characters.</li>
+  <li>For each mode tick which <strong>Home sections</strong>, <strong>groups</strong> and <strong>pinned shortcuts</strong> are shown (<em>All</em> = that category is not filtered).</li>
+  <li>Under <em>Default search</em> pick Web, Images or Video, or <em>Unchanged</em>.</li>
+  <li>Optional: enable <em>Switch mode automatically on this schedule</em>, tick the <strong>days</strong> and the <em>From</em> / <em>To</em> times (default Mon–Fri 09:00–17:00).</li>
+  <li>Reorder with <em>Move up</em> / <em>Move down</em> or remove with <em>Delete mode</em> (asks for confirmation).</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font)" role="img" aria-label="Automatic mode schedules"><rect x="0" y="0" width="760" height="250" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1" /><line x1="110.0" y1="40" x2="110.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="110.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >00:00</text><line x1="213.33333333333331" y1="40" x2="213.33333333333331" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="213.33333333333331" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >04:00</text><line x1="316.66666666666663" y1="40" x2="316.66666666666663" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="316.66666666666663" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >08:00</text><line x1="420.0" y1="40" x2="420.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="420.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >12:00</text><line x1="523.3333333333333" y1="40" x2="523.3333333333333" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="523.3333333333333" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >16:00</text><line x1="626.6666666666666" y1="40" x2="626.6666666666666" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="626.6666666666666" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >20:00</text><line x1="730.0" y1="40" x2="730.0" y2="206" stroke="var(--border)" stroke-dasharray="3 4"/><text x="730.0" y="30" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="middle" >24:00</text><text x="20" y="63" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Mon</text><rect x="342.5" y="50" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="50" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="85" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Tue</text><rect x="342.5" y="72" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="72" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="107" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Wed</text><rect x="342.5" y="94" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="94" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="129" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Thu</text><rect x="342.5" y="116" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="116" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="151" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Fri</text><rect x="342.5" y="138" width="232.5" height="16" rx="5" fill="var(--accent)" stroke="none" stroke-width="1" /><rect x="575.0" y="138" width="103.33333333333333" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="173" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Sat</text><rect x="368.3333333333333" y="160" width="206.66666666666666" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><text x="20" y="195" font-size="11" fill="var(--text)" font-weight="500" text-anchor="start" >Sun</text><rect x="368.3333333333333" y="182" width="206.66666666666666" height="16" rx="5" fill="#059669" stroke="none" stroke-width="1" /><rect x="110" y="222" width="14" height="12" rx="3" fill="var(--accent)" stroke="none" stroke-width="1" /><text x="130" y="232" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >“Work” mode 09:00–18:00 (Mon–Fri)</text><rect x="410" y="222" width="14" height="12" rx="3" fill="#059669" stroke="none" stroke-width="1" /><text x="430" y="232" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >“Leisure” mode (other slot)</text></svg><figcaption>Example: “Work” 09:00–18:00 Monday to Friday and “Leisure” on other slots.</figcaption></figure>
+<ul>
+  <li>The schedule is checked every minute and <strong>only acts when a slot starts or ends</strong>. If you pick another mode by hand it is not overridden until the next slot; when the slot ends it returns to <em>All</em> if you were still in that mode.</li>
+  <li>Slots can <strong>cross midnight</strong> (e.g. 22:00–06:00). To save a schedule you need at least one day and different <em>From</em> and <em>To</em> times.</li>
+  <li>The filter also applies to the <strong>Groups</strong> tab (if a mode hides them all you’ll see “This mode shows no groups”).</li>
+  <li><strong>Nothing is filtered in edit mode</strong>, so you can see and manage everything.</li>
+</ul>
+
+<h2 id="notas">Notes and tasks</h2>
+<div class="limits">
+  <div><b>200</b><span>notes maximum</span></div>
+  <div><b>20,000</b><span>characters per note</span></div>
+  <div><b>500</b><span>tasks maximum</span></div>
+  <div><b>4</b><span>pending tasks in the widget</span></div>
+</div>
+<ul>
+  <li><strong>Featured note:</strong> plain text (links are detected). Pin or unpin with <em>Pin</em> / <em>Unpin</em>; when there is none, the widget offers <em>Create note</em>.</li>
+  <li><strong>Tasks:</strong> the <em>New task…</em> field adds instantly (up to 200 characters). Tick the box to complete it. The widget lists tasks with a due date first, then the rest in manual order.</li>
+  <li><strong>“See all”</strong> opens the <em>Notes and tasks</em> modal: note search, <em>Pending</em> and <em>Completed</em> filters, optional <strong>due date</strong>, normal or high <strong>priority</strong> and <strong>manual order</strong> (up/down buttons on pending tasks).</li>
+  <li>Completing or deleting a task, or deleting a note, offers <strong>Undo</strong> for a few seconds.</li>
+  <li>A task with a due date also shows in <em>Events and reminders</em>; when it passes it is marked <em>Overdue</em>.</li>
+</ul>
+
+<h2 id="eventos">Events, reminders and countdowns</h2>
+<p>The widget lists what comes up in the next <strong>14 days</strong> (up to 5 items) mixing four sources:</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Source</th><th>What you see</th><th>Managed in</th></tr></thead>
+  <tbody>
+    <tr><td>Alarms and reminders</td><td>The next time each one fires</td><td><a href="clock.html#alarms">Organization → Alarms</a></td></tr>
+    <tr><td>Planner</td><td>Blocks with a reminder</td><td><a href="clock.html#clock">Organization → Home</a></td></tr>
+    <tr><td>Tasks with a date</td><td>Their due date (or <em>Overdue</em>)</td><td>Notes and tasks</td></tr>
+    <tr><td>Countdowns</td><td>Time left (“3 days left”, “5 h”)</td><td>The widget itself</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>The <strong>+</strong> button creates an <strong>Event</strong> (a dated reminder), a <strong>Task</strong> or a <strong>Countdown</strong>.</li>
+  <li><strong>Countdowns:</strong> title (up to 80 characters), date and time and an optional emoji; up to <strong>30</strong>. Once the date passes they are marked <em>Expired</em> and you can <em>Archive</em> / <em>Unarchive</em> and <em>Show archived</em>.</li>
+  <li>Alarms and reminders share a limit of <strong>50</strong> with the Organization tab.</li>
+  <li>If nothing is due within 14 days you’ll see “Nothing in the next 14 days”.</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+<details><summary>I can’t see the side panel</summary><p>Check Settings → Panel: it may be turned off or folded (button in its corner). On narrow screens it sits <em>below</em> the sections.</p></details>
+<details><summary>My mode changed by itself</summary><p>It has an automatic schedule. Change it by hand and that is respected until the next slot starts, or turn the schedule off in <em>Manage modes</em>.</p></details>
+<details><summary>I created a shortcut and it doesn’t show</summary><p>If an active mode doesn’t include that section it stays hidden. Pick <em>All</em> or enter edit mode (which doesn’t filter).</p></details>
+<details><summary>Does it sync across devices?</summary><p>Yes: sections, shortcuts, groups, notes, tasks and modes live in your server account. Uploaded icons go to your Drive. Changes are saved after a short delay (under a second) and when you close the tab.</p></details>
+<details><summary>Can I export my panel?</summary><p>Yes, in Settings → <em>Export panel (JSON)</em>. See the <a href="settings.html">Settings help</a>.</p></details>
+</div>
+
+</div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

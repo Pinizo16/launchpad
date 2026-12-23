@@ -1,0 +1,8 @@
+# Entorno aislado de la herramienta "js" de la IA: este directorio sustituye la CSP global.
+# Sin red (connect-src 'none'), sin DOM del panel (se carga en un iframe sandbox sin allow-same-origin)
+# y con eval permitido SOLO aquí. El código se ejecuta en un Worker que el iframe puede terminar.
+<IfModule mod_headers.c>
+  Header unset Content-Security-Policy
+  Header set Content-Security-Policy "default-src 'none'; script-src 'self' blob: 'unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

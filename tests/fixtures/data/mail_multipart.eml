@@ -1,0 +1,48 @@
+Content-Type: multipart/mixed; boundary="===============4256423692678921272=="
+MIME-Version: 1.0
+From: =?utf-8?q?Ana_P=C3=A9rez_=3Cana=40example=2Ecom=3E?=
+To: Luis <luis@example.com>, otro@example.com
+Cc: copia@example.com
+Subject: =?utf-8?b?UmV1bmnDs24gZGUgc2VndWltaWVudG8g4oCUIGHDsW8gMjAyNiDDsWFuZMO6?=
+Date: Fri, 18 Dec 2026 10:00:00 +0100
+
+--===============4256423692678921272==
+Content-Type: multipart/alternative;
+ boundary="===============7120007438568537361=="
+MIME-Version: 1.0
+
+--===============7120007438568537361==
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+
+SG9sYSBMdWlzLApOb3MgdmVtb3MgbWHDsWFuYSBhIGxhcyAxMDowMC4gQ2Fmw6kgaW5jbHVpZG8g
+4piVCg==
+
+--===============7120007438568537361==
+Content-Type: text/html; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+
+PHA+SG9sYSA8Yj5MdWlzPC9iPiw8L3A+PHA+Tm9zIHZlbW9zIG1hw7FhbmEuPC9wPg==
+
+--===============7120007438568537361==--
+
+--===============4256423692678921272==
+Content-Type: application/octet-stream; Name="informe final.pdf"
+MIME-Version: 1.0
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="informe final.pdf"
+
+JVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBE
+Ri0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0x
+LjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQg
+ZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFr
+ZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBw
+ZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYg
+Y29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29u
+dGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVu
+aWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRvJVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRv
+JVBERi0xLjQgZmFrZSBwZGYgY29udGVuaWRv
+
+--===============4256423692678921272==--

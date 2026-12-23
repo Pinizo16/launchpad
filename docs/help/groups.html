@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-title-es="Ayuda — Grupos — Launchpad" data-title-en="Help — Groups — Launchpad">Ayuda — Grupos — Launchpad</title>
+  <link rel="icon" href="../../assets/logo.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="_base.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" data-help-action="toggleLang">ES / EN</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-es>Tema</button>
+      <button type="button" data-help-action="toggleTheme" data-i18n-en>Theme</button>
+    </div>
+    <div class="nav-tabs">
+      <a href="news.html" data-i18n-es>Noticias</a><a href="news.html" data-i18n-en>News</a>
+      <a href="home.html" data-i18n-es>Inicio</a><a href="home.html" data-i18n-en>Home</a>
+      <a href="groups.html" class="active" data-i18n-es>Grupos</a><a href="groups.html" class="active" data-i18n-en>Groups</a>
+      <a href="files.html" data-i18n-es>Archivos</a><a href="files.html" data-i18n-en>Files</a>
+      <a href="ai.html" data-i18n-es>IAs</a><a href="ai.html" data-i18n-en>AI</a>
+      <a href="activity.html" data-i18n-es>Actividad</a><a href="activity.html" data-i18n-en>Activity</a>
+      <a href="calculator.html" data-i18n-es>Calculadora</a><a href="calculator.html" data-i18n-en>Calculator</a>
+      <a href="clock.html" data-i18n-es>Organización</a><a href="clock.html" data-i18n-en>Organization</a>
+      <a href="settings.html" data-i18n-es>Ajustes</a><a href="settings.html" data-i18n-en>Settings</a>
+    </div>
+    <h1 data-i18n-es>Grupos</h1>
+    <h1 data-i18n-en>Groups</h1>
+<div data-i18n-es>
+
+<p class="lead">Un <strong>grupo</strong> reúne varios enlaces que quieres abrir a la vez, con un solo clic: «trabajo», «redes», «estudio», «reunión de las 10»…</p>
+<nav class="toc" aria-label="Índice"><a href="#crear">Crear y editar</a><a href="#abrir">Abrir un grupo</a><a href="#popups">Si no se abren las pestañas</a><a href="#modos">Grupos y modos</a><a href="#uso">Uso y recomendaciones</a><a href="#limites">Límites</a><a href="#faq">Preguntas frecuentes</a></nav>
+<figure class="shot"><img class="t-dark" src="img/groups-es-dark.webp" alt="Vista Grupos de la app con dos grupos de ejemplo." loading="lazy" /><img class="t-light" src="img/groups-es-light.webp" alt="Vista Grupos de la app con dos grupos de ejemplo." loading="lazy" /><figcaption>Vista Grupos de la app con dos grupos de ejemplo.</figcaption></figure><figure class="fig"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font)" role="img" aria-label="Tarjeta de grupo y editor"><rect x="0" y="0" width="760" height="250" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1" /><rect x="24" y="24" width="250" height="110" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1" /><text x="42" y="52" font-size="15" fill="var(--text)" font-weight="700" text-anchor="start" >Trabajo</text><circle cx="54" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 40%, transparent)"/><circle cx="88" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 28%, transparent)"/><circle cx="122" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 55%, transparent)"/><circle cx="156" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 34%, transparent)"/><circle cx="190" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 46%, transparent)"/><circle cx="224" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 24%, transparent)"/><circle cx="254" cy="82" r="13" fill="none"/><text x="246" y="87" font-size="12" fill="var(--muted)" font-weight="600" text-anchor="middle" >+3</text><rect x="42" y="104" width="92" height="24" rx="8" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="88" y="120" font-size="12" fill="#fff" font-weight="700" text-anchor="middle" >Abrir</text><rect x="142" y="104" width="24" height="24" rx="8" fill="none" stroke="var(--border)" stroke-width="1" /><text x="154" y="121" font-size="12" fill="var(--muted)" font-weight="400" text-anchor="middle" >✎</text><rect x="172" y="104" width="24" height="24" rx="8" fill="none" stroke="var(--border)" stroke-width="1" /><text x="184" y="121" font-size="11" fill="var(--muted)" font-weight="400" text-anchor="middle" >🗑</text><text x="24" y="156" font-size="10.5" fill="var(--muted)" font-weight="400" text-anchor="start" >Muestra hasta 6 iconos y «+N» con el resto</text><rect x="24" y="170" width="250" height="58" rx="10" fill="color-mix(in srgb, var(--accent) 8%, transparent)" stroke="var(--border)" stroke-width="1" /><text x="38" y="192" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >Primer clic en «Abrir»: el navegador pide</text><text x="38" y="208" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >permiso de ventanas emergentes (una vez)</text><rect x="310" y="24" width="426" height="204" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1" /><text x="328" y="50" font-size="14" fill="var(--text)" font-weight="700" text-anchor="start" >Editar grupo</text><text x="328" y="74" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Nombre (máx. 80)</text><rect x="328" y="80" width="390" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="338" y="95" font-size="11" fill="var(--text)" font-weight="400" text-anchor="start" >Trabajo</text><text x="328" y="120" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Elige enlaces de tu panel</text><rect x="328" y="126" width="14" height="14" rx="3" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="350" y="137" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Gmail</text><text x="410" y="137" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Comunicación</text><rect x="328" y="150" width="14" height="14" rx="3" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="350" y="161" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Calendar</text><text x="410" y="161" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Productividad</text><rect x="328" y="174" width="14" height="14" rx="3" fill="none" stroke="var(--border)" stroke-width="1" /><text x="350" y="185" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Notion</text><text x="410" y="185" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Productividad</text><text x="560" y="120" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Otro enlace (nombre + URL)</text><rect x="560" y="126" width="158" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="568" y="141" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >https://…</text><rect x="560" y="154" width="158" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="568" y="169" font-size="10" fill="var(--accent)" font-weight="600" text-anchor="start" >Añadir</text><text x="328" y="212" font-size="10.5" fill="var(--muted)" font-weight="400" text-anchor="start" >Hasta 100 enlaces por grupo · 200 grupos</text></svg><figcaption>A la izquierda, la tarjeta de un grupo; a la derecha, el editor con los enlaces de tu panel y la opción de añadir otros.</figcaption></figure>
+
+<h2 id="crear">Crear y editar</h2>
+<ol class="steps">
+  <li>Pulsa <strong>Nuevo grupo</strong>. Si aún no tienes ninguno verás «No hay grupos. Crea uno para abrir varios sitios a la vez».</li>
+  <li>Escribe un <strong>nombre</strong> (obligatorio, hasta 80 caracteres) y, si quieres, una <strong>descripción</strong> (hasta 300).</li>
+  <li>Elige un <strong>icono de estilo</strong> de la cuadrícula; se guarda con el grupo.</li>
+  <li>En <strong>Elige enlaces del dashboard</strong> marca los atajos de tus secciones que quieras incluir (cada uno muestra su sección debajo del nombre).</li>
+  <li>Para webs que no están en tu panel usa <strong>Añadir otro enlace</strong>: escribe nombre y URL (<code>http</code>/<code>https</code>) y pulsa <em>Añadir</em>. Si dejas el nombre vacío se usa el dominio. Cada enlace extra tiene una <strong>×</strong> para quitarlo.</li>
+  <li>Pulsa <strong>Crear</strong> (o <kbd>Intro</kbd> desde cualquier campo de texto). Hace falta al menos un enlace.</li>
+</ol>
+<ul>
+  <li><strong>Editar:</strong> el lápiz de la tarjeta abre el mismo editor. Los enlaces extra que no están en tu panel se conservan y puedes quitarlos con su ×.</li>
+  <li><strong>Eliminar:</strong> la papelera de la tarjeta pide confirmación («¿Eliminar este grupo de pestañas?»). Solo borra el grupo, no los atajos de Inicio.</li>
+  <li><strong>Duplicar:</strong> esta versión no tiene botón de duplicar. Para hacer una variante, crea un grupo nuevo y marca los mismos enlaces.</li>
+  <li>Si no hay enlaces en tu panel verás «Aún no hay enlaces en el dashboard. Añádelos desde Inicio»; aun así puedes crear el grupo con enlaces extra.</li>
+</ul>
+<div class="note tip"><p><strong>Consejo:</strong> los enlaces marcados del panel se copian al grupo; si luego editas o borras el atajo original en Inicio, el grupo conserva su propia copia hasta que lo edites.</p></div>
+
+<h2 id="abrir">Abrir un grupo</h2>
+<ul>
+  <li>El botón <strong>Abrir</strong> lanza todas las pestañas del grupo, una tras otra, y muestra una barra de progreso («Abriendo pestañas…»). Launchpad intenta no perder el foco.</li>
+  <li>Solo se abren URL <code>http</code> y <code>https</code> válidas; las demás se ignoran sin detener al resto.</li>
+  <li>Cada enlace abierto cuenta como un uso en <a href="activity.html">Actividad</a> y en <em>Más usadas</em>.</li>
+  <li>Si el grupo no tiene enlaces válidos verás «Este grupo no tiene enlaces».</li>
+</ul>
+
+<h2 id="popups">Si no se abren las pestañas</h2>
+<p>Los navegadores suelen permitir solo una ventana por clic y bloquean el resto como «emergentes». Es una protección del navegador, no un fallo de Launchpad.</p>
+<ol class="steps">
+  <li>Pulsa el icono de bloqueo de la barra de direcciones (o el aviso «ventana emergente bloqueada»).</li>
+  <li>Elige <strong>Permitir ventanas emergentes y redirecciones</strong> para el sitio de Launchpad.</li>
+  <li>Vuelve a pulsar <strong>Abrir</strong>.</li>
+</ol>
+<div class="note"><p>Se abren con <code>noopener,noreferrer</code>: las pestañas nuevas no pueden acceder a Launchpad ni saber de dónde vienen.</p></div>
+
+<h2 id="modos">Grupos y modos</h2>
+<p>La pestaña Grupos respeta el <a href="home.html#modos">modo activo</a> del panel lateral: un modo puede ocultar grupos. Si no ves uno que creaste, elige <em>Todo</em>. Un modo que oculta todos muestra «Este modo no muestra ningún grupo».</p>
+
+<h2 id="uso">Uso y recomendaciones</h2>
+<ul>
+  <li>Cada apertura registra un contador, la fecha de la última y las <strong>40</strong> más recientes. Es lo que usa la IA del panel para sugerir qué añadir o quitar.</li>
+  <li>Con <a href="settings.html#ia">Recomendaciones de cambios por IA</a> activadas, como mucho cada 7 días puede proponerte crear un grupo con atajos que abres juntos, o ajustar uno existente. Nada se aplica sin que lo aceptes y los rechazos se recuerdan 60 días.</li>
+  <li>El grupo, su uso y sus enlaces se guardan en tu cuenta del servidor. «Borrar datos del panel» (Ajustes) también los elimina; «Exportar panel» los incluye.</li>
+</ul>
+
+<h2 id="limites">Límites</h2>
+<div class="limits">
+  <div><b>200</b><span>grupos por cuenta</span></div>
+  <div><b>100</b><span>enlaces por grupo</span></div>
+  <div><b>6</b><span>iconos visibles en la tarjeta (+N)</span></div>
+  <div><b>80 / 300</b><span>caracteres de nombre / descripción</span></div>
+</div>
+<p>Abrir cientos de pestañas a la vez puede ralentizar el navegador; para grupos grandes conviene dividirlos.</p>
+
+<h2 id="faq">Preguntas frecuentes</h2>
+<div class="faq">
+<details><summary>Solo se abre una pestaña</summary><p>Es el bloqueo de ventanas emergentes (ver arriba). Permítelas para Launchpad y vuelve a pulsar <em>Abrir</em>.</p></details>
+<details><summary>No puedo guardar el grupo</summary><p>Falta el nombre o no hay ningún enlace marcado ni añadido. Añade al menos uno.</p></details>
+<details><summary>Quiero abrir un grupo con el teclado</summary><p>Ve a Grupos con <kbd>G</kbd>, tabula hasta <em>Abrir</em> y pulsa <kbd>Intro</kbd>. También puedes buscarlo con <kbd>Ctrl</kbd>+<kbd>K</kbd>, que abre su editor.</p></details>
+</div>
+
+</div>
+<div data-i18n-en>
+
+<p class="lead">A <strong>group</strong> bundles several links you want to open at once, with a single click: “work”, “social”, “study”, “10 o’clock meeting”…</p>
+<nav class="toc" aria-label="Índice"><a href="#crear">Create and edit</a><a href="#abrir">Open a group</a><a href="#popups">If tabs don’t open</a><a href="#modos">Groups and modes</a><a href="#uso">Usage and recommendations</a><a href="#limites">Limits</a><a href="#faq">FAQ</a></nav>
+<figure class="shot"><img class="t-dark" src="img/groups-en-dark.webp" alt="Groups view of the app with two sample groups." loading="lazy" /><img class="t-light" src="img/groups-en-light.webp" alt="Groups view of the app with two sample groups." loading="lazy" /><figcaption>Groups view of the app with two sample groups.</figcaption></figure><figure class="fig"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font)" role="img" aria-label="Group card and editor"><rect x="0" y="0" width="760" height="250" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1" /><rect x="24" y="24" width="250" height="110" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1" /><text x="42" y="52" font-size="15" fill="var(--text)" font-weight="700" text-anchor="start" >Work</text><circle cx="54" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 40%, transparent)"/><circle cx="88" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 28%, transparent)"/><circle cx="122" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 55%, transparent)"/><circle cx="156" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 34%, transparent)"/><circle cx="190" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 46%, transparent)"/><circle cx="224" cy="82" r="13" fill="color-mix(in srgb, var(--accent) 24%, transparent)"/><circle cx="254" cy="82" r="13" fill="none"/><text x="246" y="87" font-size="12" fill="var(--muted)" font-weight="600" text-anchor="middle" >+3</text><rect x="42" y="104" width="92" height="24" rx="8" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="88" y="120" font-size="12" fill="#fff" font-weight="700" text-anchor="middle" >Open</text><rect x="142" y="104" width="24" height="24" rx="8" fill="none" stroke="var(--border)" stroke-width="1" /><text x="154" y="121" font-size="12" fill="var(--muted)" font-weight="400" text-anchor="middle" >✎</text><rect x="172" y="104" width="24" height="24" rx="8" fill="none" stroke="var(--border)" stroke-width="1" /><text x="184" y="121" font-size="11" fill="var(--muted)" font-weight="400" text-anchor="middle" >🗑</text><text x="24" y="156" font-size="10.5" fill="var(--muted)" font-weight="400" text-anchor="start" >Shows up to 6 icons and “+N” for the rest</text><rect x="24" y="170" width="250" height="58" rx="10" fill="color-mix(in srgb, var(--accent) 8%, transparent)" stroke="var(--border)" stroke-width="1" /><text x="38" y="192" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >First click on “Open”: the browser asks to</text><text x="38" y="208" font-size="10.5" fill="var(--text)" font-weight="400" text-anchor="start" >allow pop-ups (once)</text><rect x="310" y="24" width="426" height="204" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1" /><text x="328" y="50" font-size="14" fill="var(--text)" font-weight="700" text-anchor="start" >Edit group</text><text x="328" y="74" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Name (max 80)</text><rect x="328" y="80" width="390" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="338" y="95" font-size="11" fill="var(--text)" font-weight="400" text-anchor="start" >Work</text><text x="328" y="120" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Pick links from your panel</text><rect x="328" y="126" width="14" height="14" rx="3" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="350" y="137" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Gmail</text><text x="410" y="137" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Communication</text><rect x="328" y="150" width="14" height="14" rx="3" fill="var(--accent)" stroke="var(--border)" stroke-width="1" /><text x="350" y="161" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Calendar</text><text x="410" y="161" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Productivity</text><rect x="328" y="174" width="14" height="14" rx="3" fill="none" stroke="var(--border)" stroke-width="1" /><text x="350" y="185" font-size="11" fill="var(--text)" font-weight="600" text-anchor="start" >Notion</text><text x="410" y="185" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >Productivity</text><text x="560" y="120" font-size="10" fill="var(--muted)" font-weight="600" text-anchor="start" >Another link (name + URL)</text><rect x="560" y="126" width="158" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="568" y="141" font-size="10" fill="var(--muted)" font-weight="400" text-anchor="start" >https://…</text><rect x="560" y="154" width="158" height="22" rx="6" fill="none" stroke="var(--border)" stroke-width="1" /><text x="568" y="169" font-size="10" fill="var(--accent)" font-weight="600" text-anchor="start" >Add</text><text x="328" y="212" font-size="10.5" fill="var(--muted)" font-weight="400" text-anchor="start" >Up to 100 links per group · 200 groups</text></svg><figcaption>Left: a group card. Right: the editor with the links from your panel and the option to add others.</figcaption></figure>
+
+<h2 id="crear">Create and edit</h2>
+<ol class="steps">
+  <li>Press <strong>New group</strong>. If you have none yet you’ll see “No groups. Create one to open several sites at once”.</li>
+  <li>Type a <strong>name</strong> (required, up to 80 characters) and, optionally, a <strong>description</strong> (up to 300).</li>
+  <li>Pick a <strong>style icon</strong> from the grid; it is saved with the group.</li>
+  <li>Under <strong>Pick links from the dashboard</strong> tick the shortcuts from your sections you want to include (each shows its section under the name).</li>
+  <li>For sites that are not in your panel use <strong>Add another link</strong>: type a name and URL (<code>http</code>/<code>https</code>) and press <em>Add</em>. If the name is empty the domain is used. Each extra link has an <strong>×</strong> to remove it.</li>
+  <li>Press <strong>Create</strong> (or <kbd>Enter</kbd> from any text field). At least one link is required.</li>
+</ol>
+<ul>
+  <li><strong>Edit:</strong> the card’s pencil opens the same editor. Extra links that are not in your panel are kept and can be removed with their ×.</li>
+  <li><strong>Delete:</strong> the card’s trash icon asks for confirmation (“Delete this tab group?”). It only deletes the group, not your Home shortcuts.</li>
+  <li><strong>Duplicate:</strong> this version has no duplicate button. To make a variant, create a new group and tick the same links.</li>
+  <li>If your panel has no links you’ll see “No links in the dashboard yet. Add them from Home”; you can still create the group with extra links.</li>
+</ul>
+<div class="note tip"><p><strong>Tip:</strong> ticked panel links are copied into the group; if you later edit or delete the original shortcut on Home, the group keeps its own copy until you edit it.</p></div>
+
+<h2 id="abrir">Open a group</h2>
+<ul>
+  <li>The <strong>Open</strong> button launches every tab in the group, one after another, with a progress bar (“Opening tabs…”). Launchpad tries to keep focus.</li>
+  <li>Only valid <code>http</code> and <code>https</code> URLs are opened; others are skipped without stopping the rest.</li>
+  <li>Each opened link counts as a use in <a href="activity.html">Activity</a> and in <em>Most used</em>.</li>
+  <li>If the group has no valid links you’ll see “This group has no links”.</li>
+</ul>
+
+<h2 id="popups">If tabs don’t open</h2>
+<p>Browsers usually allow one window per click and block the rest as “pop-ups”. That is a browser protection, not a Launchpad bug.</p>
+<ol class="steps">
+  <li>Click the lock icon in the address bar (or the “pop-up blocked” notice).</li>
+  <li>Choose <strong>Allow pop-ups and redirects</strong> for the Launchpad site.</li>
+  <li>Press <strong>Open</strong> again.</li>
+</ol>
+<div class="note"><p>Tabs open with <code>noopener,noreferrer</code>: the new pages can’t access Launchpad or know where they came from.</p></div>
+
+<h2 id="modos">Groups and modes</h2>
+<p>The Groups tab respects the side panel’s <a href="home.html#modos">active mode</a>: a mode can hide groups. If you can’t see one you created, pick <em>All</em>. A mode that hides every group shows “This mode shows no groups”.</p>
+
+<h2 id="uso">Usage and recommendations</h2>
+<ul>
+  <li>Each opening records a counter, the last-opened date and the <strong>40</strong> most recent times. The panel’s AI uses this to suggest what to add or remove.</li>
+  <li>With <a href="settings.html#ia">AI change recommendations</a> enabled, at most every 7 days it may propose creating a group from shortcuts you open together, or adjusting an existing one. Nothing is applied unless you accept, and rejections are remembered for 60 days.</li>
+  <li>The group, its usage and its links are stored in your server account. “Delete panel data” (Settings) removes them too; “Export panel” includes them.</li>
+</ul>
+
+<h2 id="limites">Limits</h2>
+<div class="limits">
+  <div><b>200</b><span>groups per account</span></div>
+  <div><b>100</b><span>links per group</span></div>
+  <div><b>6</b><span>icons visible on the card (+N)</span></div>
+  <div><b>80 / 300</b><span>name / description characters</span></div>
+</div>
+<p>Opening hundreds of tabs at once can slow your browser down; for large groups, split them.</p>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+<details><summary>Only one tab opens</summary><p>That is the pop-up blocker (see above). Allow pop-ups for Launchpad and press <em>Open</em> again.</p></details>
+<details><summary>I can’t save the group</summary><p>The name is missing or no link is ticked or added. Add at least one.</p></details>
+<details><summary>I want to open a group with the keyboard</summary><p>Go to Groups with <kbd>G</kbd>, tab to <em>Open</em> and press <kbd>Enter</kbd>. You can also find it with <kbd>Ctrl</kbd>+<kbd>K</kbd>, which opens its editor.</p></details>
+</div>
+
+</div>
+  </div>
+  <script src="_base.js"></script>
+</body>
+</html>

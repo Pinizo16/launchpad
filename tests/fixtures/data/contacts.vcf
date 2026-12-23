@@ -1,0 +1,18 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:María García López
+N:García López;María;;;
+ORG:Acme\, S.L.;Ventas
+TITLE:Directora
+TEL;TYPE=CELL:+34 600 111 222
+TEL;TYPE=WORK,VOICE:+34 910 000 000
+EMAIL;TYPE=INTERNET:maria@acme.test
+ADR;TYPE=HOME:;;Calle Mayor 1;Madrid;;28001;España
+NOTE:Nota con\nsalto
+END:VCARD
+BEGIN:VCARD
+VERSION:2.1
+N:Smith;John
+TEL;CELL:555-1234
+EMAIL:john@x.test
+END:VCARD
