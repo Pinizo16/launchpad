@@ -336,7 +336,7 @@
     draw(); ctx.setBody(holder);
   }
   async function viewEmbed(ctx) { // documentos de Google: el servidor los exporta con CSP «sandbox»
-    const f = h('iframe', { class: 'vw-frame', sandbox: '', src: ctx.contentUrl(), title: ctx.file.name, referrerpolicy: 'no-referrer' });
+    const f = h('iframe', { class: 'vw-frame', src: ctx.contentUrl(), title: ctx.file.name, referrerpolicy: 'no-referrer' });
     ctx.setBody(h('div', { class: 'vw-htmlwrap' }, f));
   }
   async function viewSrvHtml(ctx) { // pandoc en servidor → HTML aislado; si no hay, el texto tal cual

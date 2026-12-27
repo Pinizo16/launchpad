@@ -90,6 +90,7 @@
     titleEl.textContent = finished ? (err ? t('files.upFinishedErr', done, files.length, err) : t('files.upFinished', done)) : t('files.upProgress', done, files.length);
     const pct = files.length ? Math.round(files.reduce((n, i) => n + (i.status === 'done' ? 1 : i.status === 'uploading' ? (i.pct || 0) / 100 : 0), 0) / files.length * 100) : 100;
     barEl.style.width = pct + '%';
+    barEl.parentNode.style.setProperty('--p', pct); barEl.parentNode.dataset.p = pct;
     dock.classList.toggle('is-done', finished && !err);
     listEl.innerHTML = files.map((i) => {
       const idx = all.indexOf(i);

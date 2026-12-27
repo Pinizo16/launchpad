@@ -42,7 +42,6 @@ use crate::{
 
 const MAX_CHATS: i64 = 400;
 const MAX_MESSAGES: usize = 1000;
-const MAX_CHAT_BYTES: usize = 9_437_184; // 9 MB por conversación
 const MAX_ATTACH_BYTES: usize = 5_242_880;
 const PROVIDER_TYPES: [&str; 4] = ["openai", "anthropic", "gemini", "custom"];
 const IMAGE_MIMES: [&str; 4] = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -881,6 +880,30 @@ pub(crate) struct ErrInfo {
     pub raw: String,
 }
 
+/// OpenRouter responde «Provider returned error» y deja el motivo real en `error.metadata`
+/// (`provider_name` y `raw`). Devuelve «Proveedor: motivo», o `None` si no viene.
+fn upstream_detail(error: &Value) -> Option<String> {
+    let meta = error.get("metadata")?;
+    let raw = match meta.get("raw") {
+        Some(Value::String(s)) => serde_json::from_str::<Value>(s).unwrap_or_else(|_| Value::String(s.clone())),
+        Some(v) => v.clone(),
+        None => Value::Null,
+    };
+    let detail = match &raw {
+        Value::Null => String::new(),
+        Value::String(s) => s.clone(),
+        v => v
+            .get("error")
+            .and_then(|e| e.get("message").and_then(Value::as_str).or_else(|| e.as_str()))
+            .or_else(|| v.get("message").and_then(Value::as_str))
+            .or_else(|| v.get("detail").and_then(Value::as_str))
+            .map_or_else(|| v.to_string(), str::to_string),
+    };
+    let name = meta.get("provider_name").and_then(Value::as_str).unwrap_or("");
+    let parts: Vec<&str> = [name, detail.trim()].into_iter().filter(|p| !p.is_empty()).collect();
+    (!parts.is_empty()).then(|| parts.join(": "))
+}
+
 /// Mensaje legible a partir de la respuesta de error de un proveedor.
 pub(crate) fn error_info(body: &str, status: u16, cerr: &str) -> ErrInfo {
     if status == 0 {
@@ -898,6 +921,9 @@ pub(crate) fn error_info(body: &str, status: u16, cerr: &str) -> ErrInfo {
                 Value::String(s) => s.clone(),
                 _ => String::new(),
             };
+            if let Some(d) = upstream_detail(e) {
+                msg = if msg.is_empty() { d } else { format!("{msg} — {d}") };
+            }
         }
         if msg.is_empty() {
             if let Some(m) = j.get("message").and_then(Value::as_str) {
@@ -1129,6 +1155,7 @@ struct Flags {
     max_key: &'static str,
     stream_opts: bool,
     think: String,
+    native: bool,
 }
 
 struct Built {
@@ -1233,6 +1260,10 @@ fn build_request(prov: &Provider, key: &str, req: &Req, flags: &Flags) -> Result
         }
         if let Some(mt) = flags.max_tokens {
             b[flags.max_key] = json!(mt);
+        }
+        // Llamadas nativas solo si el prompt usa herramientas
+        if flags.native && req.system.contains("<tool name=") {
+            b["tools"] = native_tools();
         }
         match flags.think.as_str() {
             "openrouter" => b["reasoning"] = json!({ "effort": "medium" }),
@@ -1391,6 +1422,33 @@ struct RunState {
     stop: String,
     got_any: bool,
     split: Splitter,
+    calls: Vec<(String, String)>,
+}
+
+/// Cada herramienta es una función con un solo texto: la misma llamada que iría entre las etiquetas.
+fn native_tools() -> Value {
+    json!(["js", "web", "wikidata", "files", "memory", "documentation", "links", "news", "tasks", "groups", "planner", "tools"].map(|name| json!({
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": "Launchpad tool, described in the system prompt.",
+            "parameters": { "type": "object", "properties": { "call": { "type": "string", "description": "Exactly the text that would go between <tool> and </tool>" } }, "required": ["call"] }
+        }
+    })))
+}
+
+/// Convierte las llamadas nativas acumuladas en las etiquetas que la app ya entiende.
+fn flush_calls(st: &mut RunState, out: &mut Vec<Ev>) {
+    for (name, args) in std::mem::take(&mut st.calls) {
+        if name.is_empty() {
+            continue;
+        }
+        let call = serde_json::from_str::<Value>(&args)
+            .ok()
+            .and_then(|v| v.get("call").and_then(Value::as_str).map(str::to_string))
+            .unwrap_or(args);
+        feed_split(st, &format!("\n<tool name=\"{name}\">{call}</tool>\n"), out);
+    }
 }
 
 fn feed_split(st: &mut RunState, text: &str, out: &mut Vec<Ev>) {
@@ -1519,6 +1577,10 @@ fn handle_event(kind: &str, j: &Value, st: &mut RunState, out: &mut Vec<Ev>) -> 
             Value::String(s) => s.clone(),
             other => other.to_string(),
         };
+        let m = match upstream_detail(e) {
+            Some(d) => format!("{m} — {d}"),
+            None => m,
+        };
         out.push(Ev::Error(clean_str(&m, 600), 0));
         return false;
     }
@@ -1554,6 +1616,21 @@ fn handle_event(kind: &str, j: &Value, st: &mut RunState, out: &mut Vec<Ev>) -> 
                     .unwrap_or("");
                 if !rt.is_empty() {
                     out.push(Ev::Think(rt.to_string()));
+                }
+            }
+        }
+        if let Some(Value::Array(items)) = get("tool_calls") {
+            for item in items {
+                let i = item.get("index").and_then(Value::as_u64).unwrap_or(0).min(31) as usize;
+                if st.calls.len() <= i {
+                    st.calls.resize(i + 1, Default::default());
+                }
+                let f = item.get("function");
+                if let Some(n) = f.and_then(|f| f.get("name")).and_then(Value::as_str).filter(|n| !n.is_empty()) {
+                    st.calls[i].0 = n.to_string();
+                }
+                if let Some(a) = f.and_then(|f| f.get("arguments")).and_then(Value::as_str) {
+                    st.calls[i].1.push_str(a);
                 }
             }
         }
@@ -1598,6 +1675,7 @@ fn handle_event(kind: &str, j: &Value, st: &mut RunState, out: &mut Vec<Ev>) -> 
         }
         if let Some(f) = ch.get("finish_reason").and_then(Value::as_str).filter(|f| !f.is_empty()) {
             st.stop = f.to_string();
+            flush_calls(st, out);
         }
     }
     true
@@ -1643,6 +1721,7 @@ pub(crate) async fn run(
             "max_tokens"
         },
         stream_opts: true,
+        native: true,
         think: String::new(),
     };
     // Razonamiento: solo si la petición lo pide (el chat sí; títulos y sugerencias no)
@@ -1684,6 +1763,7 @@ pub(crate) async fn run(
 
         if (200..300).contains(&status) {
             let mut st = RunState {
+        calls: Vec::new(),
                 usage: None,
                 stop: String::new(),
                 got_any: false,
@@ -1770,6 +1850,10 @@ pub(crate) async fn run(
         let info = error_info(&body, status, "");
         let low = info.raw.to_lowercase();
         let mut changed = false;
+        if flags.native && (low.contains("tool") || low.contains("function")) {
+            flags.native = false;
+            changed = true;
+        }
         if flags.temp && low.contains("temperature") {
             flags.temp = false;
             changed = true;
@@ -1810,6 +1894,19 @@ pub(crate) async fn run(
             // El modelo no admite este modo de razonamiento: se prueba el siguiente (o ninguno)
             think_idx += 1;
             flags.think = modes.get(think_idx).copied().unwrap_or("off").to_string();
+            changed = true;
+        }
+        // OpenRouter: un 404 del proveedor de detrás puede deberse a un extra que no admite.
+        // Se reintenta una vez con la petición básica.
+        if !changed
+            && status == 404
+            && is_openrouter(&host)
+            && low.contains("provider returned error")
+            && (flags.native || flags.stream_opts || flags.think != "off")
+        {
+            flags.native = false;
+            flags.stream_opts = false;
+            flags.think = "off".to_string();
             changed = true;
         }
         if changed {
@@ -2269,6 +2366,9 @@ fn clean_chat(d: &Value) -> Option<CleanChat> {
                 }
                 msg.insert("usage".into(), Value::Object(uo));
             }
+            if let Some(v) = m.get("versions").filter(|v| v.as_array().is_some_and(|a| a.len() <= 5)) {
+                msg.insert("versions".into(), v.clone());
+            }
             if m.get("stopped").is_some_and(php_bool) {
                 msg.insert("stopped".into(), json!(true));
             }
@@ -2486,11 +2586,11 @@ async fn chat_save(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Resul
         return Err(bad("Conversación no válida"));
     };
     let size = serde_json::to_string(&c.messages).map(|s| s.len()).unwrap_or(0);
-    if size > MAX_CHAT_BYTES {
+    if crate::drive::used_bytes(state, &user.id, &c.id).await? + size as i64 > crate::drive::DB_QUOTA {
         return Err(err(
             413,
             json!({
-                "error": "La conversación es demasiado grande para guardarla. Empieza un chat nuevo.",
+                "error": "No queda espacio en los 50 MB de Launchpad. Borra chats o archivos.",
                 "code": "chat_too_big"
             }),
         ));

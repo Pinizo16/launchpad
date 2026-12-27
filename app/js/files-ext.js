@@ -98,7 +98,7 @@
     bar.className = 'fx-bar';
     bar.innerHTML =
       '<div class="fx-tabs" role="tablist" aria-label="' + esc(T('fx.tabs.label')) + '">' +
-      ['mine', 'recent', 'starred', 'trash'].map((v) => '<button type="button" role="tab" class="fx-tab" data-fxview="' + v + '" aria-selected="false">' + esc(T('fx.view.' + v)) + '</button>').join('') +
+      ['mine', 'recent', 'starred', 'shared', 'trash'].map((v) => '<button type="button" role="tab" class="fx-tab" data-fxview="' + v + '" aria-selected="false">' + esc(T('fx.view.' + v)) + '</button>').join('') +
       '</div>' +
       '<div class="fx-trash-actions" id="fxTrashActions" hidden>' +
       '<button type="button" class="secondary-btn" id="fxRestoreBtn"><span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span><span>' + esc(T('fx.trash.restore')) + '</span></button>' +
@@ -247,10 +247,6 @@
         d.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">more_vert</span>';
         box.appendChild(d); more = d;
       }
-      const s = document.createElement('button');
-      s.type = 'button'; s.className = 'icon-btn fx-share-btn'; s.title = T('fx.act.share'); s.setAttribute('aria-label', T('fx.act.share'));
-      s.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">link</span>';
-      box.insertBefore(s, more || null);
     });
   }
 
@@ -276,7 +272,7 @@
 
   /* ---------- vistas ---------- */
   // Resultados de búsqueda, Recientes y Destacados se piden al mismo endpoint (drive/search) y se pintan igual
-  const searchLike = () => S.view === 'search' || S.view === 'recent' || S.view === 'starred';
+  const searchLike = () => S.view === 'search' || S.view === 'recent' || S.view === 'starred' || S.view === 'shared';
   function setView(v, opts) {
     opts = opts || {};
     S.view = v; S.sel.clear(); S.seq++;
@@ -302,9 +298,19 @@
 
   function crumb() {
     const el = $('filesBreadcrumb');
-    const label = S.view === 'trash' ? T('fx.trash.crumb') : (S.view === 'recent' || S.view === 'starred') ? T('fx.view.' + S.view) : (S.query && S.query.q ? T('fx.search.results', S.query.q) : T('fx.search.resultsFilters'));
+    const label = S.view === 'trash' ? T('fx.trash.crumb') : (S.view === 'recent' || S.view === 'starred' || S.view === 'shared') ? T('fx.view.' + S.view) : (S.query && S.query.q ? T('fx.search.results', S.query.q) : T('fx.search.resultsFilters'));
     el.innerHTML = '<button type="button" class="crumb link" id="fxHome">' + esc(T('fx.home')) + '</button><span class="crumb-sep">/</span><span class="crumb current">' + esc(label) + '</span>';
     $('fxHome').onclick = () => setView('mine');
+  }
+
+  // Drive puede devolver páginas de papelera vacías (o solo con hijos de carpetas, que el servidor filtra)
+  // y aun así dar nextPageToken: se sigue pidiendo hasta tener algo que mostrar (máx. 10 páginas).
+  async function getTrash(params, alive) {
+    let data = await getJson('trash', params);
+    for (let i = 1; i < 10 && alive() && !(data.files || []).length && data.nextPageToken; i++) {
+      data = await getJson('trash', { pageToken: data.nextPageToken });
+    }
+    return data;
   }
 
   async function loadView(more) {
@@ -313,12 +319,12 @@
     if (!more) {
       S.list = []; S.next = null; S.skipped = 0;
       crumb();
-      body.innerHTML = '<tr><td colspan="4" class="files-loading">' + esc(T('fx.loading')) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="files-loading">' + esc(T('fx.loading')) + '</td></tr>';
       $('fxMore').parentNode.hidden = true;
     }
     try {
       const params = more ? { pageToken: S.next } : {};
-      const data = S.view === 'trash' ? await getJson('trash', params) : await getJson('search', Object.assign({}, (S.view === 'recent' || S.view === 'starred') ? { scope: S.view } : S.query, params));
+      const data = S.view === 'trash' ? await getTrash(params, () => my === S.seq) : await getJson('search', Object.assign({}, (S.view === 'recent' || S.view === 'starred' || S.view === 'shared') ? { scope: S.view } : S.query, params));
       if (my !== S.seq) return;
       S.list = more ? S.list.concat(data.files || []) : (data.files || []);
       S.next = data.nextPageToken || null;
@@ -326,23 +332,24 @@
       render();
     } catch (e) {
       if (my !== S.seq) return;
-      if (!more) body.innerHTML = '<tr><td colspan="4" class="fx-error-cell">' + esc(errText(e)) + '</td></tr>';
+      if (!more) body.innerHTML = '<tr><td colspan="5" class="fx-error-cell">' + esc(errText(e)) + '</td></tr>';
       else toast(errText(e), 'error');
     }
   }
 
   function actionsFor(f) {
     const dots = iconBtn('fx-act', 'dots', 'more_vert', T('fx.act.more'));
-    if (S.view === 'trash') return iconBtn('fx-act', 'restore', 'restore_from_trash', T('fx.act.restore')) + iconBtn('fx-act danger', 'purge', 'delete_forever', T('fx.act.purge')) + dots;
+    if (S.view === 'trash' && f.hidden) return iconBtn('fx-act', 'restore', 'visibility', T('files.show'));
+    if (S.view === 'trash') return iconBtn('fx-act', 'restore', 'restore_from_trash', T('fx.act.restore')) + iconBtn('fx-act danger', 'purge', 'delete_forever', T('fx.act.purge'));
     const star = iconBtn('fx-act' + (f.starred ? ' is-starred' : ''), 'star', 'star', T(f.starred ? 'fx.act.unstar' : 'fx.act.star'));
     return star + (f.type === 'folder' ? '' : iconBtn('fx-act', 'download', 'download', T('fx.act.download'))) +
-      iconBtn('fx-act', 'share', 'link', T('fx.act.share')) + iconBtn('fx-act danger', 'trash', 'delete', T('fx.act.trash')) + dots;
+      iconBtn('fx-act danger', 'trash', 'delete', T('fx.act.trash')) + dots;
   }
 
   function render() {
     const body = $('filesBody');
     if (!S.list.length) {
-      body.innerHTML = '<tr><td colspan="4" class="u-dim">' + esc(T(S.view === 'trash' ? 'fx.trash.empty' : S.view === 'recent' ? 'fx.recent.empty' : S.view === 'starred' ? 'fx.starred.empty' : 'fx.search.empty')) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="u-dim">' + esc(T(S.view === 'trash' ? (S.next ? 'fx.trash.more' : 'fx.trash.empty') : S.view === 'recent' ? 'fx.recent.empty' : S.view === 'starred' ? 'fx.starred.empty' : 'fx.search.empty')) + '</td></tr>';
     } else {
       body.innerHTML = S.list.map((f) => {
         const isFolder = f.type === 'folder';
@@ -351,6 +358,7 @@
         const dateIso = S.view === 'trash' ? (f.trashedTime || f.modified) : f.modified;
         return '<tr class="' + (isFolder ? 'folder-row' : 'file-row') + (S.sel.has(f.id) ? ' selected' : '') + '" data-id="' + esc(f.id) + '" tabindex="0">' +
           '<td class="file-name-cell"><span class="name-inner">' + rowIcon(f, isFolder) + '<span>' + esc(f.name) + '</span></span></td>' +
+          '<td class="owner-cell"' + (f.foreign ? ' data-foreign="1"' : '') + (f.hidden ? ' data-hidden="1"' : '') + '>' + esc(f.owner || 'Launchpad') + '</td>' +
           '<td class="size-cell"' + (sizeTitle ? ' title="' + esc(sizeTitle) + '"' : '') + '>' + esc(sizeTxt) + '</td>' +
           '<td>' + esc(fmtDate(dateIso)) + '</td>' +
           '<td class="col-actions"><div class="file-actions">' + actionsFor(f) + '</div></td></tr>';
@@ -370,7 +378,12 @@
   }
   function updateActions() {
     const none = S.sel.size === 0;
-    if ($('fxRestoreBtn')) { $('fxRestoreBtn').disabled = none; $('fxPurgeBtn').disabled = none; }
+    if ($('fxRestoreBtn')) { $('fxRestoreBtn').disabled = none; $('fxPurgeBtn').disabled = none;
+      // Lo oculto es de otra persona: se puede volver a mostrar, pero no borrar.
+      const rows = [...$('filesBody').querySelectorAll('tr.selected')];
+      const hidden = rows.filter((r) => r.querySelector('.owner-cell[data-hidden]')).length;
+      $('fxPurgeBtn').style.display = hidden ? 'none' : '';
+      $('fxRestoreBtn').lastElementChild.textContent = rows.length && hidden === rows.length ? T('files.show') : T('fx.trash.restore'); }
   }
 
   /* ---------- acciones sobre elementos ---------- */
@@ -475,11 +488,12 @@
     const f = fileById(id);
     if (!f) return;
     let items;
-    if (S.view === 'trash') items = [['restore', T('fx.act.restore')], ['purge', T('fx.act.purge'), true]];
+    if (S.view === 'trash' && f.hidden) items = [['restore', T('files.show')]];
+    else if (S.view === 'trash') items = [['restore', T('fx.act.restore')], ['purge', T('fx.act.purge'), true]];
     else {
       items = [];
       if (f.type === 'folder') items.push(['open', T('fx.act.open')]); else items.push(['download', T('fx.act.download')]);
-      items.push(['share', T('fx.act.share')], ['trash', T('fx.act.trash'), true]);
+      if (f.foreign) items.push(['lphide', T('files.hide')]); else items.push(['share', T('fx.act.share')], ['trash', T('fx.act.trash'), true]);
     }
     const menu = document.createElement('div');
     menu.id = 'fxCtx'; menu.className = 'context-menu'; menu.setAttribute('role', 'menu');
@@ -514,7 +528,7 @@
       item('swap_horiz', T('conv.convert'), 'convert'), item('compress', T('conv.compress'), 'compress'),
       Object.assign(document.createElement('div'), { className: 'conv-menu-sep' }),
       item('star', T(file.starred ? 'fx.act.unstar' : 'fx.act.star'), 'star'),
-      item('download', T('common.download'), 'download'), item('edit', T('common.rename'), 'rename'), item('delete', T('common.delete'), 'delete', true)
+      item('download', T('common.download'), 'download'), item('edit', T('common.rename'), 'rename'), ...(file.foreign ? [item('visibility_off', T('files.hide'), 'lphide')] : [item('link', T('files.share'), 'lpshare'), item('delete', T('common.delete'), 'delete', true)])
     );
     document.body.appendChild(menu);
     // Posición: bajo el botón ⋮ (alineado a su derecha) o en el puntero; si no cabe, se voltea
@@ -546,7 +560,9 @@
     const first = menu.querySelector('button'); if (first) first.focus();
   }
 
+  window.lpShare = (id, name) => openShare((state().driveFiles || []).find((x) => x.id === id) || { id, name, type: 'file' });
   function addShareToCtx(menu) {
+    return; // «Compartir» ya está en el menú de drive.js
     const f = (state().driveFiles || []).find((x) => x.id === S.ctxId);
     if (!f || menu.querySelector('[data-act="fxshare"]')) return;
     const b = document.createElement('button');

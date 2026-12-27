@@ -1022,9 +1022,9 @@ a.file-link:hover span:last-child {
   animation: slideIn 0.25s ease;
   max-width: 320px;
 }
-.toast.success { border-left: 3px solid var(--success); }
-.toast.error { border-left: 3px solid var(--danger); }
-.toast.loading { border-left: 3px solid var(--accent); }
+.toast.success { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
+.toast.error { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.toast.loading { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ===== GLOBAL SEARCH RESULTS ===== */
@@ -2836,7 +2836,6 @@ body:has(#view-ai.active) .nav-item.has-live::after { display: none; }
 /* Copia recién creada: azul, con botones grandes. Se ve normal al volver a la pestaña. */
 .files-table tbody tr.fresh-row td { background: color-mix(in srgb, #3b82f6 15%, var(--bg-card)); }
 .files-table tbody tr.fresh-row:hover td { background: color-mix(in srgb, #3b82f6 22%, var(--bg-card)); }
-.files-table tbody tr.fresh-row td:first-child { box-shadow: inset 4px 0 0 #3b82f6; }
 .fresh-badge {
   flex: none; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
   font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
@@ -2861,10 +2860,10 @@ body:has(#view-ai.active) .nav-item.has-live::after { display: none; }
 .conv-card {
   display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
   background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);
-  border-left: 4px solid #3b82f6; border-radius: var(--radius); box-shadow: var(--shadow);
+  border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.conv-card.is-ok { border-left-color: var(--success); }
-.conv-card.is-error { border-left-color: var(--danger); }
+.conv-card.is-ok { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
+.conv-card.is-error { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
 .conv-card-head { display: flex; align-items: center; gap: 10px; }
 .conv-card-head > .material-symbols-outlined { color: #3b82f6; }
 .conv-card.is-ok .conv-card-head > .material-symbols-outlined { color: var(--success); }

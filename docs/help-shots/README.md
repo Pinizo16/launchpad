@@ -62,3 +62,7 @@ Ajustes útiles:
 - Las capturas incluidas en el paquete se hicieron sin red, con **favicons de color** (`--fake-favicons`). En tu PC, sin ese flag, saldrán los favicons reales; es lo único que cambiará al regenerar.
 - `build_docs.py` y `build_settings_ai.py` insertan las capturas en las páginas; como los nombres no cambian, no hace falta volver a ejecutarlos. Las pantallas nuevas (`files-*`, `files-menu-*`, `news-*`) se enlazan con `python docs/help-shots/link_new_shots.py` (idempotente; ya está aplicado en `files.html` y `news.html`).
 - Pendiente igual que antes: la pestaña IAs de Ajustes y los diálogos de Archivos (comprimir, convertir, compartir), que necesitan simular más rutas de la API.
+
+## Archivos
+
+`python capture.py --only files --out ../help/img` genera las capturas de Archivos: lista, menú, compartidos, papelera, Gestión y ajustes (es/en, claro y oscuro).

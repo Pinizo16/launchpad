@@ -63,10 +63,10 @@ li { margin-bottom: 8px; }
   background: var(--accent); color: #fff;
 }
 .note {
-  border-left: 3px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   padding: 10px 14px; margin: 16px 0 20px;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
 }
 .note p { margin: 0; }
 code {
@@ -99,8 +99,8 @@ em { font-style: italic; }
 h2 .tag { font-size: .7rem; font-weight: 600; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); vertical-align: middle; }
 .lead { font-size: 1.02rem; color: var(--text); margin-bottom: 16px; }
-.note.warn { border-left-color: #d97706; background: color-mix(in srgb, #d97706 10%, transparent); }
-.note.tip { border-left-color: #059669; background: color-mix(in srgb, #059669 10%, transparent); }
+.note.warn { border-color: color-mix(in srgb, #d97706 40%, transparent); background: color-mix(in srgb, #d97706 10%, transparent); }
+.note.tip { border-color: color-mix(in srgb, #059669 40%, transparent); background: color-mix(in srgb, #059669 10%, transparent); }
 .note strong:first-child { margin-right: 2px; }
 .tbl-wrap { overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--border); border-radius: 10px; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 460px; }

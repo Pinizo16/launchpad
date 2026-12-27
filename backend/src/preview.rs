@@ -246,7 +246,14 @@ pub async fn route(state: &AppState, user: &CurrentUser, ctx: &mut Ctx, segments
     // descarga al directorio temporal
     let dir = new_dir(&user.id)?;
     let input = dir.0.join(format!("in.{ext}"));
-    let token = google::valid_access_token(state, &user.id).await?.ok_or(AppError::TokenMissing)?;
+    let wanted = ctx.query.get("id").cloned().unwrap_or_default();
+    let token = match crate::drive::target(state, &user.id, &wanted).await? {
+        Some((acc, rid)) => {
+            ctx.query.insert("id".into(), rid);
+            crate::drive::access(state, &acc).await?
+        }
+        None => google::valid_access_token(state, &user.id).await?.ok_or(AppError::TokenMissing)?,
+    };
     let url = format!("{}?alt=media&supportsAllDrives=true", drive::file_url(&id, ""));
     let mut resp = drive::stream_get(state, &url, &token, None).await.map_err(|_| err(502, "download", "No se pudo descargar el archivo"))?;
     if resp.status().as_u16() >= 400 {

@@ -1,5 +1,13 @@
 # CAMBIOS
 
+## 2026-12-26 — Papelera, resolución y documentación
+
+Sin menú de tres puntos en Papelera; la resolución original se muestra también con archivos de cuentas; fuera la nota sobre proporción y calidad; ayuda de Archivos con capturas nuevas.
+
+## 2026-12-26 — Almacenamiento propio y varias cuentas
+
+Detalle en el [README](../README.md#archivos-almacenamiento-y-cuentas-de-drive). Probado con un Drive simulado, no contra Google real. Incluye además un cambio, sin probar contra OpenRouter, para mostrar el motivo real de «Provider returned error».
+
 Estado del trabajo sobre `Launchpad.zip`. Honesto: están hechos los **Bloques 1, 2, 3 y 7** (con una segunda ronda de ajustes de voz); el **Bloque 4 está a medias** (ver `docs/visor.md`) y los Bloques 5 y 6 están pendientes. Además, el **Bloque F** (apariencia, paleta de comandos Ctrl+K y PWA) llegó en otro zip y se unificó con el resto (ver «Unificación de `Archivos.zip`»). Alcance: solo Rust y JS.
 
 **Alcance (decidido el 2026-12-16):** PHP queda fuera. Desde el Bloque 2 solo se toca Rust y JS; `app/api/*.php` ya no se mantiene en paralelo (los arreglos PHP del Bloque 1 se quedan como estaban).

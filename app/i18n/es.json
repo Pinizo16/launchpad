@@ -398,7 +398,7 @@
  "files.deleteConfirmMany": "¿Eliminar {0} elementos de Drive? Irán a la papelera.",
  "files.deleteConfirmOne": "¿Eliminar el elemento seleccionado de Drive? Irá a la papelera.",
  "files.deleteFail": "No se pudo eliminar. Reconecta Google.",
- "files.deleteFromDrive": "Eliminar de Drive",
+ "files.deleteFromDrive": "Eliminar",
  "files.deleteHint": "Si falla, reconecta Google (permiso Drive completo).",
  "files.deleted": "Eliminado",
  "files.driveError": "Error al cargar Drive",
@@ -864,8 +864,8 @@
  "ai.toolAuto": "automático",
  "ai.toolArgs": "Argumentos",
  "ai.toolResult": "Resultado",
- "ai.workedFor": "Trabajó {0}",
- "ai.working": "Trabajando… {0}",
+ "ai.workedFor": "Trabajó durante {0}",
+ "ai.working": "Trabajando durante {0}",
  "ai.toolsCount": "{0} herramientas",
  "ai.jsConfirmTitle": "¿Ejecutar este código?",
  "ai.jsConfirmMsg": "La IA quiere ejecutar este JavaScript en un entorno aislado (sin red ni acceso a tus datos).",
@@ -961,7 +961,6 @@
  "conv.group.doc": "Documento",
  "conv.copyNote": "Se crea una copia en la misma carpeta de Drive; el original no se modifica.",
  "conv.keepRes": "Mantiene la resolución original: solo se reduce el peso del archivo.",
- "conv.resizeNote": "Se mantiene la proporción y nunca se amplía. La calidad de compresión no cambia.",
  "conv.zipNote": "Este tipo de archivo se comprime en un ZIP.",
  "conv.level.low": "Suave",
  "conv.level.balanced": "Equilibrada",
@@ -1264,5 +1263,9 @@
  "tasks.priorityHigh": "Prioridad alta",
  "tasks.due": "Fecha límite",
  "tasks.max": "Máximo 500 tareas.",
- "settings.searchEngine": "Buscador"
+ "settings.searchEngine": "Buscador",
+  "files.owner": "Propietario",
+  "files.share": "Compartir",
+  "files.hide": "Ocultar",
+  "files.show": "Mostrar"
 }

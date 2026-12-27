@@ -382,7 +382,7 @@ pub async fn login(state: &AppState, ip: &str) -> Result<Response, AppError> {
     .execute(&state.pool)
     .await?;
 
-    let scope = format!("openid email profile {}", cfg.drive_scope);
+    let scope = "openid email profile".to_string();
     let url = reqwest::Url::parse_with_params(
         GOOGLE_AUTH_URL,
         &[
@@ -579,6 +579,19 @@ pub async fn callback(
         .to_lowercase();
 
     // Lista blanca opcional (instancia privada)
+    // Sesión ya iniciada: no es un login, es añadir una cuenta de Drive.
+    let owner: Option<String> = sqlx::query_scalar("SELECT user_id::text FROM sessions WHERE token_hash=$1").bind(old_hash.as_slice()).fetch_one(&state.pool).await?;
+    if let Some(owner) = owner {
+        if tokens.get("refresh_token").is_some() && tokens["scope"].as_str().unwrap_or("").contains("auth/drive") {
+            let enc = encrypt_tokens(token_key, &tokens)?;
+            sqlx::query("INSERT INTO drive_accounts (user_id,email,payload_enc) VALUES ($1::uuid,$2,$3) ON CONFLICT (user_id,email) DO UPDATE SET payload_enc=$3").bind(owner.as_str()).bind(email.as_str()).bind(enc).execute(&state.pool).await?;
+        }
+        // Lo guardado en la base de datos pasa a las cuentas; si falla, queda donde estaba.
+        if let Err(_e) = crate::drive::organize(&state, &owner).await { tracing::warn!("no se pudo ordenar en Drive"); }
+        sqlx::query("UPDATE sessions SET oauth_state=NULL, oauth_verifier=NULL, oauth_started_at=NULL WHERE token_hash=$1").bind(old_hash.as_slice()).execute(&state.pool).await?;
+        return Ok(Redirect::to(&cfg.app_url).into_response());
+    }
+
     if !cfg.allowed_emails.is_empty() {
         let verified = profile
             .get("email_verified")
@@ -653,21 +666,6 @@ pub async fn callback(
         .get("expires_in")
         .and_then(Value::as_i64)
         .unwrap_or(3600);
-    let store = json!({
-        "access_token": access,
-        "refresh_token": refresh,
-        "expires_at": now + expires_in,
-        "scope": tokens.get("scope").and_then(Value::as_str).unwrap_or(""),
-    });
-    let encrypted = encrypt_tokens(token_key, &store)?;
-    sqlx::query(
-        "INSERT INTO google_tokens (user_id, payload_enc) VALUES ($1::uuid, $2) \
-         ON CONFLICT (user_id) DO UPDATE SET payload_enc = EXCLUDED.payload_enc, updated_at = now()",
-    )
-    .bind(user_id.as_str())
-    .bind(encrypted.as_str())
-    .execute(&state.pool)
-    .await?;
 
     // Regenerar la sesión (evita fijación de sesión): se borra la anónima y se crea una con usuario.
     sqlx::query("DELETE FROM sessions WHERE token_hash = $1")
@@ -686,4 +684,16 @@ pub async fn callback(
         .insert(header::SET_COOKIE, set_cookie_value(state, &new_token));
     no_store(&mut res);
     Ok(res)
+}
+
+pub async fn link_start(state: &AppState, headers: &HeaderMap) -> Result<Response, AppError> {
+    let cfg = &state.config;
+    let (Some(token), Some(id), Some(redirect)) = (session_cookie(headers), cfg.google_client_id.as_deref(), cfg.google_redirect_uri.as_deref()) else {
+        return Err(AppError::Unauthorized);
+    };
+    let (st, ver) = (random_hex(16), URL_SAFE_NO_PAD.encode(random_bytes(48)));
+    let ch = URL_SAFE_NO_PAD.encode(Sha256::digest(ver.as_bytes()));
+    sqlx::query("UPDATE sessions SET oauth_state=$2, oauth_verifier=$3, oauth_started_at=now() WHERE token_hash=$1").bind(hash_token(&token).as_slice()).bind(st.as_str()).bind(ver.as_str()).execute(&state.pool).await?;
+    let url = reqwest::Url::parse_with_params(GOOGLE_AUTH_URL, &[("client_id", id), ("redirect_uri", redirect), ("response_type", "code"), ("scope", "openid email profile https://www.googleapis.com/auth/drive"), ("access_type", "offline"), ("prompt", "consent select_account"), ("state", st.as_str()), ("code_challenge", ch.as_str()), ("code_challenge_method", "S256")]).map_err(|_| AppError::Internal)?;
+    Ok(Redirect::to(url.as_str()).into_response())
 }

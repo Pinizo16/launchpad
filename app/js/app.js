@@ -2858,6 +2858,18 @@
   }
 
   async function startZip(payload) {
+    // Archivos de cuentas conectadas o de Launchpad: el servidor entrega el ZIP de una vez.
+    const own = (payload.ids || [payload.folderId || payload.id]).filter((i) => /^(gd_|[0-9a-f]{8}-[0-9a-f]{4}-)/.test(i || ''));
+    if (own.length) {
+      startZip.queue = (startZip.queue || []).concat(own);
+      clearTimeout(startZip.timer);
+      startZip.timer = setTimeout(() => {
+        toast('Preparando ZIP…');
+        location.href = 'api/index.php?path=drive/zip&ids=' + encodeURIComponent([...new Set(startZip.queue)].join(','));
+        startZip.queue = [];
+      }, 300);
+      return;
+    }
     if (zipJob && (zipJob.phase === 'scan' || zipJob.phase === 'download')) {
       toast(t('app.a_zip_is_already_being'), 'error');
       return;
@@ -3111,7 +3123,11 @@
       if (reopenBtn) reopenBtn.hidden = true;
       if (window.innerWidth <= 900) sb.classList.add('open');
     };
-    on('sidebarToggle', 'onclick', () => hideSidebar());
+    on('sidebarToggle', 'onclick', () => {
+      if (window.innerWidth <= 900) return hideSidebar();
+      const c = sb.classList.toggle('collapsed');
+      try { localStorage.lpRail = c ? '1' : '0'; } catch (_) { /* sin almacenamiento */ }
+    });
     if (reopenBtn) reopenBtn.onclick = () => showSidebar();
 
     document.querySelectorAll('.section-toggle').forEach(btn => {
@@ -3462,6 +3478,103 @@
 
   window.LPApp = {
     host: lpHost,
+    /** Tarjeta de confirmación dentro del chat (encima del cuadro de escritura). */
+    aiCard(text, yes, no, ms) {
+      const host = document.querySelector('#view-ai.active .ai-composer-wrap');
+      if (!host || document.querySelector('.voice-overlay')) return Promise.resolve(ms ? false : window.confirm(text));
+      return new Promise((resolve) => {
+        const card = document.createElement('div');
+        card.className = 'ai-confirm';
+        card.setAttribute('role', 'alertdialog');
+        const p = document.createElement('p');
+        p.textContent = text;
+        card.appendChild(p);
+        const stop = host.querySelector('.ai-send');
+        const done = (v) => { if (stop) stop.removeEventListener('click', cancel); card.remove(); resolve(v); };
+        const cancel = () => done(false);
+        [[yes, true], [no, false]].forEach(([label, v]) => {
+          if (!label) return;
+          const b = document.createElement('button');
+          b.type = 'button'; b.textContent = label; b.className = v ? 'primary-btn' : 'secondary-btn';
+          b.onclick = () => done(v);
+          card.appendChild(b);
+        });
+        if (stop && !ms) stop.addEventListener('click', cancel);
+        if (ms) setTimeout(cancel, ms);
+        host.prepend(card);
+      });
+    },
+    /** Tareas, grupos y planificador para la IA. Todo cambio se confirma en el chat. */
+    async appTool(name, a) {
+      const ok = (output) => ({ ok: true, output });
+      const fail = (output) => ({ ok: false, output: 'Error: ' + output });
+      const ask = (what) => this.aiCard('La IA quiere ' + what, 'Aceptar', 'Cancelar');
+      const id = 'a' + Date.now().toString(36);
+      if (name === 'tasks') {
+        const tasks = state.tasks || [];
+        if (a.action === 'list') return ok(tasks.map((t) => t.id + ' | ' + (t.done ? 'hecha' : 'pendiente') + ' | ' + t.title + (t.due ? ' | ' + t.due : '')).join('\n') || 'No tasks.');
+        const task = tasks.find((t) => t.id === a.id);
+        if (a.action === 'add' && a.title) {
+          if (!(await ask('crear la tarea «' + a.title + '»'))) return ok('user declined');
+          state.tasks = [...tasks, { id, title: String(a.title).slice(0, 200), done: false, due: /^\d{4}-\d\d-\d\d$/.test(a.due) ? a.due : '', priority: a.priority === 'high' ? 'high' : 'normal', order: Date.now(), doneAt: 0 }];
+        } else if (a.action === 'done' && task) {
+          if (!(await ask('marcar como hecha «' + task.title + '»'))) return ok('user declined');
+          task.done = true; task.doneAt = Date.now();
+        } else return fail('use list, add (title) or done (id).');
+        scheduleSave({ key: 'tasks', data: state.tasks });
+      } else if (name === 'groups') {
+        const groups = state.groups || [];
+        if (a.action === 'list') return ok(groups.map((g) => g.name + ': ' + (g.links || []).map((l) => l.url).join(', ')).join('\n').slice(0, 30000) || 'No groups.');
+        const links = (a.links || []).filter((l) => l && /^https?:\/\//i.test(l.url)).map((l, i) => ({ id: id + i, name: String(l.name || l.url), url: l.url, img: '' }));
+        if (a.action !== 'add' || !a.name || !links.length) return fail('use list, or add with name and links [{name,url}].');
+        if (!(await ask('crear el grupo «' + a.name + '» con ' + links.map((l) => l.url).join(', ')))) return ok('user declined');
+        (state.groups = groups).push({ id, name: String(a.name), description: '', icon: 'tab_group', links, created: Date.now() });
+        scheduleSave({ key: 'groups', data: state.groups });
+      } else {
+        if (!window.LPPlannerEngine) await lazyScript('planner-engine');
+        const E = window.LPPlannerEngine;
+        const plan = E.sanitize(await api.get('planner'));
+        const date = E.isIso(a.date) ? a.date : E.todayIso();
+        const day = E.resolveDay(plan, date);
+        if (a.action === 'day') return ok(date + '\n' + (day.blocks.map((b) => b.start + ' ' + (b.title || b.type)).join('\n') || 'Nothing planned.'));
+        if (a.action !== 'add' || !a.title || !E.validTime(a.start)) return fail('use day, or add with title, start "HH:MM" and optional date, end, remind.');
+        if (!(await ask('añadir «' + a.title + '» el ' + date + ' a las ' + a.start))) return ok('user declined');
+        const block = { id, type: 'action', title: a.title, start: a.start, end: a.end, remind: Array.isArray(a.remind) ? a.remind : [0] };
+        plan.exceptions = plan.exceptions.filter((e) => !(e.scope === 'day' && e.key === date));
+        plan.exceptions.push({ id, scope: 'day', key: date, label: (day.exception && day.exception.label) || '', off: false, blocks: [...day.blocks, block] });
+        await api.post('planner', E.sanitize(plan));
+      }
+      renderAll();
+      if (notesBridge && notesBridge.refresh) notesBridge.refresh();
+      return ok('Done.');
+    },
+    async linksTool(a) {
+      const secs = state.sections || [];
+      const all = secs.flatMap((s) => (state.links[s.id] || []).map((l) => ({ s, l })));
+      if (a.action === 'list') return { ok: true, output: 'Sections: ' + secs.map((s) => s.name).join(', ') + '\n' + all.map((x) => x.l.id + ' | ' + x.s.name + ' | ' + x.l.name + ' | ' + x.l.url).join('\n').slice(0, 30000) };
+      const found = all.find((x) => x.l.id === a.id);
+      const sec = secs.find((s) => String(s.name).toLowerCase() === String(a.section || '').toLowerCase()) || secs[0];
+      if (!['add', 'update', 'delete'].includes(a.action)) return { ok: false, output: 'Error: unknown action.' };
+      if (a.action !== 'add' && !found) return { ok: false, output: 'Error: no shortcut with that id. Use list first.' };
+      if (a.url && !/^https?:\/\//i.test(a.url)) return { ok: false, output: 'Error: url must start with http(s)://' };
+      if (a.action === 'add' && (!sec || !a.name || !a.url)) return { ok: false, output: 'Error: a section, name and url are required.' };
+      const what = a.action === 'add' ? 'Añadir «' + a.name + '» (' + a.url + ') en ' + sec.name : (a.action === 'delete' ? 'Borrar «' + found.l.name + '»' : 'Cambiar «' + found.l.name + '» por «' + (a.name || found.l.name) + '» (' + (a.url || found.l.url) + ')');
+      if (!(await this.aiCard('La IA quiere modificar tus enlaces. ' + what, 'Aceptar', 'Cancelar'))) return { ok: false, output: 'user declined' };
+      const before = JSON.stringify(state.links);
+      if (a.action === 'add') (state.links[sec.id] = state.links[sec.id] || []).push({ id: 'l' + Date.now().toString(36), name: String(a.name), url: a.url, img: '' });
+      else if (a.action === 'delete') state.links[found.s.id] = state.links[found.s.id].filter((l) => l !== found.l);
+      else Object.assign(found.l, a.name ? { name: String(a.name) } : {}, a.url ? { url: a.url } : {});
+      scheduleSave({ key: 'links', data: state.links });
+      renderAll();
+      const past = what.replace(/^Añadir/, 'Añadió').replace(/^Borrar/, 'Borró').replace(/^Cambiar/, 'Cambió');
+      this.aiCard(past, 'Deshacer', '', 10000).then((undo) => {
+        if (!undo) return;
+        state.links = JSON.parse(before);
+        scheduleSave({ key: 'links', data: state.links });
+        renderAll();
+      });
+      return { ok: true, output: 'Done: ' + past };
+    },
     panelSnapshot() {
       try {
         const sections = (Array.isArray(state.sections) ? state.sections : []).map((s) => ({

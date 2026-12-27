@@ -19,3 +19,7 @@ Se aplican en orden al arrancar. **No edites una migración ya aplicada** (cambi
 | `20261214000001_search_engine_perplexity.sql` | Añade Perplexity como buscador |
 | `20261215000001_appearance_workspaces.sql` | Apariencia |
 | `20261216000001_drop_workspaces.sql` | Retira los espacios de trabajo |
+
+## Almacenamiento propio
+
+`20261224000001`–`000003`: archivos, cuentas y extras de gestión. `20261225000001`: ocultos. `20261226000001`: limpia rutas en nombres subidos. Se aplican al arrancar.

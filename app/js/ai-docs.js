@@ -1649,13 +1649,18 @@ Teaches: the listing you already did stays in the conversation; the switch is ma
       keys().map((k) => '- ' + k + ' — ' + TOPICS[k].title).join('\n');
   }
   /** → { ok, text }. Tema desconocido: ok:false y la lista de temas. */
+  const APP_TOOLS = [
+    '## App tools (one call per block, no JSON)',
+    'links: list() | add("name", "https://…") | update("id", url="…") | delete("id"). news: words to filter, or all. tasks: list() | add("title") | done("id"). groups: list() | add("name", "https://…"). planner: day("YYYY-MM-DD") | add("title", "HH:MM", date="YYYY-MM-DD"). tools: what you need.',
+  ].join('\n');
   function lookup(topic) {
     const raw = String(topic == null ? '' : topic).trim();
     if (!raw) return { ok: false, text: 'Error: "topic" is required.\n' + indexText() };
     const k = normalize(raw);
-    if (k === 'index') return { ok: true, text: indexText() };
+    if (/^(links?|enlaces?|atajos?|shortcuts?|linkers?|news|noticias|tools?)\b/i.test(raw)) return { ok: true, text: APP_TOOLS };
+    if (k === 'index') return { ok: true, text: indexText() + '\n\n' + APP_TOOLS };
     if (TOPICS[k]) return { ok: true, text: full(k) };
-    return { ok: false, text: 'Error: unknown documentation topic "' + raw.slice(0, 60) + '".\n' + indexText() };
+    return { ok: false, text: 'Error: unknown documentation topic "' + raw.slice(0, 60) + '".\n' + indexText() + '\n\n' + APP_TOOLS };
   }
   /** Todos los textos (para las pruebas). */
   function allText() { return ORDER.map((k) => TOPICS[k].text).join('\n\n'); }

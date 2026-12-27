@@ -864,8 +864,8 @@
  "ai.toolAuto": "automatic",
  "ai.toolArgs": "Arguments",
  "ai.toolResult": "Result",
- "ai.workedFor": "Worked {0}",
- "ai.working": "Working… {0}",
+ "ai.workedFor": "Worked for {0}",
+ "ai.working": "Working for {0}",
  "ai.toolsCount": "{0} tools",
  "ai.jsConfirmTitle": "Run this code?",
  "ai.jsConfirmMsg": "The AI wants to run this JavaScript in an isolated environment (no network, no access to your data).",
@@ -961,7 +961,6 @@
  "conv.group.doc": "Document",
  "conv.copyNote": "A copy is created in the same Drive folder; the original is not modified.",
  "conv.keepRes": "Keeps the original resolution: only the file size is reduced.",
- "conv.resizeNote": "Aspect ratio is kept and it is never upscaled. Compression quality is unchanged.",
  "conv.zipNote": "This file type is compressed into a ZIP.",
  "conv.level.low": "Light",
  "conv.level.balanced": "Balanced",
@@ -1264,5 +1263,9 @@
  "tasks.priorityHigh": "High priority",
  "tasks.due": "Due date",
  "tasks.max": "Up to 500 tasks.",
- "settings.searchEngine": "Search engine"
+ "settings.searchEngine": "Search engine",
+  "files.owner": "Owner",
+  "files.share": "Share",
+  "files.hide": "Hide",
+  "files.show": "Show"
 }

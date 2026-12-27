@@ -117,7 +117,7 @@
           return;
         }
 
-        if (body) body.innerHTML = '<tr><td colspan="4" class="files-loading">' + t('files.loadingDrive') + '</td></tr>';
+        if (body) body.innerHTML = '<tr><td colspan="5" class="files-loading">' + t('files.loadingDrive') + '</td></tr>';
         const data = await api.driveList(folderId);
         state.driveFolderId = data.folderId || folderId;
         state.driveFiles = data.files || [];
@@ -140,7 +140,7 @@
       } catch (e) {
         console.error(e);
         if (body) {
-          body.innerHTML = `<tr><td colspan="4">
+          body.innerHTML = `<tr><td colspan="5">
             <div class="drive-error">
               <p>${escapeHtml(e.message || t('files.driveError'))}</p>
               <div class="drive-error-actions">
@@ -1142,7 +1142,7 @@
       const body = document.getElementById('filesBody');
       if (!body) return;
       if (!list.length) {
-        body.innerHTML = '<tr><td colspan="4" class="u-dim">' + t('files.emptyFolder') + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="u-dim">' + t('files.emptyFolder') + '</td></tr>';
         updateSelectionBar();
         return;
       }
@@ -1179,6 +1179,7 @@
               ${isNew ? `<span class="fresh-badge">${escapeHtml(t('conv.new'))}</span>` : ''}
             </span>
           </td>
+          <td class="owner-cell"${f.foreign ? ' data-foreign="1"' : ''}${f.canEdit === false ? ' data-ro="1"' : ''}>${escapeAttr(f.owner || 'Launchpad')}</td>
           <td class="size-cell" data-folder-size="${isFolder ? escapeAttr(f.id) : ''}">${isFolder ? '…' : (f.size ? formatSize(f.size) : '—')}</td>
           <td>${f.modified ? formatDate(Date.parse(f.modified)) : '—'}</td>
           <td class="col-actions">
@@ -1401,7 +1402,7 @@
         ${file.type !== 'folder' ? `<button type="button" data-act="convert">${t('conv.convert')}</button>
         <button type="button" data-act="compress">${t('conv.compress')}</button>
         ${/^(image|video)\//.test(file.mime || '') ? `<button type="button" data-act="resize">${t('conv.resize')}</button>` : (/^audio\//.test(file.mime || '') ? `<button type="button" data-act="resize">${t('conv.resizeAudio')}</button>` : '')}` : ''}
-        <button type="button" data-act="delete" class="danger">${t('common.delete')}</button>`;
+        ${file.foreign ? `<button type="button" data-act="lphide">${t('files.hide')}</button>` : `<button type="button" data-act="lpshare">${t('files.share')}</button><button type="button" data-act="delete" class="danger">${t('common.delete')}</button>`}`;
       document.body.appendChild(menu);
       const close = () => menu.remove();
       setTimeout(() => document.addEventListener('click', close, { once: true }), 0);

@@ -213,6 +213,13 @@ async fn call(
     url: &str,
     body: Option<Value>,
 ) -> Result<(u16, String), AppError> {
+    // Archivos de una cuenta conectada: se usa el token de esa cuenta.
+    if let Some(rest) = url.split("files/").nth(1) {
+        let id = rest.split(['/', '?']).next().unwrap_or("");
+        if let Some((acc, rid)) = crate::drive::target(state, &user.id, id).await? {
+            return crate::drive::raw_call(state, &acc, method, &url.replacen(id, &rid, 1), body).await;
+        }
+    }
     google::drive_call(state, &user.id, method, url, body.as_ref()).await
 }
 
@@ -603,6 +610,9 @@ pub async fn route(
     let action = segments.get(1).copied().unwrap_or("");
     if !ACTIONS.contains(&action) {
         return Ok(None); // no es de este módulo: sigue el núcleo de Drive
+    }
+    if !segments.contains(&"share") && crate::drive::is_virtual(state, &user.id).await? {
+        return Ok(None); // sin Drive: lo sirve el almacenamiento propio
     }
     let method = ctx.method.as_str().to_string();
     let res = match (action, method.as_str()) {

@@ -86,6 +86,15 @@ def jobs_for(tag, save, only, size, sizes=None):
         page.evaluate("() => document.querySelectorAll('#toastContainer > *').forEach(e => e.remove())")
         save(page, f"files-menu-{tag}")  # sin clean(): no hay que mover el scroll con el menú abierto
         page.keyboard.press("Escape"); page.wait_for_timeout(200)
+        page.mouse.click(5, 500); page.wait_for_timeout(200)
+        for name, tab in (("shared", '.fx-tab[data-fxview="shared"]'), ("trash", '.fx-tab[data-fxview="trash"]'), ("gestion", "[data-gs]")):
+            page.locator(tab).click(); page.wait_for_timeout(1600)
+            save(page, f"files-{name}-{tag}")
+        page.locator("#settingsBtn").click(); page.wait_for_timeout(600)
+        page.locator('[data-stab="archivos"]').click(); page.wait_for_timeout(500)
+        save(page, f"files-settings-{tag}")
+        page.locator("#modalClose").click(); page.wait_for_timeout(300)
+        page.locator('.fx-tab[data-fxview="mine"]').click(); page.wait_for_timeout(500)
 
     def news(page, n):
         vh(page, "news"); go(page, "news", 1800); snap(page, f"news-{tag}", "news")

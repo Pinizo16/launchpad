@@ -311,6 +311,15 @@
       const p = await D.getJson('drive/convert/probe', { id: file.id });
       if (p && p.width > 0 && p.height > 0) dims = { w: p.width, h: p.height };
     } catch (_) { /* sin dimensiones: se usan los valores predefinidos */ }
+    // Las imágenes guardadas en Launchpad se miden en el navegador.
+    if (!dims) {
+      dims = await new Promise((done) => {
+        const img = new Image();
+        img.onload = () => done({ w: img.naturalWidth, h: img.naturalHeight });
+        img.onerror = () => done(null);
+        img.src = 'api/index.php?path=drive/content&id=' + encodeURIComponent(file.id);
+      });
+    }
     const box = document.getElementById('cvResizeBody');
     if (!box) return; // se cerró el modal mientras se leía
 
@@ -323,7 +332,7 @@
       } else {
         html += `<p class="conv-sub">${esc(t('conv.heightTitle'))}</p><div class="conv-chips" id="cvHeight">${chipButtons([1080, 720, 480, 360, 240].map((v) => ({ val: 'h' + v, label: v + 'p' })), 'data-pick', '')}</div>`;
       }
-      box.innerHTML = html + `<p class="conv-note ok"><span class="material-symbols-outlined">check_circle</span>${esc(t('conv.resizeNote'))}</p>`;
+      box.innerHTML = html + ``;
       let pick = '';
       box.querySelectorAll('.conv-chips').forEach((c) => bindSingleChoice(c, (b) => {
         pick = b.dataset.pick;
@@ -350,7 +359,7 @@
       : [1080, 720, 480, 360, 240].filter((v) => v < H).map((v) => ({ val: 'h' + v, label: v + 'p', nh: v }));
     box.innerHTML = previewHtml(W, H)
       + (presets.length ? `<div class="conv-chips" id="cvPresets">${chipButtons(presets, 'data-pick', '')}</div>` : '')
-      + `<p class="conv-note ok"><span class="material-symbols-outlined">check_circle</span>${esc(t('conv.resizeNote'))}</p>`;
+      + ``;
 
     const inW = document.getElementById('cvW');
     const inH = document.getElementById('cvH');

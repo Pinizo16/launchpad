@@ -1,10 +1,16 @@
 {
+  "fx.trash.more": "Nothing on this page. Press “Load more” to keep looking.",
+  "fx.trash.empty": "The trash is empty.",
+  "fx.search.empty": "No files match your search.",
+  "fx.trash.restored": "{0} item(s) restored",
+  "fx.trash.purged": "{0} item(s) permanently deleted",
   "files.deleteFromDrive": "Move to trash",
   "files.deleted": "Moved to trash",
   "fx.tabs.label": "Files views",
   "fx.view.mine": "My files",
   "fx.view.trash": "Trash",
   "fx.view.recent": "Recent",
+  "fx.view.shared": "Shared",
   "fx.view.starred": "Starred",
   "fx.act.star": "Star",
   "fx.act.unstar": "Remove from starred",
@@ -104,5 +110,9 @@
   "fx.f.max": "Max.",
   "fx.apply": "Apply",
   "fx.clear": "Clear",
-  "fx.act.more": "More actions"
+  "fx.act.more": "More actions",
+  "files.owner": "Owner",
+  "files.share": "Share",
+  "files.hide": "Hide",
+  "files.show": "Show"
 }

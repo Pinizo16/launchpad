@@ -847,6 +847,12 @@ async fn drive_get(
     user: &CurrentUser,
     url: &str,
 ) -> Result<(u16, String), AppError> {
+    if let Some(rest) = url.split("files/").nth(1) {
+        let id = rest.split(['/', '?']).next().unwrap_or("");
+        if let Some((acc, rid)) = crate::drive::target(state, &user.id, id).await? {
+            return crate::drive::raw_call(state, &acc, reqwest::Method::GET, &url.replacen(id, &rid, 1), None).await;
+        }
+    }
     google::drive_call(state, &user.id, Method::GET, url, None).await
 }
 

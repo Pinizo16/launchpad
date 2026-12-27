@@ -16,7 +16,7 @@ li { margin-bottom:8px; }
 .meta { font-size:.85rem; color:var(--muted); margin-bottom:28px; }
 .back { display:inline-block; margin-bottom:24px; text-decoration:none; font-weight:600; }
 code { font-size:.88em; padding:0.1em 0.35em; border-radius:4px; background:color-mix(in srgb, var(--text) 8%, transparent); }
-.note { border-left:3px solid var(--accent); padding:10px 14px; margin:16px 0 20px; background:color-mix(in srgb, var(--accent) 8%, transparent); border-radius:0 8px 8px 0; }
+.note { border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); padding:10px 14px; margin:16px 0 20px; background:color-mix(in srgb, var(--accent) 8%, transparent); border-radius:8px; }
 .note p { margin:0; }
 table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:0.92rem; }
 th, td { text-align:left; padding:10px 12px; border:1px solid var(--border); vertical-align:top; }

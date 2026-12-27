@@ -19,8 +19,7 @@
     'nvidia/nemotron-3-ultra-550b-a55b:free',
     'nvidia/nemotron-3.5-super-vl:free',
     'nvidia/nemotron-3.5-lightning:free',
-    'liquid/lfm-3-1-7b:free',
-    'liquid/lfm-2.5-2.6b:free'
+    'liquid/lfm-3-1.7b:free'
   ];
   const PRESETS = [
     { id: 'openai', name: 'OpenAI', type: 'openai', base: 'https://api.openai.com/v1', models: ['gpt-4o', 'gpt-4o-mini'], keyUrl: 'https://platform.openai.com/api-keys', group: 'paid' },

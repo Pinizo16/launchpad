@@ -1,0 +1,79 @@
+.gs-panel{display:none;max-width:1500px;margin-top:16px;columns:360px;column-gap:16px}
+.gs-card{break-inside:avoid;margin-bottom:16px;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--bg-elevated);min-width:0}
+.gs-card h3{margin:0;font-size:14px;font-weight:600;color:var(--text-muted)}
+.gs-card>.secondary-btn{align-self:flex-start}
+.gs-total{font-size:34px}.gs-muted{color:var(--text-muted);font-size:13px}
+.gs-stack{display:flex;gap:3px;height:12px;border-radius:12px;overflow:hidden;background:rgba(128,128,160,.2)}
+.gs-stack i{display:block;height:100%;border-radius:12px}.gs-thin{height:6px}
+.gs-item{display:flex;align-items:center;gap:10px}.gs-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-legend{display:flex;flex-direction:column;flex:1;min-width:0}.gs-legend .gs-item{padding:8px 10px;border-radius:10px}.gs-legend .gs-item:hover{background:var(--bg-hover)}
+.gs-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.gs-types{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.gs-donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:rgba(128,128,160,.2)}
+.gs-hole{width:108px;height:108px;border-radius:50%;background:var(--bg-elevated);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gs-big,.gs-account{display:flex;flex-direction:column;gap:8px}.gs-account{padding:14px;border:1px solid var(--border);border-radius:14px}
+.gs-warn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#fbbf24;font-size:13px}
+.gs-fields{display:grid;grid-template-columns:1fr 110px;gap:10px}.gs-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-muted)}
+.gs-panel input[type=text],.gs-panel input[type=number],.gs-panel select{width:100%;min-width:0;box-sizing:border-box;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.gs-panel input:focus,.gs-panel select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.gs-panel option{background:var(--bg-elevated);color:var(--text)}
+.gs-item select{width:auto;max-width:60%}
+.gs-fields .gs-switch{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;font-size:13px}
+.gs-switch input{appearance:none;-webkit-appearance:none;width:36px;height:20px;margin:0;border-radius:20px;background:rgba(128,128,160,.35);position:relative;cursor:pointer;transition:background .15s}
+.gs-switch input::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.gs-switch input:checked{background:var(--accent)}.gs-switch input:checked::after{transform:translateX(16px)}
+.gs-busy{opacity:.5;pointer-events:none}
+#view-files.gs-on .files-toolbar,#view-files.gs-on .gs-panel~*{display:none!important}
+#view-files.gs-on .gs-panel{display:block}
+.gs-panel .gs-switch input[type=checkbox]{border:0;transform:none}
+.gs-panel .gs-switch input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border:0;border-radius:50%;background:#fff;transform:none;opacity:1}
+.gs-panel .gs-switch input[type=checkbox]:checked::after{transform:translateX(16px)}
+.gs-panel .gs-switch input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;opacity:1!important;width:36px!important;height:20px!important;flex:none;background:#8b93a7!important}
+.gs-panel .gs-switch input[type=checkbox]:checked{background:var(--accent)!important}
+.gs-panel .gs-switch input[type=checkbox]::after{box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#view-files.gs-on #fxTrashActions{display:none!important}
+.gs-dialog{max-width:min(420px,90vw);border:1px solid var(--border);border-radius:16px;background:var(--bg-elevated);color:var(--text);padding:20px}
+.gs-dialog::backdrop{background:rgba(0,0,0,.55)}
+.gs-dialog div{display:flex;justify-content:flex-end;gap:8px}
+.gs-ok{border:0;border-radius:999px;padding:8px 18px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+.gs-task{position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--border);border-radius:14px;background:var(--bg-elevated);color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.gs-spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(128,128,160,.3);border-top-color:var(--accent);border-radius:50%;animation:gs-turn .8s linear infinite}
+.gs-big-spin{width:36px;height:36px;margin:40px}
+@keyframes gs-turn{to{transform:rotate(360deg)}}
+.owner-cell{color:var(--text-muted);white-space:nowrap}
+.gs-dialog{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content}
+.gs-panel:has(.gs-loading){max-width:none}
+.gs-loading{column-span:all;display:flex;align-items:center;justify-content:center;min-height:55vh}
+.gs-loading img{width:72px;height:72px;animation:gs-pulse 1.1s ease-in-out infinite}
+@keyframes gs-pulse{50%{transform:scale(.82);opacity:.55}}
+.files-table th:nth-child(1),.files-table td:nth-child(1){width:34%!important}
+.files-table th:nth-child(2),.files-table td:nth-child(2){width:15%!important}
+.files-table th:nth-child(3),.files-table td:nth-child(3){width:10%!important}
+.files-table th:nth-child(4),.files-table td:nth-child(4){width:17%!important}
+.files-table th:nth-child(5),.files-table td:nth-child(5){width:24%!important}
+.files-table td.owner-cell{overflow:hidden;text-overflow:ellipsis}
+.gs-task{max-width:min(460px,90vw)}
+@keyframes gs-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes gs-grow{from{transform:scaleX(0)}}
+@keyframes gs-spin-in{from{opacity:0;transform:rotate(-180deg) scale(.6)}}
+.gs-anim .gs-card{animation:gs-up .45s cubic-bezier(.2,.8,.2,1) backwards}
+.gs-anim .gs-card:nth-child(2){animation-delay:.05s}.gs-anim .gs-card:nth-child(3){animation-delay:.1s}.gs-anim .gs-card:nth-child(4){animation-delay:.15s}.gs-anim .gs-card:nth-child(n+5){animation-delay:.2s}
+.gs-anim .gs-stack i{transform-origin:left;animation:gs-grow .8s .2s cubic-bezier(.2,.8,.2,1) backwards}
+.gs-anim .gs-donut{animation:gs-spin-in .9s cubic-bezier(.2,.8,.2,1) backwards}
+.gs-anim .gs-item,.gs-anim .gs-account{animation:gs-up .4s .15s backwards}
+.gs-card{transition:transform .2s,box-shadow .2s,border-color .2s}
+.gs-card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.18);border-color:var(--accent)}
+.gs-panel button{transition:transform .15s,filter .15s}.gs-panel button:hover{filter:brightness(1.2)}.gs-panel button:active{transform:scale(.95)}
+.gs-dialog[open]{animation:gs-up .25s}.gs-task{animation:gs-up .35s}
+.files-table tbody tr{animation:gs-up .3s backwards;transition:background .15s}
+.files-table tbody tr:nth-child(2){animation-delay:.03s}.files-table tbody tr:nth-child(3){animation-delay:.06s}.files-table tbody tr:nth-child(4){animation-delay:.09s}.files-table tbody tr:nth-child(n+5){animation-delay:.12s}
+@media (prefers-reduced-motion:reduce){.gs-panel *,.files-table tbody tr,.gs-dialog,.gs-task{animation:none!important;transition:none!important}}
+#view-files.gs-hide-recent .fx-tab[data-fxview="recent"],#view-files.gs-hide-starred .fx-tab[data-fxview="starred"],#view-files.gs-hide-shared .fx-tab[data-fxview="shared"],#view-files.gs-hide-trash .fx-tab[data-fxview="trash"],#view-files.gs-hide-gs .fx-tab[data-gs]{display:none}
+#settingsBody .gs-panel{display:flex;flex-direction:column;align-items:flex-start;gap:12px;columns:auto;margin:0}
+#view-files.gs-no-owner .files-table :is(th,td):nth-child(2),#view-files.gs-no-size .files-table :is(th,td):nth-child(3),#view-files.gs-no-date .files-table :is(th,td):nth-child(4){display:none}
+#view-files.gs-no-drop .drop-zone{display:none}
+#view-files.gs-compact .files-table td{padding-top:4px!important;padding-bottom:4px!important}
+#view-files.gs-no-anim *{animation:none!important;transition:none!important}
+#settingsBody .gs-panel h3{margin:10px 0 0;font-size:13px;color:var(--text-muted)}
+#settingsBody .gs-panel .gs-item{width:100%;max-width:460px}
+#view-files:has(.fx-tab[data-fxview="trash"][aria-selected="true"]) :is([data-act="dots"],.fx-dots){display:none!important}

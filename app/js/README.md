@@ -71,3 +71,5 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `planner-ui.js` | Calendario y detalle del día |
 | `focus.js` | Pomodoro y zonas horarias |
 | `tick-worker.js` | Latido en segundo plano para que las alarmas no se retrasen |
+
+- `gestion.js`: pestaña Gestión, avisos propios, Ocultar y Ajustes › Archivos.

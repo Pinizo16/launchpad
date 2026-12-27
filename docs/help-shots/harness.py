@@ -107,6 +107,40 @@ def build_data(lang, theme, density):
     }
 
 
+def cuentas(lang):
+    return ["lucia", "lucia.trabajo" if lang == "es" else "lucia.work"]
+
+
+def storage_info(lang):
+    a, b = cuentas(lang)
+    dom = "ejemplo.com" if lang == "es" else "example.com"
+    g = 1024 ** 3
+    files = [{"id": f"gd_{i}", "name": n, "mime": m, "size": s * 1024 ** 2, "modified": "2025-03-01T10:00:00Z", "owner": a} for i, (n, m, s) in enumerate(
+        [("video.mp4", "video/mp4", 840), ("fotos.zip", "application/zip", 310), ("audio.wav", "audio/wav", 120), ("portada.png", "image/png", 36)])]
+    ids = [{"id": "a", "email": f"{a}@{dom}", "used": 4 * g, "free": 11 * g}, {"id": "b", "email": f"{b}@{dom}", "used": 2 * g, "free": 13 * g}]
+    folders = [n for n, m, _ in TXT[lang]["drive"] if m == "folder"]
+    return {"mode": "folder", "dbUsed": 12 * 1024 ** 2, "dbQuota": 50 * 1024 ** 2, "app": 3 * 1024 ** 2, "purgeDays": 30, "types": [],
+            "accounts": ids, "account": {x["id"]: {"alias": "", "email": x["email"], "paused": False, "reserve": 0, "full": True} for x in ids},
+            "drive": files, "shared": [files[1]], "folders": [],
+            "tops": [{"name": n, "size": (3 - i % 3) * g // 2, "account": [a, b][i % 2]} for i, n in enumerate(folders)]}
+
+
+def shared_list(lang):
+    out = drive_list(lang)["files"][:3]
+    for f in out:
+        f.update(owner="Carlos Ruiz", foreign=True)
+    return out
+
+
+def trash_list(lang):
+    out = drive_list(lang)["files"][3:6]
+    for f in out:
+        f["trashedTime"] = f["modified"]
+    hidden = shared_list(lang)[0]
+    hidden.update(hidden=True, trashedTime="")
+    return out + [hidden]
+
+
 def drive_list(lang):
     out = []
     for k, (name, mime, size) in enumerate(TXT[lang]["drive"]):
@@ -116,7 +150,7 @@ def drive_list(lang):
             "id": f"mock{k}", "name": name, "type": "folder" if folder else "file",
             "mime": "application/vnd.google-apps.folder" if folder else mime,
             "size": size, "modified": mod, "iconLink": "", "webViewLink": "https://drive.google.com/",
-            "starred": k in (0, 5), "parentId": None,
+            "starred": k in (0, 5), "parentId": None, "owner": cuentas(lang)[k % 2],
         })
     return {"files": out, "folderId": "root", "nextPageToken": None, "source": "mock"}
 
@@ -203,6 +237,16 @@ def run(jobs, preset="full", theme="dark", lang="es", offline=False, offline_ico
             body = {"authenticated": True, "name": user["user"], "email": user["email"], "picture": ""}
         elif path == "data":
             body = json.loads(json.dumps(data))
+        elif path == "drive/storage-info":
+            body = storage_info(lang)
+        elif path == "drive/storage-job":
+            body = {"running": False}
+        elif path == "drive/trash":
+            body = {"files": trash_list(lang), "nextPageToken": None}
+        elif path == "drive/search" and "scope=shared" in route.request.url:
+            body = {"files": shared_list(lang), "nextPageToken": None}
+        elif path.startswith("drive/folder-size"):
+            body = {"size": 3 * 1024 ** 2, "partial": False}
         elif path.startswith("drive/list"):
             body = drive_list(lang)
         elif path == "focus":
@@ -225,7 +269,7 @@ def run(jobs, preset="full", theme="dark", lang="es", offline=False, offline_ico
         )
         page = ctx.new_page()
         page.clock.set_fixed_time(NOW)
-        page.route("**/api/index.php*", api)
+        page.route(re.compile(r"/api/index\.php"), api)
         if offline or fake_favicons:
             page.route(re.compile(rf"^https?://(?!127\.0\.0\.1:{port})"), _tile)
         if offline:

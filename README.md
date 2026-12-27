@@ -116,3 +116,15 @@ En desarrollo. La migración a Rust está probada a mano hasta el núcleo de IA;
 
 - `backend/.env` contiene secretos: no lo compartas ni lo subas a un repositorio.
 - El servidor Rust solo sirve `index.html`, `app/`, `assets/` y `docs/`. Si publicas la carpeta con Apache, el `.htaccess` actual **no bloquea `backend/`**.
+
+## Archivos: almacenamiento y cuentas de Drive
+
+- **Sin Drive:** iniciar sesión ya no pide permisos de Drive. Cada usuario tiene 50 MB en la base de datos para sus archivos y chats de IA.
+- **Cuentas:** en *Archivos › Gestión* se añaden tantas cuentas de Drive como se quiera. Con alguna conectada, los archivos nuevos van a Drive y «Mi unidad» las muestra juntas; la columna Propietario dice dónde está cada cosa.
+- **Google Cloud:** activar la API de Drive, añadir el permiso `https://www.googleapis.com/auth/drive` y, en modo de prueba, cada correo como usuario de prueba (la sesión caduca a los 7 días). La URL de redirección es la del inicio de sesión.
+- **Ordenar ahora:** deja cada carpeta de primer nivel en una sola cuenta, en segundo plano. El original va a la papelera de su cuenta solo si la copia está completa. No mueve archivos sueltos, «Launchpad» ni carpetas compartidas con terceros.
+- **Compartidos y ocultos:** lo compartido contigo tiene pestaña propia. «Ocultar» lo lleva a la Papelera, donde «Mostrar» lo recupera; no se toca el archivo de su dueño.
+- **Borrar:** «Vaciar papelera» no vacía las papeleras de Google. «Eliminar definitivamente» no se puede deshacer.
+- **Ajustes › Archivos:** pestañas, pestaña inicial, orden, columnas, densidad, animaciones, confirmaciones, vaciado automático y reparto.
+- **Ayuda con capturas:** [`docs/help/files.html`](docs/help/files.html) (botón «?» de Archivos).
+- **Limitaciones:** convertir y comprimir no funcionan con archivos de cuentas conectadas. El ZIP admite hasta 1 GB.
