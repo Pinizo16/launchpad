@@ -1,0 +1,47 @@
+---
+interface Props {
+  id?: string;
+  text: string;
+  sizeClass?: 'heading-2' | 'heading-3';
+}
+
+const { id, text, sizeClass = 'heading-2' } = Astro.props;
+const words = text.trim().split(/\s+/);
+---
+
+<section class="section tagline-section" id={id} aria-label={text}>
+  <div class="container">
+    <p class={`tagline-copy ${sizeClass}`} data-tagline-reveal>
+      {words.map((word, index) => (
+        <>
+          <span class="tagline-word">{word}</span>{index < words.length - 1 ? ' ' : ''}
+        </>
+      ))}
+    </p>
+  </div>
+</section>
+
+<style>
+  .tagline-section {
+    padding-top: var(--sp-900);
+    padding-bottom: var(--sp-900);
+  }
+
+  .tagline-copy {
+    max-width: var(--measure-max);
+    margin: 0 auto;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 768px) {
+    .tagline-section {
+      padding-top: var(--sp-700);
+      padding-bottom: var(--sp-700);
+    }
+
+    .tagline-copy {
+      text-align: left;
+    }
+  }
+</style>

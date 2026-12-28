@@ -1,0 +1,199 @@
+/* Launchpad Brand Design System Tokens (grounded in docs/MAESTRO.md + assets/logo.svg)
+ * Preserves Elaya spacing scale (B2), Tailwind type scale (B1), and smooth motion curve (B7).
+ * Uses Launchpad's real indigo/blue/violet brand palette on dark & light layered surfaces.
+ */
+
+:root {
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 260ms;
+  --dur-move: 480ms;
+  --dur-reveal: 650ms;
+
+  /* Spacing scale (B2) */
+  --sp-0: 0px;
+  --sp-25: 2px;
+  --sp-50: 4px;
+  --sp-75: 8px;
+  --sp-100: 12px;
+  --sp-200: 16px;
+  --sp-300: 24px;
+  --sp-400: 32px;
+  --sp-500: 40px;
+  --sp-600: 48px;
+  --sp-700: 64px;
+  --sp-800: 80px;
+  --sp-900: 96px;
+
+  /* Corner radius (Tailwind scale) */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
+  --r-2xl: 16px;
+  --r-3xl: 24px;
+  --r-full: 9999px;
+
+  /* Fonts */
+  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Container */
+  --container-max: 1120px;
+  --measure-max: 680px;
+
+  /* Default: Dark mode (Launchpad MAESTRO.md palette) */
+  color-scheme: dark;
+  --bg: #0f1117;
+  --bg-surface: #16181d;
+  --bg-elevated: #1c1f26;
+  --bg-hover: #252830;
+  --bg-strong: #2f3440;
+  --bg-ink-warm: #12141a;
+  --nav-bg: rgba(22, 24, 29, 0.82);
+  --menu-bg: rgba(15, 17, 23, 0.96);
+
+  --text: #e8eaed;
+  --text-muted: #9aa0a6;
+  --text-dim: #8b93a1;
+  --border: #2a2e38;
+  --border-strong: #373c4a;
+
+  /* Brand & semantic colors */
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-blue: #3b82f6;
+  --accent-violet: #8b5cf6;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-border: rgba(99, 102, 241, 0.38);
+
+  --c-home: #3b82f6;
+  --c-groups: #8b5cf6;
+  --c-ai: #a855f7;
+  --c-files: #22c55e;
+  --c-org: #f59e0b;
+  --c-news: #06b6d4;
+  --c-danger: #ef4444;
+  --c-warning: #f59e0b;
+  --c-success: #22c55e;
+
+  --c-home-soft: rgba(59, 130, 246, 0.14);
+  --c-groups-soft: rgba(139, 92, 246, 0.14);
+  --c-ai-soft: rgba(168, 85, 247, 0.14);
+  --c-files-soft: rgba(34, 197, 94, 0.14);
+  --c-org-soft: rgba(245, 158, 11, 0.14);
+  --c-news-soft: rgba(6, 182, 212, 0.14);
+  --c-danger-soft: rgba(239, 68, 68, 0.14);
+
+  --btn-primary-bg: #4f46e5;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #6366f1;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: #e8eaed;
+  --btn-ghost-hover: #252830;
+
+  --focus-ring: #818cf8;
+  --hero-grad-start: #60a5fa;
+  --hero-grad-mid: #818cf8;
+  --hero-grad-end: #a78bfa;
+  --reveal-dim: rgba(232, 234, 237, 0.28);
+  --reveal-lit: #e8eaed;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8f9fb;
+  --bg-hover: #eef0f4;
+  --bg-strong: #e2e5eb;
+  --bg-ink-warm: #f0f2f8;
+  --nav-bg: rgba(255, 255, 255, 0.86);
+  --menu-bg: rgba(244, 245, 247, 0.96);
+
+  --text: #1a1d23;
+  --text-muted: #525866;
+  --text-dim: #5e6675;
+  --border: #e2e5eb;
+  --border-strong: #cfd4de;
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-blue: #2563eb;
+  --accent-violet: #7c3aed;
+  --accent-soft: rgba(79, 70, 229, 0.10);
+  --accent-border: rgba(79, 70, 229, 0.28);
+
+  --c-home: #2563eb;
+  --c-groups: #7c3aed;
+  --c-ai: #9333ea;
+  --c-files: #16a34a;
+  --c-org: #d97706;
+  --c-news: #0891b2;
+  --c-danger: #dc2626;
+  --c-warning: #d97706;
+  --c-success: #16a34a;
+
+  --c-home-soft: rgba(37, 99, 235, 0.10);
+  --c-groups-soft: rgba(124, 58, 237, 0.10);
+  --c-ai-soft: rgba(147, 51, 234, 0.10);
+  --c-files-soft: rgba(22, 163, 74, 0.10);
+  --c-org-soft: rgba(217, 119, 6, 0.10);
+  --c-news-soft: rgba(8, 145, 178, 0.10);
+  --c-danger-soft: rgba(220, 38, 38, 0.10);
+
+  --btn-primary-bg: #4f46e5;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #4338ca;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: #1a1d23;
+  --btn-ghost-hover: #eef0f4;
+
+  --focus-ring: #4f46e5;
+  --hero-grad-start: #2563eb;
+  --hero-grad-mid: #4f46e5;
+  --hero-grad-end: #7c3aed;
+  --reveal-dim: rgba(26, 29, 35, 0.26);
+  --reveal-lit: #1a1d23;
+}
+
+/* Named text styles (Tailwind scale steps, zero italics, max weight 600) */
+.heading-1 { font-size: 60px; line-height: 60px; font-weight: 600; letter-spacing: -0.03em; }
+.heading-2 { font-size: 48px; line-height: 48px; font-weight: 600; letter-spacing: -0.025em; }
+.heading-3 { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+.heading-4 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; }
+.heading-5 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.015em; }
+.heading-6 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+
+.title-1 { font-size: 20px; line-height: 28px; font-weight: 500; }
+.title-2 { font-size: 18px; line-height: 28px; font-weight: 500; }
+.title-3 { font-size: 16px; line-height: 24px; font-weight: 500; }
+.title-4 { font-size: 14px; line-height: 20px; font-weight: 500; }
+.title-5 { font-size: 12px; line-height: 16px; font-weight: 500; }
+
+.body-1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.body-2 { font-size: 16px; line-height: 24px; font-weight: 500; }
+.body-3 { font-size: 16px; line-height: 24px; font-weight: 400; }
+.body-4 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.body-5 { font-size: 14px; line-height: 20px; font-weight: 500; }
+.body-6 { font-size: 14px; line-height: 20px; font-weight: 400; }
+
+.button-lg { font-size: 18px; line-height: 28px; font-weight: 600; }
+.button-md { font-size: 16px; line-height: 24px; font-weight: 600; }
+.button-sm { font-size: 14px; line-height: 20px; font-weight: 600; }
+.button-xsm { font-size: 12px; line-height: 16px; font-weight: 600; }
+
+.caption-1 { font-size: 14px; line-height: 20px; font-weight: 500; }
+.caption-2 { font-size: 14px; line-height: 20px; font-weight: 400; }
+.caption-3 { font-size: 12px; line-height: 16px; font-weight: 600; }
+.caption-4 { font-size: 12px; line-height: 16px; font-weight: 500; }
+.caption-5 { font-size: 12px; line-height: 16px; font-weight: 400; }
+
+@media (max-width: 768px) {
+  .heading-1 { font-size: 36px; line-height: 40px; }
+  .heading-2 { font-size: 30px; line-height: 36px; }
+  .heading-3 { font-size: 24px; line-height: 32px; }
+  .heading-4 { font-size: 24px; line-height: 32px; }
+}

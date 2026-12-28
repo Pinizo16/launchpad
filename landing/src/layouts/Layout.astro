@@ -1,0 +1,166 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath?: '/' | '/explorar/' | '/404';
+  ogTitle?: string;
+  faqSchema?: Array<{ q: string; a: string }>;
+}
+
+const {
+  title,
+  description,
+  currentPath = '/',
+  ogTitle = title,
+  faqSchema = [],
+} = Astro.props;
+
+const faqJsonLd =
+  faqSchema.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqSchema.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      })
+    : null;
+---
+
+<!doctype html>
+<html lang="es" data-theme="dark" data-path={currentPath}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#0f1117" id="themeMeta" />
+    <title>{title}</title>
+    <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+    {faqJsonLd && <script type="application/ld+json" set:html={faqJsonLd} />}
+    <script is:inline src="/assets/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="skip-link button-sm" href="#main">Saltar al contenido</a>
+    <slot />
+
+    <script>
+      (function () {
+        // 1. Scroll reveals via IntersectionObserver (B7: once, rise 32px, fade 0->1)
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var reveals = document.querySelectorAll('[data-reveal]');
+        if (reduce || !('IntersectionObserver' in window)) {
+          reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        } else {
+          var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+          reveals.forEach(function (el) { obs.observe(el); });
+        }
+
+        // 2. Tagline word by word reveal (fast, natural window: finishes before center of screen)
+        var taglines = document.querySelectorAll('[data-tagline-reveal]');
+        if (taglines.length > 0) {
+          if (reduce) {
+            taglines.forEach(function (block) {
+              block.querySelectorAll('.tagline-word').forEach(function (w) {
+                w.classList.add('is-lit');
+              });
+            });
+          } else {
+            var ticking = false;
+            var updateTaglines = function () {
+              ticking = false;
+              var vh = window.innerHeight || document.documentElement.clientHeight;
+              taglines.forEach(function (block) {
+                var rect = block.getBoundingClientRect();
+                var start = vh * 0.96;
+                var end = vh * 0.56;
+                var progress = (start - rect.top) / Math.max(1, start - end);
+                if (progress < 0) progress = 0;
+                if (progress > 1) progress = 1;
+                var words = block.querySelectorAll('.tagline-word');
+                var litCount = Math.ceil(progress * words.length);
+                words.forEach(function (w, idx) {
+                  w.classList.toggle('is-lit', idx < litCount);
+                });
+              });
+            };
+            var onScroll = function () {
+              if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateTaglines);
+              }
+            };
+            updateTaglines();
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll, { passive: true });
+          }
+        }
+
+        // 3. Theme toggle
+        var themeBtn = document.getElementById('themeToggle');
+        var syncThemeBtn = function () {
+          if (!themeBtn) return;
+          var isLight = document.documentElement.dataset.theme === 'light';
+          themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+          themeBtn.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+          var meta = document.getElementById('themeMeta');
+          if (meta) meta.setAttribute('content', isLight ? '#f4f5f7' : '#0f1117');
+          document.dispatchEvent(new CustomEvent('lp:theme', { detail: { theme: isLight ? 'light' : 'dark' } }));
+        };
+        if (themeBtn) {
+          syncThemeBtn();
+          themeBtn.addEventListener('click', function () {
+            var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem('lp-landing-theme', next); } catch (e) {}
+            syncThemeBtn();
+          });
+        }
+
+        // 4. Session detection (adapts CTAs if user is already signed in)
+        var loginUrl = '/app/api/auth/login.php';
+        var appUrl = '/app/';
+        var setAuthed = function (on) {
+          document.querySelectorAll('[data-auth-cta]').forEach(function (a) {
+            a.setAttribute('href', on ? appUrl : loginUrl);
+            var label = a.querySelector('[data-cta-label]');
+            if (label) {
+              var openText = a.getAttribute('data-open-text') || 'Abrir Launchpad';
+              var startText = a.getAttribute('data-start-text') || 'Empezar con Google';
+              label.textContent = on ? openText : startText;
+            }
+          });
+        };
+        if (window.location.protocol.indexOf('http') === 0) {
+          fetch('/app/api/index.php?path=me', { credentials: 'include' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { setAuthed(Boolean(d && d.authenticated)); })
+            .catch(function () {});
+        }
+      })();
+    </script>
+  </body>
+</html>

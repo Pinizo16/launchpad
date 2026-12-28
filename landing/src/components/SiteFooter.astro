@@ -1,0 +1,163 @@
+---
+import Icon from './Icon.astro';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand-col">
+      <a class="footer-brand" href="/">
+        <svg viewBox="0 0 64 64" width="26" height="26" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lpFootGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3B82F6" />
+              <stop offset="1" stop-color="#8B5CF6" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#lpFootGrad)" />
+          <path d="M18 38 L32 14 L46 38 H36 L32 30 L28 38 H18Z" fill="white" />
+          <circle cx="32" cy="44" r="3.5" fill="white" />
+        </svg>
+        <span class="title-3">Launchpad</span>
+      </a>
+      <p class="caption-2 muted footer-note">
+        Panel personal y multiusuario con cuenta de Google. Atajos, grupos, IA, archivos y agenda en una sola pestaña.
+      </p>
+    </div>
+
+    <nav class="footer-groups" aria-label="Pie de página">
+      <div class="footer-group">
+        <p class="caption-3 muted">Producto</p>
+        <a class="body-6 footer-link" href="/#funciones">Funciones principales</a>
+        <a class="body-6 footer-link" href="/#integraciones">Integraciones</a>
+        <a class="body-6 footer-link" href="/#casos">Casos de uso</a>
+        <a class="body-6 footer-link" href="/#comparativa">Comparativa</a>
+      </div>
+
+      <div class="footer-group">
+        <p class="caption-3 muted">Documentación</p>
+        <a class="body-6 footer-link" href="/explorar/">Leer más y catálogo</a>
+        <a class="body-6 footer-link" href="/explorar/#formatos">344 tipos de archivo</a>
+        <a class="body-6 footer-link" href="/explorar/#servidor">Arquitectura y servidor</a>
+        <a class="body-6 footer-link" href="/explorar/#estado">Estado actual</a>
+      </div>
+
+      <div class="footer-group">
+        <p class="caption-3 muted">Acceso y legal</p>
+        <a
+          class="body-6 footer-link"
+          href="/app/api/auth/login.php"
+          data-auth-cta
+          data-start-text="Entrar con Google"
+          data-open-text="Abrir panel"
+        >
+          <span data-cta-label>Entrar con Google</span>
+        </a>
+        <a class="body-6 footer-link" href="/docs/privacy.html">Privacidad</a>
+        <a class="body-6 footer-link" href="/docs/terms.html">Términos</a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container footer-bottom">
+    <p class="caption-5 dim">Launchpad. Disponible en español e inglés.</p>
+    <a class="caption-4 muted footer-top" href="#main">
+      Volver arriba
+      <Icon name="arrowUpRight" size={14} />
+    </a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-top: var(--sp-700);
+    padding-bottom: var(--sp-500);
+    background: var(--bg);
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
+    gap: var(--sp-600);
+    padding-bottom: var(--sp-600);
+  }
+
+  .footer-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+    max-width: 320px;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-75);
+    color: var(--text);
+  }
+
+  .brand-cut {
+    fill: var(--bg);
+  }
+
+  .footer-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-400);
+  }
+
+  .footer-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  .footer-link {
+    color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease);
+    width: fit-content;
+  }
+
+  .footer-link:hover {
+    color: var(--text);
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-200);
+    padding-top: var(--sp-300);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-50);
+    transition: color var(--dur-hover) var(--ease);
+  }
+
+  .footer-top:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 820px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+      gap: var(--sp-500);
+    }
+
+    .footer-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-300);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer-groups {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

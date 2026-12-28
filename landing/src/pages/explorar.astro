@@ -1,0 +1,1249 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Illustration from '../components/Illustration.astro';
+import TaglineReveal from '../components/TaglineReveal.astro';
+import Icon from '../components/Icon.astro';
+import {
+  allAiProviders,
+  aiInternalTools,
+  searchEngines,
+  aiSearchModes,
+  newsFeeds,
+  fileCategories,
+  serverTools,
+  builtInPalettes,
+  exploreFaqs,
+} from '../data/launchpad';
+
+const totalFileTypes = fileCategories.reduce((acc, c) => acc + c.count, 0);
+
+const areaDetails = [
+  {
+    name: 'Inicio',
+    icon: 'house',
+    color: 'var(--c-home)',
+    soft: 'var(--c-home-soft)',
+    points: [
+      'Atajos organizados por secciones, fijados, más usados y recientes.',
+      'Búsqueda web configurable con sugerencias y chat rápido desde la misma barra.',
+      'Paleta de comandos global con Ctrl K y atajos de teclado.',
+      'Panel lateral con notas y tareas persistentes por usuario.',
+    ],
+  },
+  {
+    name: 'Grupos',
+    icon: 'squaresFour',
+    color: 'var(--c-groups)',
+    soft: 'var(--c-groups-soft)',
+    points: [
+      'Conjuntos de páginas web que se abren a la vez en un solo gesto.',
+      'Útil para separar contextos de estudio, trabajo o lectura.',
+      'Sincronizados dentro de tu cuenta al iniciar sesión.',
+    ],
+  },
+  {
+    name: 'Archivos',
+    icon: 'folder',
+    color: 'var(--c-files)',
+    soft: 'var(--c-files-soft)',
+    points: [
+      '50 MB propios sin conceder permisos de Google Drive.',
+      'Conecta varias cuentas de Drive para sumar más espacio en la nube.',
+      'Vista unificada Mi unidad con columna de propietario por archivo.',
+      'Ordenar ahora, compartidos, ocultar en papelera, búsqueda con filtros y ZIP de hasta 1 GB.',
+    ],
+  },
+  {
+    name: 'IAs',
+    icon: 'sparkle',
+    color: 'var(--c-ai)',
+    soft: 'var(--c-ai-soft)',
+    points: [
+      'Respuestas en flujo continuo, historial, biblioteca y adjuntos desde Drive.',
+      'Control del tamaño de contexto, personas y parámetros por proveedor.',
+      'Renderizado seguro de Markdown y fórmulas matemáticas.',
+      'Dictado por voz y conversación a pantalla completa con esfera animada.',
+    ],
+  },
+  {
+    name: 'Organización',
+    icon: 'clock',
+    color: 'var(--c-org)',
+    soft: 'var(--c-org-soft)',
+    points: [
+      'Calculadora científica con motor propio.',
+      'Cronómetro, temporizador y alarmas con reloj en segundo plano.',
+      'Modo Pomodoro de concentración y reloj de zonas horarias.',
+      'Planificador con calendario, detalle del día y avisos por correo.',
+    ],
+  },
+  {
+    name: 'Noticias',
+    icon: 'newspaper',
+    color: 'var(--c-news)',
+    soft: 'var(--c-news-soft)',
+    points: [
+      'Barra superior ligera y pestaña dedicada con lectura limpia.',
+      '17 fuentes RSS y Atom con deduplicación por enlace y titulares parecidos.',
+      'Perfil de intereses adaptado a tu uso con opciones de me gusta y silenciar fuentes.',
+    ],
+  },
+];
+
+const architectureRows = [
+  { layer: 'Interfaz web', stack: 'HTML, CSS y JavaScript sin framework', detail: 'Módulos cargados bajo demanda y políticas sin estilos en línea.' },
+  { layer: 'Servidor', stack: 'Rust con axum y sqlx', detail: 'Mantiene rutas heredadas por compatibilidad y saneado en el servidor.' },
+  { layer: 'Base de datos', stack: 'PostgreSQL', detail: 'Migraciones automáticas al arrancar; empieza limpia sin importar datos antiguos.' },
+  { layer: 'Autenticación', stack: 'Google OAuth con PKCE y CSRF', detail: 'Tokens de Google y claves de IA cifrados de forma privada en el servidor.' },
+  { layer: 'Aislamiento', stack: 'iframe sandbox y Worker', detail: 'El JavaScript ejecutado por la IA corre sin acceso a la red.' },
+  { layer: 'Tareas periódicas', stack: 'Cron protegido con secreto', detail: 'Envío de recordatorios por correo, actualización de noticias y limpieza.' },
+];
+---
+
+<Layout
+  title="Explorar Launchpad · Guía completa de funciones y catálogo"
+  description="Inventario completo de Launchpad: las seis áreas, varias cuentas de Drive, 10 proveedores de IA, 5 buscadores, 17 fuentes RSS, 344 tipos de archivo y paletas."
+  currentPath="/explorar/"
+  faqSchema={exploreFaqs}
+>
+  <SiteNav currentPath="/explorar/" />
+
+  <main id="main">
+    <!-- 1. HERO DE EXPLORACIÓN -->
+    <section class="hero section" id="resumen">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <h1 class="heading-1">
+            Todo Launchpad,<br />
+            <span class="hero-gradient-text">al detalle.</span>
+          </h1>
+          <p class="body-3 muted">
+            La portada muestra solo lo esencial. Aquí tienes todo lo que ofrece el proyecto comprobado directamente en el repositorio: las seis áreas, cómo sumar más espacio con varias cuentas de Drive, proveedores de IA, fuentes de noticias, los {totalFileTypes} tipos de archivo y el estado actual.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary button-md"
+              href="/app/api/auth/login.php"
+              data-auth-cta
+              data-start-text="Empezar con Google"
+              data-open-text="Abrir Launchpad"
+            >
+              <Icon name="googleLogo" size={18} />
+              <span data-cta-label>Empezar con Google</span>
+            </a>
+            <a class="btn btn-secondary button-md" href="/">
+              <Icon name="arrowLeft" size={16} />
+              <span>Volver a la portada</span>
+            </a>
+          </div>
+        </div>
+
+        <nav class="surface index-box" aria-label="Índice de la página">
+          <p class="caption-3 accent-text">En esta página</p>
+          <a class="body-6 index-link" href="#areas">Las seis áreas en profundidad</a>
+          <a class="body-6 index-link" href="#espacio-drive">Más espacio con varias cuentas</a>
+          <a class="body-6 index-link" href="#integraciones">Proveedores y herramientas de IA</a>
+          <a class="body-6 index-link" href="#busqueda-noticias">Buscadores y fuentes RSS</a>
+          <a class="body-6 index-link" href="#formatos">{totalFileTypes} tipos de archivo</a>
+          <a class="body-6 index-link" href="#servidor">Arquitectura y nueve paletas</a>
+          <a class="body-6 index-link" href="#estado">Estado actual y límites</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 2. LAS SEIS ÁREAS EN DETALLE -->
+    <section class="section" id="areas">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Las seis áreas en profundidad</h2>
+          <p class="body-3 muted">
+            Todo lo que cada pestaña resuelve dentro de la aplicación real, con color propio para ubicar cada flujo de un vistazo.
+          </p>
+        </div>
+
+        <div class="areas-grid" data-reveal>
+          {areaDetails.map((area) => (
+            <article class="surface area-card">
+              <div class="area-head">
+                <span class="area-icon" style={`background:${area.soft};color:${area.color};border-color:${area.color}33;`}>
+                  <Icon name={area.icon} size={18} />
+                </span>
+                <h3 class="heading-6">{area.name}</h3>
+              </div>
+              <ul class="clean-list body-6 muted">
+                {area.points.map((point) => (
+                  <li class="check-row">
+                    <Icon name="check" size={14} class="accent-text" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ILUSTRACIONES: MULTI DRIVE Y FLUJO IA -->
+    <section class="section" id="espacio-drive">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Más espacio en la nube y trabajo conectado</h2>
+          <p class="body-3 muted">
+            Conectar varias cuentas de Google Drive te permite sumar almacenamiento gratuito en una sola vista, mientras que las IAs trabajan directamente sobre tus documentos y memoria privada.
+          </p>
+        </div>
+
+        <div class="feature-pair" data-reveal>
+          <article class="surface visual-card">
+            <Illustration
+              name="multi-drive"
+              label="Ilustración de varias cuentas de Google Drive unidas dentro de Mi unidad"
+            />
+            <div class="visual-copy">
+              <h3 class="heading-6">Suma varias cuentas de Google Drive</h3>
+              <p class="body-6 muted">
+                Es una gran opción para ampliar tu espacio sin ir cambiando de cuenta. Mi unidad muestra todos tus archivos juntos, indica el propietario de cada uno y Ordenar ahora agrupa cada carpeta principal en una sola cuenta en segundo plano.
+              </p>
+            </div>
+          </article>
+
+          <article class="surface visual-card">
+            <Illustration
+              name="ai-drive"
+              label="Ilustración de chat con IA conectado a claves cifradas y carpetas de Drive"
+            />
+            <div class="visual-copy">
+              <h3 class="heading-6">IAs conectadas a tus archivos y memoria</h3>
+              <p class="body-6 muted">
+                Tus claves se guardan cifradas de forma privada. Cada chat tiene su carpeta de trabajo en Drive y una memoria persistente que rechaza contraseñas o claves para proteger tu seguridad.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROVEEDORES Y HERRAMIENTAS INTERNAS DE IA -->
+    <section class="section" id="integraciones">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Proveedores y herramientas de IA</h2>
+          <p class="body-3 muted">
+            Diez proveedores preconfigurados más opciones personalizadas. Filtra por modalidad para consultar el catálogo sin salir de esta sección.
+          </p>
+        </div>
+
+        <div class="filter-bar" data-provider-filters data-reveal>
+          <div class="filter-group" role="group" aria-label="Filtrar proveedores de IA">
+            <button type="button" class="filter-btn button-sm" data-provider-filter="todos" aria-pressed="true">
+              Todos ({allAiProviders.length})
+            </button>
+            <button type="button" class="filter-btn button-sm" data-provider-filter="Pago" aria-pressed="false">
+              Pago (8)
+            </button>
+            <button type="button" class="filter-btn button-sm" data-provider-filter="Gratuito" aria-pressed="false">
+              Gratuito (2)
+            </button>
+            <button type="button" class="filter-btn button-sm" data-provider-filter="Propio" aria-pressed="false">
+              Propio (2)
+            </button>
+          </div>
+          <p class="caption-2 muted tabular" id="providerCount">Mostrando {allAiProviders.length} de {allAiProviders.length} opciones</p>
+        </div>
+
+        <div class="providers-grid" id="providersGrid" data-reveal>
+          {allAiProviders.map((prov) => (
+            <article class="surface provider-card" data-provider-group={prov.group}>
+              <div class="provider-top">
+                <h3 class="title-2">{prov.name}</h3>
+                <span class="caption-4 provider-tag">{prov.group}</span>
+              </div>
+              <p class="caption-4 dim">Protocolo: {prov.protocol}</p>
+              <p class="body-6 muted">{prov.detail}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="tools-subsection" data-reveal>
+          <div class="subsection-head">
+            <h3 class="heading-4">Herramientas internas del asistente</h3>
+            <p class="body-6 muted">
+              Capacidades documentadas en el manual interno de Launchpad que los modelos pueden invocar según el contexto.
+            </p>
+          </div>
+          <div class="internal-tools-grid">
+            {aiInternalTools.map((tool) => (
+              <article class="surface-elevated internal-tool-card">
+                <p class="caption-4 accent-text mono">{tool.key}</p>
+                <h4 class="title-3">{tool.title}</h4>
+                <p class="body-6 muted">{tool.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAGLINE REVEAL -->
+    <TaglineReveal
+      id="arquitectura-nota"
+      text="Separamos lo que ya corre en tu navegador de lo que requiere herramientas opcionales en el servidor."
+      sizeClass="heading-2"
+    />
+
+    <!-- 6. BUSCADORES Y NOTICIAS -->
+    <section class="section" id="busqueda-noticias">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Buscadores y fuentes de noticias</h2>
+          <p class="body-3 muted">
+            Los motores configurables para el día a día y el catálogo real de fuentes RSS y Atom del lector de Noticias.
+          </p>
+        </div>
+
+        <div class="surface illu-card" data-reveal>
+          <Illustration
+            name="news-feed"
+            label="Ilustración del lector de Noticias con 17 fuentes RSS y Atom sin duplicados"
+          />
+        </div>
+
+        <div class="two-col" data-reveal>
+          <article class="surface panel-block">
+            <h3 class="heading-5">Buscadores web en Inicio</h3>
+            <ul class="clean-list body-6">
+              {searchEngines.map((eng) => (
+                <li class="line-item">
+                  <span class="title-4">{eng.name}</span>
+                  <span class="caption-2 muted">{eng.note}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="surface panel-block">
+            <h3 class="heading-5">Búsqueda web para IA</h3>
+            <ul class="clean-list body-6">
+              {aiSearchModes.map((mode) => (
+                <li class="line-item">
+                  <span class="title-4">{mode.name}</span>
+                  <span class="caption-2 muted">{mode.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+
+        <article class="surface panel-block feeds-block" data-reveal>
+          <div class="feeds-head">
+            <h3 class="heading-5">Catálogo de Noticias ({newsFeeds.length} fuentes RSS y Atom)</h3>
+            <p class="body-6 muted">
+              Con deduplicación automática de enlaces y titulares parecidos, además de un perfil que aprende tus intereses según lo que lees.
+            </p>
+          </div>
+          <div class="feeds-list">
+            {newsFeeds.map((feed) => (
+              <span class="feed-chip body-5">{feed}</span>
+            ))}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. EXPLORADOR DE LOS 344 TIPOS DE ARCHIVO -->
+    <section class="section" id="formatos">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">{totalFileTypes} tipos de archivo en 10 categorías</h2>
+          <p class="body-3 muted">
+            Extraído de la matriz de capacidades generada desde filetypes.js. Hoy el icono y la categoría están activos; los visores e intérpretes avanzados se completan por fases.
+          </p>
+        </div>
+
+        <div class="formats-controls surface" data-reveal>
+          <label class="search-field" for="formatSearch">
+            <Icon name="magnifyingGlass" size={18} class="muted" />
+            <span class="sr-only">Buscar categoría o extensión de archivo</span>
+            <input
+              id="formatSearch"
+              type="search"
+              placeholder="Buscar extensión o categoría, por ejemplo pdf, glb o rust"
+              class="body-6"
+              autocomplete="off"
+            />
+          </label>
+          <p class="caption-2 muted tabular" id="formatTotals">
+            Mostrando 10 categorías · {totalFileTypes} tipos registrados
+          </p>
+        </div>
+
+        <div class="formats-grid" id="formatsGrid" data-reveal>
+          {fileCategories.map((cat) => (
+            <article
+              class="surface format-card"
+              data-format-card
+              data-search={`${cat.name} ${cat.preview} ${cat.examples.join(' ')}`.toLowerCase()}
+              data-count={cat.count}
+            >
+              <div class="format-top">
+                <h3 class="heading-6">{cat.name}</h3>
+                <span class="caption-3 tabular format-count">{cat.count} tipos</span>
+              </div>
+              <p class="body-6 muted">{cat.preview}</p>
+              <div class="ext-list">
+                {cat.examples.map((ext) => (
+                  <code class="ext-chip caption-5">{ext}</code>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="surface empty-state" id="formatsEmpty" hidden>
+          <Icon name="info" size={24} class="accent-text" />
+          <h3 class="heading-6">Sin coincidencias en las categorías</h3>
+          <p class="body-6 muted">Prueba con otra extensión como mp4, json, psd, epub o limpia el buscador.</p>
+          <button type="button" class="btn btn-secondary button-sm" id="resetFormatSearch">
+            Limpiar búsqueda
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. HERRAMIENTAS DE SERVIDOR, PALETAS Y ARQUITECTURA -->
+    <section class="section" id="servidor">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Servidor, utilidades y paletas</h2>
+          <p class="body-3 muted">
+            Qué mueve Launchpad por debajo, qué utilidades opcionales habilitan conversiones avanzadas y las nueve paletas integradas de apariencia.
+          </p>
+        </div>
+
+        <div class="surface table-wrap" data-reveal>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col" class="caption-3 muted">Capa</th>
+                <th scope="col" class="caption-3 muted">Tecnología</th>
+                <th scope="col" class="caption-3 muted">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              {architectureRows.map((row) => (
+                <tr>
+                  <th scope="row" class="title-4">{row.layer}</th>
+                  <td class="body-6">{row.stack}</td>
+                  <td class="body-6 muted">{row.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tools-subsection" data-reveal>
+          <div class="subsection-head">
+            <h3 class="heading-4">Herramientas externas opcionales</h3>
+            <p class="body-6 muted">
+              Solo para instalaciones en servidor propio si quieres conversiones y vistas previas de formatos no nativos del navegador.
+            </p>
+          </div>
+          <div class="server-tools-list surface">
+            {serverTools.map((tool) => (
+              <article class="server-tool-row">
+                <h4 class="title-3">{tool.name}</h4>
+                <p class="caption-2 accent-text">{tool.scope}</p>
+                <p class="body-6 muted">{tool.purpose}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="tools-subsection" data-reveal>
+          <div class="subsection-head">
+            <h3 class="heading-4">Nueve paletas integradas dentro de la app</h3>
+            <p class="body-6 muted">
+              Colores reales definidos en Launchpad para tema oscuro y claro, además de fondos personalizados.
+            </p>
+          </div>
+          <div class="palettes-grid">
+            {builtInPalettes.map((pal) => (
+              <article class="surface palette-card">
+                <div class="swatches" aria-hidden="true">
+                  <span class="swatch" style={`background:${pal.bg};`} title="Fondo"></span>
+                  <span class="swatch" style={`background:${pal.card};`} title="Tarjeta"></span>
+                  <span class="swatch" style={`background:${pal.text};`} title="Texto"></span>
+                  <span class="swatch" style={`background:${pal.accent};`} title="Acento"></span>
+                </div>
+                <div class="palette-meta">
+                  <span class="title-4">{pal.name}</span>
+                  <span class="caption-4 dim">Base {pal.base}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ESTADO ACTUAL Y LIMITACIONES -->
+    <section class="section" id="estado">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Estado actual y limitaciones conocidas</h2>
+          <p class="body-3 muted">
+            Sin promesas infladas: esto es exactamente lo que está probado y lo que sigue en desarrollo según la documentación del proyecto.
+          </p>
+        </div>
+
+        <div class="status-grid" data-reveal>
+          <article class="surface status-card">
+            <div class="status-head">
+              <Icon name="shieldCheck" size={20} class="status-ok" />
+              <h3 class="heading-6">Verificado a mano</h3>
+            </div>
+            <ul class="clean-list body-6 muted">
+              <li>Base del servidor Rust, configuración y migraciones.</li>
+              <li>Inicio de sesión con Google, sesiones y cierre de sesión.</li>
+              <li>Recursos de datos, Google Drive, ZIP y conversión local.</li>
+              <li>Núcleo de IA: ajustes, claves cifradas, streaming e historial.</li>
+            </ul>
+          </article>
+
+          <article class="surface status-card">
+            <div class="status-head">
+              <Icon name="warningCircle" size={20} class="status-warn" />
+              <h3 class="heading-6">Pendiente o limitado</h3>
+            </div>
+            <ul class="clean-list body-6 muted">
+              <li>Fases posteriores escritas y compiladas, pendientes de probar contra servicios reales.</li>
+              <li>Convertir y comprimir no funcionan sobre cuentas de Drive conectadas aparte.</li>
+              <li>Límite de 50 MB sin Drive y hasta 1 GB en descargas ZIP.</li>
+              <li>En desarrollo: faltan varios visores e intérpretes de la matriz de 344 tipos.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. PREGUNTAS TÉCNICAS Y EMPEZAR YA -->
+    <section class="section" id="preguntas">
+      <div class="container faq-layout">
+        <div class="section-head faq-head" data-reveal>
+          <h2 class="heading-2">Preguntas frecuentes</h2>
+          <p class="body-3 muted">
+            Dudas habituales sobre seguridad, límites reales de almacenamiento y el estado del visor.
+          </p>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          {exploreFaqs.map((item) => (
+            <details class="surface faq-item">
+              <summary class="faq-question title-3">
+                <span>{item.q}</span>
+                <Icon name="caretDown" size={18} class="faq-caret" />
+              </summary>
+              <p class="body-6 muted faq-answer">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta-section" id="empezar">
+      <div class="container">
+        <div class="surface cta-box" data-reveal>
+          <div class="cta-copy">
+            <h2 class="heading-2">Pruébalo a tu ritmo</h2>
+            <p class="body-3 muted">
+              Empieza con Google sin conceder Drive o vuelve a la portada para ver el vídeo real de Launchpad.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a
+              class="btn btn-primary button-md"
+              href="/app/api/auth/login.php"
+              data-auth-cta
+              data-start-text="Empezar con Google"
+              data-open-text="Abrir Launchpad"
+            >
+              <Icon name="googleLogo" size={18} />
+              <span data-cta-label>Empezar con Google</span>
+            </a>
+            <a class="btn btn-secondary button-md" href="/">
+              <Icon name="arrowLeft" size={16} />
+              <span>Volver a la portada</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Layout>
+
+<script>
+  (function () {
+    var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-provider-filter]'));
+    var providerCards = Array.prototype.slice.call(document.querySelectorAll('[data-provider-group]'));
+    var providerCount = document.getElementById('providerCount');
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-provider-filter');
+        filterButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        var shown = 0;
+        providerCards.forEach(function (card) {
+          var match = target === 'todos' || card.getAttribute('data-provider-group') === target;
+          card.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (providerCount) {
+          providerCount.textContent = 'Mostrando ' + shown + ' de ' + providerCards.length + ' opciones';
+        }
+      });
+    });
+
+    var input = document.getElementById('formatSearch');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-format-card]'));
+    var totals = document.getElementById('formatTotals');
+    var empty = document.getElementById('formatsEmpty');
+    var resetBtn = document.getElementById('resetFormatSearch');
+
+    var applyFilter = function () {
+      var q = input ? input.value.trim().toLowerCase() : '';
+      var visibleCats = 0;
+      var visibleTypes = 0;
+      cards.forEach(function (card) {
+        var hay = card.getAttribute('data-search') || '';
+        var match = !q || hay.indexOf(q) >= 0;
+        card.hidden = !match;
+        if (match) {
+          visibleCats += 1;
+          visibleTypes += Number(card.getAttribute('data-count') || 0);
+        }
+      });
+      if (totals) {
+        totals.textContent = 'Mostrando ' + visibleCats + ' categorías · ' + visibleTypes + ' tipos registrados';
+      }
+      if (empty) {
+        empty.hidden = visibleCats > 0;
+      }
+    };
+
+    if (input) input.addEventListener('input', applyFilter);
+    if (resetBtn && input) {
+      resetBtn.addEventListener('click', function () {
+        input.value = '';
+        applyFilter();
+        input.focus();
+      });
+    }
+  })();
+</script>
+
+<style>
+  .hero {
+    padding-top: 136px;
+    padding-bottom: var(--sp-700);
+  }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr);
+    gap: var(--sp-600);
+    align-items: end;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-300);
+    max-width: var(--measure-max);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+    align-items: center;
+  }
+
+  .index-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+    padding: var(--sp-300);
+    border-color: var(--accent-border);
+  }
+
+  .index-link {
+    color: var(--text-muted);
+    transition: color var(--dur-hover) var(--ease);
+    width: fit-content;
+  }
+
+  .index-link:hover {
+    color: var(--accent-hover);
+  }
+
+  /* Areas (6 cards = 2x3, zero orphan) */
+  .areas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .area-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+    padding: var(--sp-300);
+  }
+
+  .area-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-100);
+  }
+
+  .area-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-lg);
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+
+  .clean-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-75);
+  }
+
+  /* Visual feature pair */
+  .feature-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-300);
+  }
+
+  .visual-card {
+    padding: var(--sp-200);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+  }
+
+  .visual-copy {
+    padding: 0 var(--sp-75) var(--sp-75);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-75);
+  }
+
+  .illu-card {
+    padding: var(--sp-200);
+    margin-bottom: var(--sp-300);
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-200);
+    flex-wrap: wrap;
+    margin-bottom: var(--sp-300);
+  }
+
+  .filter-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--sp-50);
+    padding: var(--sp-50);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+  }
+
+  .filter-btn {
+    padding: var(--sp-75) var(--sp-100);
+    border: 0;
+    border-radius: var(--r-lg);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+  }
+
+  .filter-btn:hover {
+    color: var(--text);
+  }
+
+  .filter-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+
+  .filter-btn:active {
+    transform: scale(0.98);
+  }
+
+  .providers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .provider-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-75);
+    padding: var(--sp-300);
+  }
+
+  .provider-card[hidden] {
+    display: none;
+  }
+
+  .provider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-100);
+  }
+
+  .provider-tag {
+    padding: var(--sp-25) var(--sp-75);
+    border-radius: var(--r-md);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-hover);
+  }
+
+  .tools-subsection {
+    margin-top: var(--sp-700);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-300);
+  }
+
+  .subsection-head {
+    max-width: var(--measure-max);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  .internal-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .internal-tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-75);
+    padding: var(--sp-200);
+  }
+
+  /* Search and News */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .panel-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+    padding: var(--sp-300);
+  }
+
+  .line-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-25);
+    padding-bottom: var(--sp-100);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .line-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .feeds-block {
+    margin-top: var(--sp-200);
+  }
+
+  .feeds-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-75);
+    max-width: var(--measure-max);
+  }
+
+  .feeds-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-75);
+  }
+
+  .feed-chip {
+    padding: var(--sp-75) var(--sp-100);
+    border-radius: var(--r-lg);
+    background: var(--c-news-soft);
+    border: 1px solid var(--border-strong);
+  }
+
+  /* File formats explorer */
+  .formats-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-200);
+    flex-wrap: wrap;
+    padding: var(--sp-200);
+    margin-bottom: var(--sp-300);
+  }
+
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-100);
+    flex: 1 1 320px;
+    min-height: 44px;
+    padding: var(--sp-75) var(--sp-100);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-lg);
+  }
+
+  .search-field input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+  }
+
+  .search-field input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .formats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .format-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+    padding: var(--sp-300);
+  }
+
+  .format-card[hidden] {
+    display: none;
+  }
+
+  .format-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-100);
+  }
+
+  .format-count {
+    padding: var(--sp-25) var(--sp-75);
+    border-radius: var(--r-md);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-hover);
+    white-space: nowrap;
+  }
+
+  .ext-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-50);
+  }
+
+  .ext-chip {
+    padding: var(--sp-25) var(--sp-75);
+    border-radius: var(--r-sm);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+  }
+
+  .empty-state {
+    margin-top: var(--sp-200);
+    padding: var(--sp-600) var(--sp-300);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--sp-100);
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  /* Tables and server tools */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: var(--sp-200) var(--sp-300);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .data-table tbody tr:last-child th,
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .data-table thead th {
+    background: var(--bg-elevated);
+  }
+
+  .server-tools-list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .server-tool-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.8fr);
+    gap: var(--sp-200);
+    padding: var(--sp-200) var(--sp-300);
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .server-tool-row:last-child {
+    border-bottom: 0;
+  }
+
+  .palettes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .palette-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+    padding: var(--sp-200);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-50);
+  }
+
+  .swatch {
+    display: block;
+    height: 30px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border-strong);
+  }
+
+  .palette-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-100);
+  }
+
+  /* Status */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .status-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+    padding: var(--sp-300);
+  }
+
+  .status-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-100);
+  }
+
+  .status-ok { color: var(--c-success); }
+  .status-warn { color: var(--c-warning); }
+
+  /* FAQ and CTA */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: var(--sp-600);
+    align-items: start;
+  }
+
+  .faq-head {
+    margin-bottom: 0;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  .faq-item {
+    padding: var(--sp-200) var(--sp-300);
+  }
+
+  .faq-item[open] {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+  }
+
+  .faq-question {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-200);
+    cursor: pointer;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-caret {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform var(--dur-move) var(--ease);
+  }
+
+  .faq-item[open] .faq-caret {
+    transform: rotate(180deg);
+    color: var(--accent-hover);
+  }
+
+  .faq-answer {
+    margin-top: var(--sp-100);
+  }
+
+  .cta-section {
+    padding-bottom: var(--sp-900);
+  }
+
+  .cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-400);
+    padding: var(--sp-600);
+    flex-wrap: wrap;
+    border-color: var(--accent-border);
+  }
+
+  .cta-copy {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+    align-items: center;
+  }
+
+  @media (max-width: 1024px) {
+    .internal-tools-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .providers-grid,
+    .palettes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 820px) {
+    .hero {
+      padding-top: 112px;
+      padding-bottom: var(--sp-600);
+    }
+
+    .hero-layout,
+    .areas-grid,
+    .feature-pair,
+    .two-col,
+    .formats-grid,
+    .status-grid,
+    .faq-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .providers-grid,
+    .internal-tools-grid,
+    .palettes-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .server-tool-row {
+      grid-template-columns: 1fr;
+      gap: var(--sp-50);
+      padding: var(--sp-200);
+    }
+
+    .cta-box {
+      padding: var(--sp-300);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: var(--sp-100) var(--sp-200);
+    }
+  }
+</style>

@@ -31,6 +31,7 @@ pub fn router(state: AppState) -> Router {
         .route("/app/api/*rest", any(api_by_path))
         .fallback(static_fallback)
         .layer(middleware::from_fn_with_state(state.clone(), canonical_host))
+        .layer(middleware::from_fn_with_state(state.clone(), error_pages))
         .with_state(state)
         .layer(DefaultBodyLimit::max(upload_limit))
         .layer(middleware::from_fn(security_headers))
@@ -216,6 +217,26 @@ async fn security_headers(req: Request, next: Next) -> Response {
 /// Sirve index.html, app/, assets/ y docs/ desde LP_STATIC_DIR, y nada más.
 /// Apache lo garantizaba con .htaccess; aquí se hace con una lista de rutas permitidas para no
 /// exponer app/api/*.php, data/, private/, backend/ (con su .env) ni ficheros ocultos.
+/// Al navegar (Accept: text/html) los errores salen como página; la API sigue en JSON.
+async fn error_pages(State(state): State<AppState>, req: Request, next: Next) -> Response {
+    let html = req.method() == axum::http::Method::GET
+        && req.headers().get("accept").and_then(|v| v.to_str().ok()).is_some_and(|a| a.contains("text/html"));
+    let res = next.run(req).await;
+    let status = res.status();
+    if !html || !(status.is_client_error() || status.is_server_error()) {
+        return res;
+    }
+    let page = match status.as_u16() {
+        401 | 403 => "403.html",
+        429 | 500.. => "500.html",
+        _ => "404.html",
+    };
+    match std::fs::read_to_string(std::path::Path::new(&state.config.static_dir).join(page)) {
+        Ok(body) => (status, [("content-type", "text/html; charset=utf-8"), ("cache-control", "no-store")], body).into_response(),
+        Err(_) => res,
+    }
+}
+
 async fn static_fallback(State(state): State<AppState>, req: Request) -> Response {
     if !static_path_allowed(req.uri().path()) {
         return AppError::NotFound.into_response();
@@ -236,6 +257,12 @@ fn static_path_allowed(path: &str) -> bool {
     }
     path == "/"
         || path == "/index.html"
+        || path == "/403.html"
+        || path == "/404.html"
+        || path == "/500.html"
+        || path == "/explorar"
+        || path == "/explorar/"
+        || path.starts_with("/explorar/")
         || path.starts_with("/app/")
         || path.starts_with("/assets/")
         || path.starts_with("/docs/")

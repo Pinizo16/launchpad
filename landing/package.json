@@ -1,0 +1,16 @@
+{
+  "name": "launchpad-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "publish": "astro build && node scripts/publish.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.5",
+    "@fontsource-variable/geist-mono": "^5.2.5",
+    "astro": "^5.7.0"
+  }
+}

@@ -1,0 +1,887 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HeroVideo from '../components/HeroVideo.astro';
+import Illustration from '../components/Illustration.astro';
+import TaglineReveal from '../components/TaglineReveal.astro';
+import Icon from '../components/Icon.astro';
+import { coreModules, primaryIntegrations, homeFaqs } from '../data/launchpad';
+
+const comparisonRows = [
+  {
+    area: 'Inicio de jornada',
+    before: 'Buscar entre marcadores, historial y varias pestañas abiertas.',
+    after: 'Atajos por secciones, fijados, recientes y paleta Ctrl K.',
+  },
+  {
+    area: 'Apertura de proyectos',
+    before: 'Abrir cada sitio uno a uno cada mañana.',
+    after: 'Grupos que lanzan todas las páginas de una tarea a la vez.',
+  },
+  {
+    area: 'Archivos y espacio',
+    before: 'Cambiar de cuenta de Google Drive en distintas ventanas.',
+    after: '50 MB propios o varias cuentas de Drive unidas para sumar más espacio.',
+  },
+  {
+    area: 'Inteligencia artificial',
+    before: 'Copiar y pegar contexto en webs separadas.',
+    after: 'Proveedores propios con claves cifradas, archivos y memoria en Drive.',
+  },
+  {
+    area: 'Agenda y reloj',
+    before: 'Depender de extensiones sueltas o pestañas de temporizador.',
+    after: 'Calculadora, alarmas, Pomodoro, zonas horarias y planificador.',
+  },
+  {
+    area: 'Estilo e idioma',
+    before: 'Cada servicio con una interfaz y tema distintos.',
+    after: 'Nueve paletas, tema oscuro y claro, en español e inglés.',
+  },
+];
+
+const useCases = [
+  {
+    id: 'estudio',
+    label: 'Estudio e investigación',
+    title: 'Apuntes, lecturas y consultas en un solo sitio',
+    body: 'Reúne el campus, tus PDF y los grupos de investigación en una apertura. Usa la IA con búsqueda web o memoria persistente para ordenar ideas sin saltar entre ventanas.',
+    modules: ['Grupos', 'IAs con memoria', 'Archivos', 'Pomodoro'],
+    illu: 'groups-launch' as const,
+    illuLabel: 'Esquema de un grupo que abre varias páginas de estudio a la vez',
+    workflow: [
+      'Abre el grupo del tema con todas tus fuentes.',
+      'Consulta un documento guardado junto al chat de IA.',
+      'Marca bloques de concentración desde Organización.',
+    ],
+  },
+  {
+    id: 'almacenamiento',
+    label: 'Más espacio en la nube',
+    title: 'Reúne varias cuentas de Drive en una sola unidad',
+    body: 'Conectar varias cuentas de Google Drive te permite ampliar tu espacio gratuito sin ir cambiando de sesión. Mi unidad muestra todo junto e indica a qué cuenta pertenece cada archivo.',
+    modules: ['Archivos', 'Multi Drive', 'Ordenar ahora', 'ZIP hasta 1 GB'],
+    illu: 'multi-drive' as const,
+    illuLabel: 'Esquema de tres cuentas de Google Drive reunidas en una sola vista de Mi unidad',
+    workflow: [
+      'Añade tus cuentas de Drive desde Gestión.',
+      'Encuentra archivos de cualquiera de ellas sin cambiar de pestaña.',
+      'Deja que Ordenar ahora mantenga cada carpeta en una sola cuenta.',
+    ],
+  },
+  {
+    id: 'diario',
+    label: 'Gestión diaria',
+    title: 'Una portada serena para empezar cada mañana',
+    body: 'Consulta titulares filtrados, apunta notas en el panel lateral y revisa el planificador con avisos por correo. Todo se guarda asociado a tu cuenta de Google.',
+    modules: ['Inicio', 'Notas y tareas', 'Noticias', 'Planificador'],
+    illu: 'org-clock' as const,
+    illuLabel: 'Esquema de reloj Pomodoro, zonas horarias y avisos por correo',
+    workflow: [
+      'Revisa tareas pendientes y notas en el panel lateral.',
+      'Organiza el día con alarmas, zonas horarias y agenda.',
+      'Recibe recordatorios por correo cuando llegue la hora.',
+    ],
+  },
+];
+---
+
+<Layout
+  title="Launchpad · Todo tu día en un solo panel"
+  description="Reúne atajos, grupos de pestañas, inteligencia artificial, varias cuentas de Drive y agenda con tu cuenta de Google."
+  currentPath="/"
+  faqSchema={homeFaqs}
+>
+  <SiteNav currentPath="/" />
+
+  <main id="main">
+    <!-- 1. HERO CON VÍDEO REAL -->
+    <section class="hero section" id="inicio">
+      <div class="container hero-stack">
+        <div class="hero-copy">
+          <h1 class="heading-1">
+            Todo tu día<br />
+            <span class="hero-gradient-text">en un solo panel.</span>
+          </h1>
+          <p class="body-3 muted hero-lede">
+            Atajos, grupos de pestañas, chat con tus IAs, archivos de Drive y agenda diaria en una sola web con tu cuenta de Google.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary button-md"
+              href="/app/api/auth/login.php"
+              data-auth-cta
+              data-start-text="Empezar con Google"
+              data-open-text="Abrir Launchpad"
+            >
+              <Icon name="googleLogo" size={18} />
+              <span data-cta-label>Empezar con Google</span>
+            </a>
+            <a class="btn btn-secondary button-md" href="/explorar/">
+              <span>Leer más</span>
+              <Icon name="arrowRight" size={16} />
+            </a>
+          </div>
+          <p class="caption-2 dim hero-proof">
+            Sin permisos de Drive obligatorios al entrar. Español e inglés. Tema oscuro y claro.
+          </p>
+        </div>
+
+        <HeroVideo />
+      </div>
+    </section>
+
+    <!-- 2. PROBLEMA A SOLUCIÓN (con ilustración SVG en código) -->
+    <section class="section" id="problema">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Menos pestañas cada día</h2>
+          <p class="body-3 muted">
+            Cuando cada herramienta vive en una ventana distinta, abrir el ordenador cuesta más de lo necesario. Launchpad agrupa lo que usas cada día bajo una sola entrada.
+          </p>
+        </div>
+
+        <div class="surface illu-card" data-reveal>
+          <Illustration
+            name="panel-chaos"
+            label="Ilustración que compara seis pestañas sueltas frente al panel unificado de Launchpad"
+          />
+        </div>
+
+        <div class="split-compare" data-reveal>
+          <article class="surface split-col">
+            <h3 class="heading-6 muted">Antes</h3>
+            <ul class="clean-list body-6 muted">
+              <li>Marcadores perdidos en carpetas que nunca se abren.</li>
+              <li>Grupos de trabajo recreados a mano cada mañana.</li>
+              <li>Archivos repartidos entre varias cuentas de Google Drive.</li>
+              <li>Conversaciones con IA separadas de tus documentos y notas.</li>
+            </ul>
+          </article>
+
+          <article class="surface-elevated split-col split-col-accent">
+            <h3 class="heading-6 accent-text">Con Launchpad</h3>
+            <ul class="clean-list body-6">
+              <li>Inicio con secciones, fijados, recientes y búsqueda global con <kbd class="kbd">Ctrl K</kbd>.</li>
+              <li>Grupos que abren varias páginas a la vez desde un solo clic.</li>
+              <li>Un solo espacio que reúne 50 MB propios y todas tus cuentas de Drive.</li>
+              <li>IAs con claves privadas cifradas, adjuntos de Drive y memoria persistente.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HERRAMIENTAS PRINCIPALES -->
+    <section class="section" id="funciones">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Cinco áreas principales. Nada que estorbe.</h2>
+          <p class="body-3 muted">
+            Aquí reunimos solo las piezas centrales del panel. En la página de Leer más encontrarás el catálogo completo con todas las integraciones, noticias, paletas y los 344 tipos de archivo.
+          </p>
+        </div>
+
+        <div class="modules-list" data-reveal>
+          {coreModules.map((mod) => (
+            <article class="module-row">
+              <div class="module-name-col">
+                <span class="module-icon" style={`background:${mod.soft};color:${mod.color};border-color:${mod.color}33;`}>
+                  <Icon name={mod.icon} size={20} />
+                </span>
+                <h3 class="title-2">{mod.name}</h3>
+              </div>
+              <p class="body-3 muted module-summary">{mod.summary}</p>
+              <p class="caption-2 dim module-detail">{mod.detail}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="section-link-row" data-reveal>
+          <p class="body-6 muted">
+            ¿Quieres revisar todas las herramientas, proveedores de IA, fuentes de noticias y formatos?
+          </p>
+          <a class="btn btn-secondary button-sm" href="/explorar/">
+            <span>Leer más y ver todo</span>
+            <Icon name="arrowRight" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TAGLINE REVEAL (rápido y natural) -->
+    <TaglineReveal
+      id="enfoque"
+      text="Una portada tranquila para abrir cada mañana sin ruido ni diez ventanas distintas."
+      sizeClass="heading-2"
+    />
+
+    <!-- 5. INTEGRACIONES PRINCIPALES -->
+    <section class="section" id="integraciones">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Integraciones principales</h2>
+          <p class="body-3 muted">
+            Conecta solo los servicios que utilizas. Tus claves se guardan cifradas de forma privada y puedes cambiarlas o borrarlas cuando quieras.
+          </p>
+        </div>
+
+        <div class="integrations-grid" data-reveal>
+          {primaryIntegrations.map((item) => (
+            <article class="surface integration-card">
+              <span class="int-dot" style={`background:${item.color};`} aria-hidden="true"></span>
+              <p class="caption-4" style={`color:${item.color};`}>{item.category}</p>
+              <h3 class="title-2">{item.name}</h3>
+              <p class="body-6 muted">{item.role}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="section-link-row" data-reveal>
+          <p class="body-6 muted">
+            El catálogo completo incluye los 10 proveedores preconfigurados, APIs propias, 5 buscadores y 17 fuentes RSS.
+          </p>
+          <a class="btn btn-ghost button-sm accent-link" href="/explorar/#integraciones">
+            <span>Ver todas las integraciones</span>
+            <Icon name="arrowRight" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CÓMO FUNCIONA -->
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Listo en tres pasos</h2>
+          <p class="body-3 muted">
+            Empieza con tu cuenta de Google en segundos, sin conceder acceso a Drive si todavía no lo necesitas.
+          </p>
+        </div>
+
+        <div class="steps-list" data-reveal>
+          <article class="step-row">
+            <p class="caption-3 step-badge" style="color:var(--c-home);background:var(--c-home-soft);">Paso uno</p>
+            <h3 class="heading-5">Entra con tu cuenta de Google</h3>
+            <p class="body-3 muted">
+              Inicia sesión de forma rápida y segura. Recibes 50 MB propios para tus primeros archivos y chats desde el primer momento.
+            </p>
+          </article>
+
+          <article class="step-row">
+            <p class="caption-3 step-badge" style="color:var(--c-groups);background:var(--c-groups-soft);">Paso dos</p>
+            <h3 class="heading-5">Ordena tus atajos y grupos</h3>
+            <p class="body-3 muted">
+              Añade tus sitios habituales por secciones, crea grupos para abrir proyectos enteros y elige tu tema oscuro, claro o paleta favorita.
+            </p>
+          </article>
+
+          <article class="step-row">
+            <p class="caption-3 step-badge" style="color:var(--c-files);background:var(--c-files-soft);">Paso tres</p>
+            <h3 class="heading-5">Suma espacio con tus Drive o tus IAs</h3>
+            <p class="body-3 muted">
+              Conecta una o varias cuentas de Drive en Gestión para tener más espacio en la nube y añade tus claves privadas de IA cuando quieras.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CASOS DE USO (interactivo + ilustraciones SVG en código) -->
+    <section class="section" id="casos">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Pensado para rutinas reales</h2>
+          <p class="body-3 muted">
+            Cambia de perfil para ver cómo encajan las pestañas de Launchpad según lo que haces cada día.
+          </p>
+        </div>
+
+        <div class="usecase-shell" data-usecase-shell data-reveal>
+          <div class="usecase-tabs" role="tablist" aria-label="Casos de uso">
+            {useCases.map((uc, idx) => (
+              <button
+                type="button"
+                role="tab"
+                id={`uc-tab-${uc.id}`}
+                aria-controls={`uc-panel-${uc.id}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
+                class="usecase-tab button-sm"
+                data-usecase-tab={uc.id}
+              >
+                {uc.label}
+              </button>
+            ))}
+          </div>
+
+          {useCases.map((uc, idx) => (
+            <div
+              class="surface usecase-panel"
+              id={`uc-panel-${uc.id}`}
+              role="tabpanel"
+              aria-labelledby={`uc-tab-${uc.id}`}
+              hidden={idx !== 0}
+            >
+              <div class="usecase-copy">
+                <h3 class="heading-4">{uc.title}</h3>
+                <p class="body-3 muted">{uc.body}</p>
+                <div class="usecase-tags">
+                  {uc.modules.map((tag) => (
+                    <span class="usecase-tag caption-4">{tag}</span>
+                  ))}
+                </div>
+                <ul class="clean-list body-6 usecase-workflow">
+                  {uc.workflow.map((line) => (
+                    <li class="flow-item">
+                      <Icon name="check" size={16} class="accent-text" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="usecase-visual">
+                <Illustration name={uc.illu} label={uc.illuLabel} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. COMPARATIVA -->
+    <section class="section" id="comparativa">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 class="heading-2">Launchpad frente al navegador suelto</h2>
+          <p class="body-3 muted">
+            Una comparación directa entre trabajar con pestañas dispersas y centralizar tu entrada diaria en Launchpad.
+          </p>
+        </div>
+
+        <div class="surface table-wrap" data-reveal>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col" class="caption-3 muted">Aspecto</th>
+                <th scope="col" class="caption-3 muted">Pestañas y apps sueltas</th>
+                <th scope="col" class="caption-3 accent-text">Launchpad</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="title-4">{row.area}</th>
+                  <td class="body-6 muted">{row.before}</td>
+                  <td class="body-6">{row.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. PREGUNTAS FRECUENTES -->
+    <section class="section" id="preguntas">
+      <div class="container faq-layout">
+        <div class="section-head faq-head" data-reveal>
+          <h2 class="heading-2">Preguntas frecuentes</h2>
+          <p class="body-3 muted">
+            Respuestas claras sobre permisos, privacidad de tus claves y el almacenamiento con varias cuentas de Drive.
+          </p>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          {homeFaqs.map((item) => (
+            <details class="surface faq-item">
+              <summary class="faq-question title-3">
+                <span>{item.q}</span>
+                <Icon name="caretDown" size={18} class="faq-caret" />
+              </summary>
+              <p class="body-6 muted faq-answer">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. EMPEZAR YA (CTA FINAL) -->
+    <section class="section cta-section" id="empezar">
+      <div class="container">
+        <div class="surface cta-box" data-reveal>
+          <div class="cta-copy">
+            <h2 class="heading-2">Empieza hoy con tu cuenta de Google</h2>
+            <p class="body-3 muted">
+              Entra sin conceder permisos de Drive, guarda tus claves cifradas de forma privada y borra tus datos cuando lo decidas.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a
+              class="btn btn-primary button-md"
+              href="/app/api/auth/login.php"
+              data-auth-cta
+              data-start-text="Empezar con Google"
+              data-open-text="Abrir Launchpad"
+            >
+              <Icon name="googleLogo" size={18} />
+              <span data-cta-label>Empezar con Google</span>
+            </a>
+            <a class="btn btn-secondary button-md" href="/explorar/">
+              <span>Leer más</span>
+              <Icon name="arrowRight" size={16} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Layout>
+
+<script>
+  (function () {
+    document.querySelectorAll('[data-usecase-shell]').forEach(function (shell) {
+      var tabs = Array.prototype.slice.call(shell.querySelectorAll('[data-usecase-tab]'));
+      var select = function (id, focus) {
+        tabs.forEach(function (btn) {
+          var on = btn.getAttribute('data-usecase-tab') === id;
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          btn.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(btn.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !on;
+          if (on && focus) btn.focus();
+        });
+      };
+      tabs.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          select(btn.getAttribute('data-usecase-tab'), false);
+        });
+        btn.addEventListener('keydown', function (e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') next = (idx + tabs.length - 1) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            select(tabs[next].getAttribute('data-usecase-tab'), true);
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .hero {
+    padding-top: 136px;
+    padding-bottom: var(--sp-800);
+  }
+
+  .hero-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-600);
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-300);
+    max-width: var(--measure-max);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+    align-items: center;
+  }
+
+  .hero-proof {
+    max-width: 560px;
+  }
+
+  .illu-card {
+    padding: var(--sp-200);
+    margin-bottom: var(--sp-300);
+  }
+
+  /* Problem to solution */
+  .split-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-300);
+  }
+
+  .split-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+    padding: var(--sp-400);
+  }
+
+  .split-col-accent {
+    border-color: var(--accent-border);
+  }
+
+  .clean-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  /* Modules list */
+  .modules-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .module-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr);
+    gap: var(--sp-300);
+    padding: var(--sp-300) 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .module-name-col {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-100);
+  }
+
+  .module-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-lg);
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+
+  .section-link-row {
+    margin-top: var(--sp-400);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-300);
+    flex-wrap: wrap;
+  }
+
+  .accent-link {
+    color: var(--accent-hover);
+  }
+
+  /* Integrations */
+  .integrations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-200);
+  }
+
+  .integration-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+    padding: var(--sp-300);
+    transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+  }
+
+  .integration-card:hover {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+  }
+
+  .int-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-full);
+    margin-bottom: var(--sp-50);
+  }
+
+  /* Steps */
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--sp-300);
+    padding: var(--sp-400) 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .step-badge {
+    width: fit-content;
+    padding: var(--sp-50) var(--sp-100);
+    border-radius: var(--r-full);
+    white-space: nowrap;
+  }
+
+  /* Use cases */
+  .usecase-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-300);
+  }
+
+  .usecase-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--sp-50);
+    padding: var(--sp-50);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .usecase-tab {
+    padding: var(--sp-75) var(--sp-100);
+    border: 0;
+    border-radius: var(--r-lg);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+  }
+
+  .usecase-tab:hover {
+    color: var(--text);
+  }
+
+  .usecase-tab[aria-selected='true'] {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+
+  .usecase-tab:active {
+    transform: scale(0.98);
+  }
+
+  .usecase-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--sp-400);
+    padding: var(--sp-400);
+    align-items: center;
+  }
+
+  .usecase-panel[hidden] {
+    display: none;
+  }
+
+  .usecase-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+  }
+
+  .usecase-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-75);
+  }
+
+  .usecase-tag {
+    padding: var(--sp-50) var(--sp-100);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--r-md);
+    color: var(--text);
+  }
+
+  .usecase-workflow {
+    margin-top: var(--sp-75);
+  }
+
+  .flow-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-75);
+  }
+
+  /* Comparison table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .compare-table {
+    width: 100%;
+    min-width: 580px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: var(--sp-200) var(--sp-300);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .compare-table tbody tr:last-child th,
+  .compare-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .compare-table thead th {
+    background: var(--bg-elevated);
+  }
+
+  /* FAQ */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: var(--sp-600);
+    align-items: start;
+  }
+
+  .faq-head {
+    margin-bottom: 0;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-100);
+  }
+
+  .faq-item {
+    padding: var(--sp-200) var(--sp-300);
+    transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+  }
+
+  .faq-item[open] {
+    background: var(--bg-elevated);
+    border-color: var(--accent-border);
+  }
+
+  .faq-question {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-200);
+    cursor: pointer;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-caret {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform var(--dur-move) var(--ease);
+  }
+
+  .faq-item[open] .faq-caret {
+    transform: rotate(180deg);
+    color: var(--accent-hover);
+  }
+
+  .faq-answer {
+    margin-top: var(--sp-100);
+  }
+
+  /* CTA */
+  .cta-section {
+    padding-bottom: var(--sp-900);
+  }
+
+  .cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-400);
+    padding: var(--sp-600);
+    flex-wrap: wrap;
+    border-color: var(--accent-border);
+  }
+
+  .cta-copy {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-200);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+    align-items: center;
+  }
+
+  @media (max-width: 960px) {
+    .integrations-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .module-row {
+      grid-template-columns: 1fr;
+      gap: var(--sp-100);
+    }
+
+    .usecase-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .faq-layout {
+      grid-template-columns: 1fr;
+      gap: var(--sp-400);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      padding-top: 112px;
+      padding-bottom: var(--sp-600);
+    }
+
+    .hero-stack {
+      gap: var(--sp-500);
+    }
+
+    .split-compare,
+    .integrations-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .step-row {
+      grid-template-columns: 1fr;
+      gap: var(--sp-100);
+      padding: var(--sp-300) 0;
+    }
+
+    .split-col,
+    .usecase-panel,
+    .cta-box {
+      padding: var(--sp-300);
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: var(--sp-100) var(--sp-200);
+    }
+  }
+</style>

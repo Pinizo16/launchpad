@@ -15,6 +15,7 @@ vendor/
 !app/vendor/
 !scripts/vendor/
 backend/target/
+.taste-skill/
 
 # Logs y temporales
 *.log

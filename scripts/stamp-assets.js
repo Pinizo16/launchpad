@@ -10,7 +10,6 @@
  *   bajo demanda —tools, IA— heredan el ?v= de app.js, así que todos deben compartir versión).
  * - Service worker (app/sw.js): reescribe VERSION y PRECACHE (entre las marcas stamp:begin/end) con el mismo hash y la lista de
  *   todos los js/css/i18n con su ?v=. Así sw.js cambia byte a byte con cada versión y el navegador detecta la actualización.
- * - Landing: hash de assets/landing.css y assets/landing.js.
  */
 'use strict';
 const fs = require('fs');
@@ -42,11 +41,6 @@ const targets = [
     files: [...listFiles('app/js', ['.js']), ...listFiles('app/css', ['.css']), ...listFiles('app/i18n', ['.json'])],
     // solo las referencias locales a js/ y css/ de la app
     re: /((?:src|href)="(?:js|css)\/[A-Za-z0-9._-]+\.(?:js|css))(?:\?v=[A-Za-z0-9._-]+)?(")/g,
-  },
-  {
-    html: 'index.html',
-    files: ['assets/landing.css', 'assets/landing.js'],
-    re: /((?:src|href)="assets\/landing\.(?:js|css))(?:\?v=[A-Za-z0-9._-]+)?(")/g,
   },
 ];
 

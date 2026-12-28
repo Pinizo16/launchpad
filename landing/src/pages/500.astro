@@ -1,0 +1,118 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Illustration from '../components/Illustration.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout
+  title="Algo salió mal · Launchpad"
+  description="Ha ocurrido un fallo temporal al responder la solicitud en Launchpad. Vuelve a intentarlo en unos segundos."
+  currentPath="/404"
+>
+  <SiteNav currentPath="/404" />
+
+  <main id="main" class="err-section section">
+    <div class="container err-grid">
+      <div class="err-copy">
+        <span class="err-pill caption-3" style="color:var(--c-danger);background:var(--c-danger-soft);border-color:rgba(239,68,68,0.35);">Error 500</span>
+        <h1 class="heading-1">
+          Algo ha fallado<br />
+          <span class="hero-gradient-text">por ahora.</span>
+        </h1>
+        <p class="body-3 muted">
+          El servidor no ha podido completar esta petición. Tus datos siguen seguros. Prueba a recargar la página en unos segundos o vuelve a la portada.
+        </p>
+        <div class="err-actions">
+          <button type="button" class="btn btn-primary button-md" id="retryBtn">
+            <Icon name="arrowClockwise" size={16} />
+            <span>Reintentar</span>
+          </button>
+          <a class="btn btn-secondary button-md" href="/">
+            <Icon name="arrowLeft" size={16} />
+            <span>Volver a la portada</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="err-visual">
+        <Illustration
+          name="err-500"
+          label="Ilustración del error 500 con dos bloques de servidor desconectados"
+        />
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <script>
+    (function () {
+      var btn = document.getElementById('retryBtn');
+      if (btn) btn.addEventListener('click', function () { window.location.reload(); });
+    })();
+  </script>
+</Layout>
+
+<style>
+  .err-section {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    padding-top: 136px;
+  }
+
+  .err-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--sp-600);
+    align-items: center;
+  }
+
+  .err-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-300);
+    max-width: 520px;
+  }
+
+  .err-pill {
+    padding: var(--sp-50) var(--sp-100);
+    border-radius: var(--r-full);
+    border: 1px solid transparent;
+  }
+
+  .err-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+  }
+
+  .err-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-100);
+    padding-top: var(--sp-200);
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .err-links a {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 820px) {
+    .err-grid {
+      grid-template-columns: 1fr;
+      gap: var(--sp-400);
+    }
+
+    .err-section {
+      padding-top: 112px;
+    }
+  }
+</style>
