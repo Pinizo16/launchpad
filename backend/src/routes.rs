@@ -30,10 +30,24 @@ pub fn router(state: AppState) -> Router {
         .route("/app/api/index.php", any(api_by_query))
         .route("/app/api/*rest", any(api_by_path))
         .fallback(static_fallback)
+        .layer(middleware::from_fn_with_state(state.clone(), canonical_host))
         .with_state(state)
         .layer(DefaultBodyLimit::max(upload_limit))
         .layer(middleware::from_fn(security_headers))
         .layer(TraceLayer::new_for_http())
+}
+
+/// En local, las páginas se sirven siempre desde el mismo host que usa Google, para no perder la sesión.
+async fn canonical_host(State(state): State<AppState>, req: Request, next: Next) -> Response {
+    if state.config.env_local && req.method() == Method::GET {
+        let host = req.headers().get("host").and_then(|v| v.to_str().ok()).unwrap_or("");
+        let path = req.uri().path_and_query().map(|p| p.as_str()).unwrap_or("/");
+        let target = state.config.google_redirect_uri.as_deref().and_then(|r| auth::canonical_location(r, host, path));
+        if let Some(to) = target {
+            return axum::response::Redirect::temporary(&to).into_response();
+        }
+    }
+    next.run(req).await
 }
 
 async fn api_by_path(
@@ -75,7 +89,7 @@ async fn dispatch(state: &AppState, ctx: &mut Ctx, path: &str) -> Result<Respons
     // Scripts de autenticación (en PHP son ficheros aparte, sin pasar por el CSRF del router).
     if method == Method::GET {
         match path {
-            "auth/login.php" => return auth::login(state, &ctx.ip).await,
+            "auth/login.php" => return auth::login(state, &ctx.headers, &ctx.ip).await,
             "auth/callback.php" => {
                 return auth::callback(state, &ctx.headers, &ctx.query, &ctx.ip).await
             }

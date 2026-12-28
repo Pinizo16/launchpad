@@ -172,7 +172,10 @@ pub async fn route(
         return crate::auth::link_start(state, &ctx.headers).await;
     }
     const OWN: &[&str] = &["list","content","upload","mkdir","rename","delete","move","star","search","trash","restore","purge","empty-trash","folder-size","large","share","meta","zip"];
-    if action.starts_with("storage") || (OWN.contains(&action) && is_virtual(state, &user.id).await?) {
+    // `scope=ai`: la biblioteca y los archivos de la IA viven siempre en el Google Drive de la cuenta, con sus IDs reales,
+    // aunque «Archivos» use el almacenamiento propio o varias cuentas.
+    let ai_scope = ctx.query.get("scope").map(String::as_str) == Some("ai") && matches!(action, "list" | "content" | "upload");
+    if action.starts_with("storage") || (!ai_scope && OWN.contains(&action) && is_virtual(state, &user.id).await?) {
         return db_route(state, user, ctx, action).await;
     }
     match (action, method.as_str()) {

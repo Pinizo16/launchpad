@@ -565,3 +565,15 @@ input[type="number"]::-webkit-inner-spin-button,
 .ai-ver { display: inline-flex; align-items: center; margin-right: 6px; color: var(--text-muted); font-size: 12px; }
 .ai-ver button:disabled { opacity: .3; cursor: default; }
 #view-ai .ai-model-btn { max-width: 280px; }
+
+/* Fila «Ejecutó…»: nunca más ancha que la conversación; las herramientas se ven como iconos con su cuenta. */
+details.ai-row { display: block; min-width: 0; max-width: 100%; }
+.ai-row > summary { min-width: 0; max-width: 100%; }
+.ai-row-tail { min-width: 0; flex: 0 1 auto; }
+.ai-tools-strip { display: inline-flex; flex: 0 1 auto; min-width: 0; overflow: hidden; gap: 4px; }
+.ai-tools-strip i { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--s1, var(--bg-card)); font-style: normal; transition: transform .3s var(--sp, ease), background-color .2s; }
+.ai-tools-strip i:hover { transform: translateY(-2px); background: var(--s2, var(--bg-hover)); }
+.ai-row > summary .ai-tools-strip .material-symbols-outlined { font-size: 14px; }
+.ai-tools-strip b { position: absolute; right: -3px; bottom: -3px; min-width: 12px; padding: 0 2px; border-radius: 6px; background: var(--bg-elevated); font-size: 9px; line-height: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+#view-ai .ai-scroll { overflow-x: hidden; }
+@media (max-width: 600px) { .ai-tools-strip { display: none; } }

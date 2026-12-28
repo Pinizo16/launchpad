@@ -483,6 +483,12 @@
         plannerBootCheck().then((need) => { if (need) loadTools().then(initTools).catch((e) => console.error(e)); });
       }
       resumeZipJob();
+      // Tras cambiar de idioma se vuelve a la vista en la que se estaba
+      try {
+        const back = sessionStorage.getItem('lp_view');
+        sessionStorage.removeItem('lp_view');
+        if (back && back !== 'home') switchView(back);
+      } catch (_) { /* sin almacenamiento */ }
       if (_boot) _boot.hide();
       requestAnimationFrame(() => setTimeout(renderSidebar, 120));
       if (!state.config.tutorialDone) {
@@ -528,6 +534,27 @@
   // ===== Recomendaciones de cambios por IA =====
   // El cron del servidor (cada 7 días) guarda los cambios sugeridos en el usuario; aquí se avisa y se aplican.
   function lt(es, en) { return appLang() === 'en' ? en : es; }
+
+  /**
+   * Muchas vistas ya pintadas guardan sus textos: al cambiar de idioma se guarda, se funde la pantalla y se
+   * vuelve a abrir la misma vista ya traducida.
+   */
+  async function relaunchInLanguage() {
+    await flushSaves();
+    if (pendingSaves.size) return; // no se pudo guardar: ya se avisó, no se recarga
+    try { sessionStorage.setItem('lp_view', state.currentView); } catch (_) { /* sin almacenamiento */ }
+    document.documentElement.classList.add('lang-out');
+    // Si la persona cancela el aviso de salida (hay algo en curso), la pantalla vuelve
+    setTimeout(() => setTimeout(() => document.documentElement.classList.remove('lang-out'), 1500), 220);
+    setTimeout(() => location.reload(), 220);
+  }
+
+  // Una herramienta de la IA cambió archivos: «Archivos» no puede seguir enseñando la lista guardada
+  document.addEventListener('lp:drive-changed', () => {
+    state.driveCache = {};
+    state.folderSizeCache = {};
+    if (state.currentView === 'files') loadDriveFolder(state.driveFolderId || 'root', { force: true, silent: true });
+  });
 
   async function loadAiSuggestions() {
     if (!state.config.aiRecommendations) return;
@@ -715,7 +742,7 @@
     if (settingsMod) return Promise.resolve(settingsMod);
     if (!settingsPromise) {
       settingsPromise = lazyScript('settings').then(() => {
-        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg });
+        settingsMod = window.LPSettingsFactory({ DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, relaunchInLanguage, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg });
         return settingsMod;
       }).catch((e) => { settingsPromise = null; toast(e.message, 'error'); throw e; });
     }
@@ -3508,17 +3535,17 @@
     async appTool(name, a) {
       const ok = (output) => ({ ok: true, output });
       const fail = (output) => ({ ok: false, output: 'Error: ' + output });
-      const ask = (what) => this.aiCard('La IA quiere ' + what, 'Aceptar', 'Cancelar');
+      const ask = (es, en) => this.aiCard(lt('La IA quiere ' + es, 'The AI wants to ' + en), lt('Aceptar', 'Accept'), lt('Cancelar', 'Cancel'));
       const id = 'a' + Date.now().toString(36);
       if (name === 'tasks') {
         const tasks = state.tasks || [];
         if (a.action === 'list') return ok(tasks.map((t) => t.id + ' | ' + (t.done ? 'hecha' : 'pendiente') + ' | ' + t.title + (t.due ? ' | ' + t.due : '')).join('\n') || 'No tasks.');
         const task = tasks.find((t) => t.id === a.id);
         if (a.action === 'add' && a.title) {
-          if (!(await ask('crear la tarea «' + a.title + '»'))) return ok('user declined');
+          if (!(await ask('crear la tarea «' + a.title + '»', 'create the task “' + a.title + '”'))) return ok('user declined');
           state.tasks = [...tasks, { id, title: String(a.title).slice(0, 200), done: false, due: /^\d{4}-\d\d-\d\d$/.test(a.due) ? a.due : '', priority: a.priority === 'high' ? 'high' : 'normal', order: Date.now(), doneAt: 0 }];
         } else if (a.action === 'done' && task) {
-          if (!(await ask('marcar como hecha «' + task.title + '»'))) return ok('user declined');
+          if (!(await ask('marcar como hecha «' + task.title + '»', 'mark “' + task.title + '” as done'))) return ok('user declined');
           task.done = true; task.doneAt = Date.now();
         } else return fail('use list, add (title) or done (id).');
         scheduleSave({ key: 'tasks', data: state.tasks });
@@ -3527,7 +3554,7 @@
         if (a.action === 'list') return ok(groups.map((g) => g.name + ': ' + (g.links || []).map((l) => l.url).join(', ')).join('\n').slice(0, 30000) || 'No groups.');
         const links = (a.links || []).filter((l) => l && /^https?:\/\//i.test(l.url)).map((l, i) => ({ id: id + i, name: String(l.name || l.url), url: l.url, img: '' }));
         if (a.action !== 'add' || !a.name || !links.length) return fail('use list, or add with name and links [{name,url}].');
-        if (!(await ask('crear el grupo «' + a.name + '» con ' + links.map((l) => l.url).join(', ')))) return ok('user declined');
+        if (!(await ask('crear el grupo «' + a.name + '» con ' + links.map((l) => l.url).join(', '), 'create the group “' + a.name + '” with ' + links.map((l) => l.url).join(', ')))) return ok('user declined');
         (state.groups = groups).push({ id, name: String(a.name), description: '', icon: 'tab_group', links, created: Date.now() });
         scheduleSave({ key: 'groups', data: state.groups });
       } else {
@@ -3536,9 +3563,13 @@
         const plan = E.sanitize(await api.get('planner'));
         const date = E.isIso(a.date) ? a.date : E.todayIso();
         const day = E.resolveDay(plan, date);
+        if (a.action === 'list') {
+          const from = new Date(date + 'T12:00:00');
+          return ok(Array.from({ length: 7 }, (_, i) => { const d = E.todayIso(new Date(+from + i * 864e5)); return d + ': ' + (E.resolveDay(plan, d).blocks.map((b) => b.start + ' ' + (b.title || b.type)).join(', ') || '—'); }).join('\n'));
+        }
         if (a.action === 'day') return ok(date + '\n' + (day.blocks.map((b) => b.start + ' ' + (b.title || b.type)).join('\n') || 'Nothing planned.'));
-        if (a.action !== 'add' || !a.title || !E.validTime(a.start)) return fail('use day, or add with title, start "HH:MM" and optional date, end, remind.');
-        if (!(await ask('añadir «' + a.title + '» el ' + date + ' a las ' + a.start))) return ok('user declined');
+        if (a.action !== 'add' || !a.title || !E.validTime(a.start)) return fail('use list, day, or add with title, start "HH:MM" and optional date, end, remind.');
+        if (!(await ask('añadir «' + a.title + '» el ' + date + ' a las ' + a.start, 'add “' + a.title + '” on ' + date + ' at ' + a.start))) return ok('user declined');
         const block = { id, type: 'action', title: a.title, start: a.start, end: a.end, remind: Array.isArray(a.remind) ? a.remind : [0] };
         plan.exceptions = plan.exceptions.filter((e) => !(e.scope === 'day' && e.key === date));
         plan.exceptions.push({ id, scope: 'day', key: date, label: (day.exception && day.exception.label) || '', off: false, blocks: [...day.blocks, block] });
@@ -3558,16 +3589,20 @@
       if (a.action !== 'add' && !found) return { ok: false, output: 'Error: no shortcut with that id. Use list first.' };
       if (a.url && !/^https?:\/\//i.test(a.url)) return { ok: false, output: 'Error: url must start with http(s)://' };
       if (a.action === 'add' && (!sec || !a.name || !a.url)) return { ok: false, output: 'Error: a section, name and url are required.' };
-      const what = a.action === 'add' ? 'Añadir «' + a.name + '» (' + a.url + ') en ' + sec.name : (a.action === 'delete' ? 'Borrar «' + found.l.name + '»' : 'Cambiar «' + found.l.name + '» por «' + (a.name || found.l.name) + '» (' + (a.url || found.l.url) + ')');
-      if (!(await this.aiCard('La IA quiere modificar tus enlaces. ' + what, 'Aceptar', 'Cancelar'))) return { ok: false, output: 'user declined' };
+      const name = a.action === 'add' ? a.name : found.l.name;
+      const next = a.action === 'update' ? ' (' + (a.url || found.l.url) + ')' : '';
+      // [verbo en la pregunta, verbo en el aviso posterior]
+      const verb = { add: lt(['Añadir', 'Añadió'], ['Add', 'Added']), delete: lt(['Borrar', 'Borró'], ['Delete', 'Deleted']), update: lt(['Cambiar', 'Cambió'], ['Change', 'Changed']) }[a.action];
+      const detail = ' «' + name + '»' + (a.action === 'add' ? ' (' + a.url + ') ' + lt('en ', 'to ') + sec.name : next);
+      if (!(await this.aiCard(lt('La IA quiere modificar tus enlaces. ', 'The AI wants to edit your shortcuts. ') + verb[0] + detail, lt('Aceptar', 'Accept'), lt('Cancelar', 'Cancel')))) return { ok: false, output: 'user declined' };
       const before = JSON.stringify(state.links);
       if (a.action === 'add') (state.links[sec.id] = state.links[sec.id] || []).push({ id: 'l' + Date.now().toString(36), name: String(a.name), url: a.url, img: '' });
       else if (a.action === 'delete') state.links[found.s.id] = state.links[found.s.id].filter((l) => l !== found.l);
       else Object.assign(found.l, a.name ? { name: String(a.name) } : {}, a.url ? { url: a.url } : {});
       scheduleSave({ key: 'links', data: state.links });
       renderAll();
-      const past = what.replace(/^Añadir/, 'Añadió').replace(/^Borrar/, 'Borró').replace(/^Cambiar/, 'Cambió');
-      this.aiCard(past, 'Deshacer', '', 10000).then((undo) => {
+      const past = verb[1] + detail;
+      this.aiCard(past, lt('Deshacer', 'Undo'), '', 10000).then((undo) => {
         if (!undo) return;
         state.links = JSON.parse(before);
         scheduleSave({ key: 'links', data: state.links });

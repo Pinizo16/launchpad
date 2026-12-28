@@ -3,6 +3,7 @@
 | Documento | Para qué sirve |
 |---|---|
 | [`../README.md`](../README.md) | Visión general, cómo ejecutarlo en local, estructura y módulos |
+| [`MAESTRO.md`](MAESTRO.md) | Idea, objetivo, estilos, movimiento y reglas de entrega: leer primero |
 | [`ARQUITECTURA.md`](ARQUITECTURA.md) | Cómo encajan la interfaz y el servidor |
 | [`CAMBIOS.md`](CAMBIOS.md) | Registro de trabajo por bloques (bugs, destacados, iconos…), con lo verificado y lo no verificado |
 | [`migration/`](migration/) | Migración de PHP a Rust + PostgreSQL: plan y estado (`00`), arquitectura, endpoints, esquema, Drive, ZIP y conversión, IAs, correo y cron |

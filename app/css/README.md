@@ -4,6 +4,9 @@ CSS plano. La política de seguridad no permite estilos en línea: los valores d
 
 | Archivo | Qué hace |
 |---|---|
+| `motion.css` | Animaciones, forma y contraste ([criterios](../../docs/MAESTRO.md)) |
+| `gestion.css` | Archivos › Gestión |
+| `home-hero.css` | Cabecera de Inicio (sin enlazar: solo aparece en la caché de `sw.js`) |
 | `styles.css` | Base, temas claro y oscuro y componentes comunes |
 | `shell.css` | Apariencia, PWA y paleta de comandos |
 | `panel.css` | Panel lateral de Inicio |

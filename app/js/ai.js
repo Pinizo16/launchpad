@@ -803,7 +803,7 @@
     renderAll();
     updateBusy();
     await saveChat(chat);
-    if (!failed && am.content && !chat.private && !/\[\[next:/i.test(am.content)) suggestNext(chat, am);
+    if (!failed && am.content && am.content.length > 160 && !chat.private && !/\[\[next:/i.test(am.content)) suggestNext(chat, am);
     const queue = queues[chat.id], box = $('#aiInput');
     if (!failed && queue && queue.length && st.chat === chat && box && !box.value.trim()) { box.value = queue.shift(); renderQueue(); send(); }
     if (am.content && !am.error) maybeSummarize(chat, chat.messages, prov).catch(() => {});
@@ -866,7 +866,7 @@
     if (!h) return;
     const c = st.chat;
     const p = c && provById(c.providerId);
-    const label = p ? (c.model ? prettyModel(c.model).replace(' (gratis)', '') : p.name) + (readMode() ? ' · ' + MODE_NAMES[readMode()] : '') : T('chooseModel');
+    const label = p ? (c.model ? prettyModel(c.model).replace(/ \((gratis|free)\)$/, '') : p.name) + (readMode() ? ' · ' + MODE_NAMES[readMode()] : '') : T('chooseModel');
     h.innerHTML =
       '<button type="button" class="icon-btn ai-menu-btn-mobile" data-act="drawer" aria-label="' + esc(T('chats')) + '">' + ic('menu') + '</button>' +
       '<button type="button" class="ai-title" data-act="rename-current" title="' + esc(T('rename')) + '">' + esc((c && c.title) || (c && c.private ? T('privateChat') : T('newChat'))) + '</button>' +
@@ -878,7 +878,7 @@
     const side = $('#aiSideList');
     if (side && !side.dataset.numbered) { side.dataset.numbered = '1'; new MutationObserver(numberTitles).observe(side, { childList: true }); numberTitles(); }
     // El selector de modelo vive dentro del cuadro de escritura
-    if (!h.querySelector('[data-act="chat-files"]')) (h.querySelector('[data-act]:not(.ai-menu-btn-mobile):not(.ai-model-btn)') || h.lastElementChild).insertAdjacentHTML('beforebegin', '<button type="button" class="icon-btn" data-act="chat-files" title="Archivos del chat">' + ic('folder_open') + '</button>');
+    if (!h.querySelector('[data-act="chat-files"]')) (h.querySelector('[data-act]:not(.ai-menu-btn-mobile):not(.ai-model-btn)') || h.lastElementChild).insertAdjacentHTML('beforebegin', '<button type="button" class="icon-btn" data-act="chat-files" title="' + esc(L('Archivos del chat', 'Chat files')) + '">' + ic('folder_open') + '</button>');
     const slot = $('#aiModelSlot');
     if (slot) slot.replaceChildren(h.querySelector('.ai-model-btn'));
     const name = $('.ai-hero.start .n');
@@ -899,8 +899,8 @@
   /** Si solo cambió un enlace, la fila dice qué hizo en vez de «Ejecutó 1 comando». */
   function didText(tools) {
     const list = tools.map(did).filter(Boolean);
-    if (list.length !== tools.length) return '';
-    return list.slice(0, 2).join(', ') + (list.length > 2 ? ' y ' + (list.length - 2) + ' más' : '');
+    if (list.length !== tools.length || tools.length > 3) return ''; // con muchas herramientas basta el recuento: los iconos dicen cuáles
+    return list.slice(0, 2).join(', ') + (list.length > 2 ? L(' y ', ' and ') + (list.length - 2) + L(' más', ' more') : '');
   }
   function did(t) {
     if (t.status !== 'ok') return '';
@@ -908,25 +908,37 @@
     try { a = JSON.parse(t.input) || {}; } catch (_) { /* código o entrada recortada */ }
     const done = /Done: (.+)/.exec(String(t.output || ''));
     if (done && done[1] !== '.') return done[1];
-    if (t.name === 'files') { const v = { write: 'Escribió', append: 'Amplió', read: 'Leyó', delete: 'Borró', list: 'Listó archivos', mkdir: 'Creó la carpeta', rename: 'Renombró' }[a.action]; return v ? v + (a.action === 'list' ? '' : ' ' + a.path) : ''; }
-    if (t.name === 'web') { if (a.action === 'search') return 'Buscó «' + a.query + '»'; try { return 'Leyó ' + new URL(a.url).hostname.replace(/^www\./, ''); } catch (_) { return ''; } }
-    return { js: 'Ejecutó código', news: 'Consultó las noticias', memory: a.action === 'add' || a.action === 'update' ? 'Guardó en la memoria' : 'Consultó la memoria', wikidata: 'Consultó Wikidata', documentation: 'Consultó el manual', tools: 'Buscó herramientas', links: 'Revisó tus enlaces', tasks: 'Revisó tus tareas', groups: 'Revisó tus grupos', planner: 'Revisó tu horario' }[t.name] || '';
+    if (t.name === 'files') { const v = { write: L('Escribió', 'Wrote'), append: L('Amplió', 'Appended to'), read: L('Leyó', 'Read'), delete: L('Borró', 'Deleted'), list: L('Listó archivos', 'Listed files'), mkdir: L('Creó la carpeta', 'Created folder'), rename: L('Renombró', 'Renamed') }[a.action]; return v ? v + (a.action === 'list' ? '' : ' ' + a.path) : ''; }
+    if (t.name === 'web') { if (a.action === 'search') return L('Buscó «', 'Searched “') + a.query + L('»', '”'); try { return L('Leyó ', 'Read ') + new URL(a.url).hostname.replace(/^www\./, ''); } catch (_) { return ''; } }
+    const w = { js: ['Ejecutó código', 'Ran code'], news: ['Consultó las noticias', 'Checked the news'], memory: a.action === 'add' || a.action === 'update' ? ['Guardó en la memoria', 'Saved to memory'] : ['Consultó la memoria', 'Checked memory'], wikidata: ['Consultó Wikidata', 'Checked Wikidata'], documentation: ['Consultó el manual', 'Read the manual'], tools: ['Buscó herramientas', 'Looked for tools'], links: ['Revisó tus enlaces', 'Checked your shortcuts'], tasks: ['Revisó tus tareas', 'Checked your tasks'], groups: ['Revisó tus grupos', 'Checked your groups'], planner: ['Revisó tu horario', 'Checked your schedule'] }[t.name];
+    return w ? L(w[0], w[1]) : '';
   }
-  /** Preguntas para seguir, escritas por el propio modelo al final de su respuesta. */
+  /** Preguntas para seguir, escritas por el propio modelo al final de su respuesta: sin repetidas ni ofrecimientos genéricos. */
+  const OFFER = /^(c[oó]mo (te )?puedo ayudar|en qu[eé] (m[aá]s )?(te )?puedo ayudar|how (can|may) i (help|assist)|what can i (help|do)|question$|pregunta$|first$|second$)/i;
+  function followList(content) {
+    const found = /\[\[next:([^\]]*)\]\]/i.exec(content || '');
+    const seen = new Set();
+    return (found ? found[1].split('|') : []).map((t) => t.trim()).filter((t) => {
+      const key = t.toLowerCase().replace(/[¿?¡!.,;:…\s]+/g, ' ').trim();
+      if (!key || seen.has(key) || OFFER.test(key)) return false;
+      seen.add(key); return true;
+    }).slice(0, 3);
+  }
   function followHtml(m) {
-    const found = /\[\[next:([^\]]*)\]\]/i.exec(m.content || '');
-    const list = found ? found[1].split('|').map((t) => t.trim()).filter(Boolean).slice(0, 3) : [];
+    const list = followList(m.content);
     return list.length ? '<div class="ai-follow">' + list.map((t) => '<button type="button" data-act="follow">' + esc(t) + '</button>').join('') + '</div>' : '';
   }
+  /* Los textos propios de esta pantalla que no están en los diccionarios. */
+  const L = (es, en) => (lang() === 'en' ? en : es);
   function chatFiles() {
-    const html = filesHtml({ steps: ((st.chat && st.chat.messages) || []).flatMap((m) => m.steps || []) });
-    showPanel('Archivos de este chat', html || '<p>Todavía no hay archivos.</p>');
+    const html = fileButtons(Array.from(liveFiles((st.chat && st.chat.messages) || [])));
+    showPanel(L('Archivos de este chat', 'Files in this chat'), html || '<p>' + L('Todavía no hay archivos.', 'No files yet.') + '</p>');
   }
   function showPanel(title, html) {
     root.querySelectorAll('.ai-file-view').forEach((old) => old.remove());
     const d = document.createElement('dialog');
     d.className = 'ai-file-view';
-    d.innerHTML = '<form method="dialog"><b>' + esc(title) + '</b><button class="icon-btn" aria-label="Cerrar">' + ic('close') + '</button></form><div class="ai-panel-body">' + html + '</div>';
+    d.innerHTML = '<form method="dialog"><b>' + esc(title) + '</b><button class="icon-btn" aria-label="' + L('Cerrar', 'Close') + '">' + ic('close') + '</button></form><div class="ai-panel-body">' + html + '</div>';
     d.addEventListener('close', () => d.remove());
     root.appendChild(d);
     d.show();
@@ -952,7 +964,7 @@
   function prettyModel(id) {
     const free = /(:|\/)free$/.test(id);
     const n = String(id).replace(/:free$/, '').split('/').pop().replace(/[-_]/g, ' ');
-    return n === 'free' ? 'Automático (gratis)' : n + (free ? ' (gratis)' : '');
+    return n === 'free' ? L('Automático (gratis)', 'Automatic (free)') : n + (free ? L(' (gratis)', ' (free)') : '');
   }
 
   const MODES = {
@@ -962,7 +974,7 @@
   };
   function readMode() { try { const v = localStorage.getItem('lp.aiMode'); return v === 'fast' || v === 'think' || v === 'work' ? v : ''; } catch (_) { return ''; } }
 
-  const MODE_NAMES = { '': 'Auto', fast: 'Rápido', think: 'Pensar', work: 'Trabajar' };
+  const MODE_NAMES = { get '' () { return 'Auto'; }, get fast() { return L('Rápido', 'Fast'); }, get think() { return L('Pensar', 'Think'); }, get work() { return L('Trabajar', 'Work'); } };
   function glide(el, frames) {
     if (el.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames, { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
@@ -975,14 +987,14 @@
         try { const h = new URL(u).hostname.replace(/^www\./, ''); if (!seen.has(h)) seen.set(h, u); } catch (_) { /* URL cortada */ }
       });
     }));
-    return seen.size ? '<div class="ai-sources" title="Resultados consultados">' + Array.from(seen).slice(0, 6).map(([h, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"><i>' + esc(h[0].toUpperCase()) + '</i>' + esc(h) + '</a>').join('') + '</div>' : '';
+    return seen.size ? '<div class="ai-sources" title="' + esc(L('Resultados consultados', 'Results consulted')) + '">' + Array.from(seen).slice(0, 6).map(([h, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"><i>' + esc(h[0].toUpperCase()) + '</i>' + esc(h) + '</a>').join('') + '</div>' : '';
   }
   function friendlyError(e) {
     const s = String(e);
-    if (/429|rate.?limit|quota/i.test(s)) return 'El modelo está saturado o has llegado a su límite. Espera un momento o cambia de modelo.';
-    if (/401|403|api.?key/i.test(s)) return 'El proveedor rechaza la clave. Revísala en Ajustes de IAs.';
-    if (/timeout|network|fetch|50\d/i.test(s)) return 'No se pudo completar la conexión con el proveedor.';
-    return 'La respuesta ha fallado.';
+    if (/429|rate.?limit|quota/i.test(s)) return L('El modelo está saturado o has llegado a su límite. Espera un momento o cambia de modelo.', 'The model is busy or you have reached its limit. Wait a moment or switch models.');
+    if (/401|403|api.?key/i.test(s)) return L('El proveedor rechaza la clave. Revísala en Ajustes de IAs.', 'The provider rejects the key. Check it in AI settings.');
+    if (/timeout|network|fetch|50\d/i.test(s)) return L('No se pudo completar la conexión con el proveedor.', 'Could not connect to the provider.');
+    return L('La respuesta ha fallado.', 'The answer failed.');
   }
   function numberTitles() {
     const seen = {};
@@ -1011,7 +1023,7 @@
     if (!wrap) return;
     let host = wrap.querySelector('.ai-queue');
     if (!host) { host = document.createElement('div'); host.className = 'ai-queue'; wrap.prepend(host); }
-    host.innerHTML = ((st.chat && queues[st.chat.id]) || []).map((t, i) => '<div><span>En cola: ' + esc(t) + '</span><button type="button" data-act="unqueue" data-q="' + i + '" aria-label="Quitar">×</button></div>').join('');
+    host.innerHTML = ((st.chat && queues[st.chat.id]) || []).map((t, i) => '<div><span>En cola: ' + esc(t) + '</span><button type="button" data-act="unqueue" data-q="' + i + '" aria-label="' + L('Quitar', 'Remove') + '">×</button></div>').join('');
   }
   /** Si el modelo no escribió las preguntas para seguir, se piden aparte. */
   async function suggestNext(chat, am) {
@@ -1151,13 +1163,28 @@
   }
 
   /** Archivos que la IA creó en esta respuesta, para abrirlos sin salir del chat. */
-  function filesHtml(m) {
-    const paths = new Set();
-    (m.steps || []).forEach((s) => (s.tools || []).forEach((t) => {
+  /** Archivos que siguen existiendo tras aplicar en orden todas las escrituras, borrados y renombrados del chat. */
+  function liveFiles(messages) {
+    const live = new Set();
+    const under = (dir) => Array.from(live).filter((p) => p === dir || p.startsWith(dir + '/'));
+    const clean = (p) => String(p || '').replace(/^(\.\/)+/, '').replace(/^launchpad\/ai\/chats\/[^/]+\//i, '').replace(/\/+$/, '');
+    (messages || []).forEach((m) => (m.steps || []).forEach((s) => (s.tools || []).forEach((t) => {
       if (t.name !== 'files' || t.status !== 'ok') return;
-      try { const a = JSON.parse(t.input); if ((a.action === 'write' || a.action === 'append') && a.path) paths.add(a.path); } catch (_) { /* entrada recortada */ }
-    }));
-    return paths.size ? '<div class="ai-files">' + Array.from(paths).map((p) => '<button type="button" data-act="open-file" data-path="' + esc(p) + '">' + ic('draft') + esc(p) + '</button>').join('') + '</div>' : '';
+      let a; try { a = JSON.parse(t.input) || {}; } catch (_) { return; /* entrada recortada */ }
+      const p = clean(a.path);
+      if ((a.action === 'write' || a.action === 'append') && p) live.add(p);
+      else if (a.action === 'delete') under(p).forEach((x) => live.delete(x));
+      else if (a.action === 'rename') under(p).forEach((x) => { live.delete(x); live.add(clean(a.to) + x.slice(p.length)); });
+    })));
+    return live;
+  }
+  function fileButtons(paths) {
+    return paths.length ? '<div class="ai-files">' + paths.map((p) => '<button type="button" data-act="open-file" data-path="' + esc(p) + '">' + ic('draft') + esc(p) + '</button>').join('') + '</div>' : '';
+  }
+  /** Chips de una respuesta: lo que escribió ella y todavía existe. */
+  function filesHtml(m) {
+    const now = liveFiles((st.chat && st.chat.messages) || [m]);
+    return fileButtons(Array.from(liveFiles([m])).filter((p) => now.has(p)));
   }
 
   let openingFile = false;
@@ -1171,16 +1198,16 @@
   }
 
   async function showFile(path) {
-    showPanel(path, '<p class="ai-loading">Cargando…</p>');
+    showPanel(path, '<p class="ai-loading">' + L('Cargando…', 'Loading…') + '</p>');
     const d = root.querySelector('.ai-file-view');
-    const r = await window.LPAITools.run({ name: 'files', body: JSON.stringify({ action: 'read', path: path }) }, { post: apiPost, lang: () => 'es', chatId: st.chat.id });
+    const r = await window.LPAITools.run({ name: 'files', body: JSON.stringify({ action: 'read', path: path }) }, { post: apiPost, lang: lang, chatId: st.chat.id });
     if (!d.isConnected) return;
     const view = document.createElement(r.ok && /\.(html?|svg)$/i.test(path) ? 'iframe' : 'pre');
     if (view.tagName === 'IFRAME') { view.setAttribute('sandbox', 'allow-scripts'); view.srcdoc = r.output; } else view.textContent = r.output;
     d.querySelector('.ai-panel-body').replaceWith(view);
     if (r.ok) {
       const dl = document.createElement('a');
-      dl.className = 'icon-btn'; dl.title = 'Descargar'; dl.innerHTML = ic('download');
+      dl.className = 'icon-btn'; dl.title = L('Descargar', 'Download'); dl.innerHTML = ic('download');
       dl.download = path.split('/').pop();
       dl.href = URL.createObjectURL(new Blob([r.output], { type: 'text/plain' }));
       d.querySelector('form').insertBefore(dl, d.querySelector('form button'));
@@ -1248,7 +1275,18 @@
     }
     return lang() === 'es' ? v.replace('.', ',') : v;
   }
-  const TOOL_META = { tasks: ['task_alt', 'Tareas'], groups: ['tab_group', 'Grupos'], planner: ['event', 'Planificador'], tools: ['search', 'Catálogo'], news: ['newspaper', 'Noticias'], links: ['link', 'Enlaces'], js: ['terminal', 'JavaScript'], wikidata: ['travel_explore', 'Wikidata'], files: ['folder_open', 'Files'], memory: ['bookmark_manager', 'Memory'], documentation: ['menu_book', 'Docs'], web: ['public', 'Web'] };
+  const TOOL_META = { tasks: ['task_alt', 'Tareas', 'Tasks'], groups: ['tab_group', 'Grupos', 'Groups'], planner: ['event', 'Planificador', 'Planner'], tools: ['search', 'Catálogo', 'Catalog'], news: ['newspaper', 'Noticias', 'News'], links: ['link', 'Enlaces', 'Shortcuts'], js: ['terminal', 'JavaScript'], wikidata: ['travel_explore', 'Wikidata'], files: ['folder_open', 'Files'], memory: ['bookmark_manager', 'Memory'], documentation: ['menu_book', 'Docs'], web: ['public', 'Web'] };
+  const toolName = (meta) => (meta[2] ? L(meta[1], meta[2]) : meta[1]);
+  /** Iconos de las herramientas usadas, con cuántas veces: se lee de un vistazo y no ensancha la conversación. */
+  function toolIcons(tools) {
+    const count = new Map();
+    tools.forEach((t) => count.set(t.name, (count.get(t.name) || 0) + 1));
+    return '<span class="ai-tools-strip">' + Array.from(count).map(([name, n]) => {
+      const meta = TOOL_META[name] || ['build', name];
+      const tip = (n > 1 ? n + ' × ' : '') + toolName(meta);
+      return '<i title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + ic(meta[0]) + (n > 1 ? '<b>' + n + '</b>' : '') + '</i>';
+    }).join('') + '</span>';
+  }
   /** Línea corta de una herramienta: acción + archivo/consulta. */
   function toolSub(t) {
     if (t.name === 'js') return '';
@@ -1267,7 +1305,7 @@
     const state = toolState(t);
     const label = state === 'run' ? T('toolRunning') : state === 'err' ? T('toolErr') : T('toolOk');
     const sub = toolSub(t);
-    return '<div class="ai-tb ' + state + '"><div class="ai-tb-h">' + ic(meta[0]) + '<b>' + esc(meta[1]) + '</b>' +
+    return '<div class="ai-tb ' + state + '"><div class="ai-tb-h">' + ic(meta[0]) + '<b>' + esc(toolName(meta)) + '</b>' +
       (sub ? '<small>' + esc(sub) + '</small>' : '') +
       '<span class="ai-tb-st ' + state + '">' + esc(label) + '</span><span class="ai-tb-ms">' + (state === 'run' ? '' : esc(fmtMs(t.ms))) + '</span></div>' +
       '<div class="ai-tb-lb">' + esc(T('toolArgs')) + '</div><pre class="ai-tb-pre">' + esc(t.input || '') + '</pre>' +
@@ -1349,7 +1387,7 @@
         const failed = tools.some((t) => t.status === 'error');
         const auto = s.auto || tools.every((t) => t.auto);
         const names = Array.from(new Set(tools.map((t) => (TOOL_META[t.name] || [0, t.name])[1]))).join(', ');
-        const label = esc(auto ? T('rowRecall') : (running ? T(tools.length === 1 ? 'rowRunning1' : 'rowRunning', tools.length) : (didText(tools) || T(tools.length === 1 ? 'rowRan1' : 'rowRan', tools.length)))) + ' <small>· ' + esc(names) + '</small>' + (failed && !running ? ' <em class="ai-row-err">' + esc(T('toolErr')) + '</em>' : '');
+        const label = esc(auto ? T('rowRecall') : (running ? T(tools.length === 1 ? 'rowRunning1' : 'rowRunning', tools.length) : (didText(tools) || T(tools.length === 1 ? 'rowRan1' : 'rowRan', tools.length)))) + '</span>' + toolIcons(tools) + '<span class="ai-row-tail">' + (failed && !running ? ' <em class="ai-row-err">' + esc(T('toolErr')) + '</em>' : '');
         h += workRow('t:' + m.id + ':' + si, (TOOL_META[tools[0].name] || ['build'])[0], label, tools.map(toolBlock).join(''), running ? 'run' : (failed ? 'err' : ''));
       }
       return h;
@@ -1454,14 +1492,10 @@
       const tools = r.tools;
       const running = tools.some((t) => t.status === 'running');
       const failed = tools.some((t) => t.status === 'error');
-      const count = {};
-      tools.forEach((t) => { const n = (TOOL_META[t.name] || [0, t.name])[1]; count[n] = (count[n] || 0) + 1; });
-      const names = Object.keys(count).map((n) => (count[n] > 1 ? count[n] + ' ' : '') + n).join(', ');
       let lab = ''; // texto de «trabajando…» que puso la IA para sus herramientas; si no, un resumen automático
       for (let k = r.steps.length - 1; k >= 0; k--) { const s = S[r.steps[k]]; if ((s.tools || []).length && s.status) { lab = endDots(s.status); break; } }
-      if (!lab && !running) lab = toolSummary(tools);
       const tms = tools.reduce((a, t) => a + (t.ms || 0), 0);
-      const label = esc(running ? T(tools.length === 1 ? 'rowRunning1' : 'rowRunning', tools.length) : (didText(tools) || T(tools.length === 1 ? 'rowRan1' : 'rowRan', tools.length))) + ' <small>· ' + esc(names) + '</small>' +
+      const label = esc(running ? T(tools.length === 1 ? 'rowRunning1' : 'rowRunning', tools.length) : (didText(tools) || T(tools.length === 1 ? 'rowRan1' : 'rowRan', tools.length))) + '</span>' + toolIcons(tools) + '<span class="ai-row-tail">' +
         (lab ? ' <em class="ai-row-lbl">' + esc(lab) + '</em>' : '') + (failed && !running ? ' <em class="ai-row-err">' + esc(T('toolErr')) + '</em>' : '');
       h += workRow('t:' + m.id + ':' + ri, (TOOL_META[tools[0].name] || ['build'])[0], label, tools.map(toolBlock).join(''), running ? 'run' : (failed ? 'err' : ''), tms && !running ? '<span class="ai-row-ms">' + esc(fmtMs(tms)) + '</span>' : '');
     }
@@ -1829,7 +1863,7 @@
   // Imagen de la biblioteca → adjunto del chat (misma ruta de reescalado que al subir una imagen)
   async function attachLibImage(it) {
     if (st.atts.length >= 8) { toast(T('tooManyAtts'), 'error'); return false; }
-    const res = await fetch(ctx.apiUrl('drive/content') + '&id=' + encodeURIComponent(it.id), { credentials: 'include' });
+    const res = await fetch(ctx.apiUrl('drive/content') + '&scope=ai&id=' + encodeURIComponent(it.id), { credentials: 'include' });
     if (!res.ok) throw new Error(T('libImgErr'));
     const blob = await res.blob();
     st.atts.push(await imageAtt(new File([blob], it.name, { type: it.mime || blob.type })));
@@ -1906,7 +1940,7 @@
         const fd = new FormData();
         groups[pid].forEach((f) => fd.append('files[]', f));
         fd.append('parentId', pid);
-        const res = await ctx.parse(await fetch(ctx.apiUrl('drive/upload'), { method: 'POST', credentials: 'include', body: fd }));
+        const res = await ctx.parse(await fetch(ctx.apiUrl('drive/upload') + '&scope=ai', { method: 'POST', credentials: 'include', body: fd }));
         total += res.count || 0;
       }
       toast(T('libUploaded', total));
@@ -1959,7 +1993,7 @@
       list.innerHTML = '<div class="ai-skel"></div>';
       setActs();
       try {
-        const d = await ctx.api.driveList(cur.id);
+        const d = await apiGet('drive/list', { folderId: cur.id, scope: 'ai' });
         const folders = (d.files || []).filter((x) => x.type === 'folder');
         list.innerHTML = folders.length ? folders.map((x) => '<button type="button" class="ai-card ai-card-btn" data-fid="' + esc(x.id) + '" data-fname="' + esc(x.name) + '">' + ic('folder') + '<div class="grow"><b>' + esc(x.name) + '</b></div></button>').join('') : '<div class="ai-empty-side">' + esc(T('folderEmpty')) + '</div>';
       } catch (e) { list.innerHTML = '<div class="ai-empty-side">' + esc(T('folderLoadErr', e.message)) + '</div>'; }

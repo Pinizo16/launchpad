@@ -106,7 +106,7 @@ Tras cambiar JS, CSS o textos, ejecuta `npm run stamp`.
 | [`channel-videos/`](channel-videos/README.md) | Material para vídeos promocionales |
 | `index.html` | Página de presentación |
 
-El detalle de cómo encajan las piezas está en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+La idea, el objetivo y los estilos están en [`docs/MAESTRO.md`](docs/MAESTRO.md). El detalle de cómo encajan las piezas está en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Estado
 

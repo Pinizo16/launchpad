@@ -311,6 +311,15 @@ pub(crate) fn find_bin(name: &str) -> Option<PathBuf> {
     for d in ["/usr/local/bin", "/usr/bin", "/bin", "/opt/bin"] {
         dirs.push(PathBuf::from(d));
     }
+    #[cfg(windows)]
+    for d in [
+        r"C:\Program Files\LibreOffice\program",
+        r"C:\Program Files (x86)\LibreOffice\program",
+        r"C:\Program Files\7-Zip",
+        r"C:\Program Files (x86)\7-Zip",
+    ] {
+        dirs.push(PathBuf::from(d));
+    }
     for d in dirs {
         for file in [name.to_string(), format!("{name}.exe")] {
             let c = d.join(&file);

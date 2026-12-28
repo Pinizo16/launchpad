@@ -871,7 +871,11 @@ fn parse_suggestions_text(text: &str) -> Vec<Value> {
     let s = FENCE_END
         .get_or_init(|| Regex::new(r"\s*```$").unwrap())
         .replace(&s, "");
-    let slice = if let Some((a, b)) = s
+    // Algunos modelos devuelven la lista sin envolver: entonces se lee la lista, no su primer objeto.
+    let bare_list = s.starts_with('[') && s.ends_with(']');
+    let slice = if bare_list {
+        &s[..]
+    } else if let Some((a, b)) = s
         .find("{\"suggestions\"")
         .or_else(|| s.find('{'))
         .zip(s.rfind('}'))
@@ -1921,6 +1925,11 @@ pub async fn cron_ai_recommendations(
             "scanned": 0, "ran": 0, "saved": 0, "skipped": 0, "failed": 0,
         }));
     }
+    // El cron llama cada minuto y un análisis puede tardar más: nunca dos a la vez sobre los mismos usuarios.
+    static RUNNING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let Ok(_running) = RUNNING.try_lock() else {
+        return Ok(json!({ "ok": true, "busy": true, "scanned": 0, "ran": 0, "saved": 0, "skipped": 0, "failed": 0 }));
+    };
     let rows = sqlx::query_as::<_, (String, String, bool, i64)>(
         "SELECT u.id::text, u.google_sub, COALESCE(us.ai_recommendations, false), COALESCE(s.last_run, 0) \
          FROM users u \
@@ -1954,7 +1963,8 @@ pub async fn cron_ai_recommendations(
             }));
             continue;
         }
-        if !force && last_run > 0 && (now - last_run) < REC_INTERVAL {
+        // Una hora de margen: un cron semanal llega unos segundos antes de los 7 días justos y perdería la semana.
+        if !force && last_run > 0 && (now - last_run) < REC_INTERVAL - 3_600 {
             skipped += 1;
             let last_iso = DateTime::from_timestamp(last_run, 0)
                 .map(|d| d.to_rfc3339())
@@ -1982,6 +1992,11 @@ pub async fn cron_ai_recommendations(
         let r = run_recommendations(state, &uid, debug).await?;
         if !r.ok {
             failed += 1;
+            // Sin esto el fallo se repetiría en cada llamada del cron, gastando la cuota: se reintenta en 6 h.
+            tracing::warn!("recomendaciones de IA: {}", r.error);
+            let mut prev = load(state, &uid).await?;
+            prev.last_run = now - REC_INTERVAL + 7 * 3_600;
+            save(state, &uid, &prev).await?;
             if debug {
                 details.push(json!({ "user": sub, "error": r.error }));
             }
@@ -2100,5 +2115,18 @@ mod tests {
         assert_eq!(valid.len(), 2);
         assert!(valid.iter().any(|x| x["type"] == "enable_tab"));
         assert!(valid.iter().any(|x| x["type"] == "remove_link"));
+    }
+}
+
+#[cfg(test)]
+mod tests_parse {
+    use super::parse_suggestions_text;
+
+    #[test]
+    fn lee_la_respuesta_envuelta_o_como_lista() {
+        let one = r#"{"type":"add_link","params":{}}"#;
+        for text in [format!("{{\"suggestions\":[{one}]}}"), format!("[{one}]"), format!("```json\n[{one},{one}]\n```")] {
+            assert!(!parse_suggestions_text(&text).is_empty(), "{text}");
+        }
     }
 }

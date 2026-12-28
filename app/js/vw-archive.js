@@ -25,18 +25,19 @@
     const isTarLike = ['tar', 'tar.gz', 'tgz'].includes(ext);
     let entries = [], getRange = null;
 
+    const toEntries = (r) => (Array.isArray(r) ? r : (r && Array.isArray(r.entries) ? r.entries : []));
     if (isZipLike) {
       const size = +ctx.file.size || 0;
       if (size > 0) {
-        try { getRange = (a, b) => ctx.range(a, b); entries = await ctx.parse.zip.list(getRange, size); }
-        catch (_) { const bytes = await ctx.bytes(); getRange = ctx.parse.zip.fromBytes(bytes); entries = await ctx.parse.zip.list(getRange, bytes.length); }
+        try { getRange = (a, b) => ctx.range(a, b); entries = toEntries(await ctx.parse.zip.list(getRange, size)); }
+        catch (_) { const bytes = await ctx.bytes(); getRange = ctx.parse.zip.fromBytes(bytes); entries = toEntries(await ctx.parse.zip.list(getRange, bytes.length)); }
       } else {
-        const bytes = await ctx.bytes(); getRange = ctx.parse.zip.fromBytes(bytes); entries = await ctx.parse.zip.list(getRange, bytes.length);
+        const bytes = await ctx.bytes(); getRange = ctx.parse.zip.fromBytes(bytes); entries = toEntries(await ctx.parse.zip.list(getRange, bytes.length));
       }
     } else if (isTarLike) {
       let bytes = await ctx.bytes();
       if (ext === 'tar.gz' || ext === 'tgz') bytes = await ctx.parse.gunzip(bytes);
-      entries = ctx.parse.tar.list(bytes);
+      entries = toEntries(ctx.parse.tar.list(bytes));
     } else {
       ctx.setBody(h('div', { class: 'vw-secret' },
         h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'folder_zip' }),
@@ -84,7 +85,9 @@
   async function viewComic(ctx) {
     const bytes = await ctx.bytes();
     const getRange = ctx.parse.zip.fromBytes(bytes);
-    const entries = (await ctx.parse.zip.list(getRange, bytes.length))
+    const rawList = await ctx.parse.zip.list(getRange, bytes.length);
+    const listArr = Array.isArray(rawList) ? rawList : (rawList && Array.isArray(rawList.entries) ? rawList.entries : []);
+    const entries = listArr
       .filter((e) => /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(e.name))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     if (!entries.length) throw Object.assign(new Error('El archivo CBZ no contiene imágenes.'), { code: 'bad_format' });
@@ -116,9 +119,12 @@
       const bytes = await ctx.bytes();
       out = await ctx.parse.gunzip(bytes);
     } else {
-      const blob = await ctx.server('text');
-      out = new Uint8Array(await blob.arrayBuffer());
-      ctx.status(ctx.T('vw.viaServer'));
+      ctx.setBody(h('div', { class: 'vw-secret' },
+        h('span', { class: 'material-symbols-outlined', 'aria-hidden': 'true', text: 'folder_zip' }),
+        h('h3', { text: ctx.file.name }),
+        h('p', { text: 'La descompresión de .' + ext + ' no está disponible en el navegador. Puedes descargarlo para abrirlo localmente.' }),
+        pill(ctx.T('vw.download'), () => ctx.body.closest('.vw').querySelector('.vw-dl').click(), true, 'download')));
+      return;
     }
     const text = new TextDecoder('utf-8').decode(out);
     ctx.setBody(h('pre', { class: 'vw-code-plain', tabindex: '0', 'data-vw-keys': '', text }));

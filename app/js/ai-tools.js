@@ -117,7 +117,10 @@
     if ((a.action === 'write' || a.action === 'append') && typeof a.content !== 'string') return { ok: false, output: 'Error: "content" (string) is required for ' + a.action + '.' };
     if (a.action === 'rename' && typeof a.to !== 'string') return { ok: false, output: 'Error: "to" (string) is required for rename.' };
     if (a.action !== 'list' && a.action !== 'exists' && !String(a.path || '').trim()) return { ok: false, output: 'Error: "path" is required for ' + a.action + '.' };
-    return server(ctx, 'ai/files', { chatId: ctx.chatId, args: a }, a.action === 'read' ? MAX_OUT_FILES_READ : MAX_OUT);
+    var r = await server(ctx, 'ai/files', { chatId: ctx.chatId, args: a }, a.action === 'read' ? MAX_OUT_FILES_READ : MAX_OUT);
+    // Aunque falle, una escritura puede haber llegado a Drive: la vista de Archivos deja de fiarse de su caché
+    if (!/^(list|read|exists)$/.test(a.action)) document.dispatchEvent(new CustomEvent('lp:drive-changed'));
+    return r;
   }
 
   async function runWeb(body, ctx) {
@@ -147,8 +150,14 @@
   var MEM_ACTIONS = ['list', 'search', 'add', 'update', 'delete', 'clear'];
   async function runMemory(body, ctx, opts) {
     var p = parseArgs(body);
-    if (p.err) return { ok: false, output: p.err };
+    if (p.err) {
+      var plain = String(body || '').trim();
+      if (!plain || plain[0] === '{') return { ok: false, output: p.err };
+      p = { args: { action: 'search', query: plain } };
+    }
     var a = pick(p.args, ['action', 'id', 'query', 'category', 'title', 'content', 'tags']);
+    if (!a.action) a.action = a.query ? 'search' : (a.title && a.content ? 'add' : 'list');
+    a.action = { get: 'list', read: 'list', find: 'search', save: 'add', create: 'add', remember: 'add', edit: 'update', remove: 'delete', forget: 'delete' }[a.action] || a.action;
     if (MEM_ACTIONS.indexOf(a.action) < 0) return { ok: false, output: 'Error: "action" must be one of ' + MEM_ACTIONS.join(', ') + '.' };
     if (a.tags != null && !Array.isArray(a.tags)) return { ok: false, output: 'Error: "tags" must be an array of strings.' };
     if (ctx.private && a.action !== 'list' && a.action !== 'search') return { ok: false, output: 'Error: memory changes are disabled in a private chat (nothing is saved).' };
@@ -187,7 +196,7 @@
     ['wikidata', 'facts datos', '<tool name="wikidata">Name | property, property</tool>'],
     ['tasks', 'to-do tareas pendientes', '<tool name="tasks">list() | add("title", due="YYYY-MM-DD") | done("id")</tool>'],
     ['groups', 'tab groups grupos', '<tool name="groups">list() | add("name", "https://…", "https://…")</tool>'],
-    ['planner', 'schedule reminder alarm horario recordatorio alarma', '<tool name="planner">day("YYYY-MM-DD") | add("title", "HH:MM", date="YYYY-MM-DD")</tool>'],
+    ['planner', 'schedule reminder alarm horario recordatorio alarma', '<tool name="planner">list() | day("YYYY-MM-DD") | add("title", "HH:MM", date="YYYY-MM-DD")</tool>'],
     ['news', 'news noticias titulares', '<tool name="news">words to filter, or all</tool>'],
     ['links', 'shortcuts enlaces atajos', '<tool name="links">list() | add("name", "https://…") | delete("id")</tool>']
   ];
@@ -197,13 +206,14 @@
     var hit = CATALOG.filter(function (t) { return words.some(function (w) { return (t[0] + ' ' + t[1]).toLowerCase().indexOf(w) >= 0; }); });
     return { ok: true, output: (hit.length ? hit : CATALOG).map(function (t) { return t[0] + ': ' + t[1] + '\n  ' + t[2]; }).join('\n') };
   }
-  async function runNews(body) {
+  /* Titulares: el servidor ya prepara el texto para la IA (incluido el aviso de que las noticias están desactivadas). */
+  async function runNews(body, ctx) {
     var p = parseArgs(body), q = String(p.err ? body || '' : p.args.query || '').trim().toLowerCase();
-    var r = await fetch('api/index.php?path=' + encodeURIComponent('news/feed'), { credentials: 'include' });
-    var d = await r.json();
-    if (!r.ok) return { ok: false, output: 'Error: ' + (d.error || r.status) };
-    var items = (d.items || []).filter(function (i) { return !q || (i.title + ' ' + i.source).toLowerCase().indexOf(q) >= 0; }).slice(0, 15);
-    return { ok: true, output: cut(items.map(function (i) { return '- ' + i.title + ' (' + i.source + ') ' + (i.url || ''); }).join('\n') || 'No headlines match.') };
+    if (/^(all|todo|todas|list|latest|today|hoy|news|noticias)?(\(\))?$/.test(q)) q = '';
+    var r = await server(ctx, 'ai/news', {}, MAX_OUT);
+    if (!q || !r.ok) return r;
+    var hit = r.output.split(/\n(?=\d+\.|- )/).filter(function (l) { return l.toLowerCase().indexOf(q) >= 0; });
+    return { ok: true, output: hit.length ? hit.join('\n') : 'No headline mentions "' + q + '". All headlines:\n' + r.output };
   }
   function runLinks(body, ctx) {
     var p = parseArgs(body);
@@ -215,6 +225,21 @@
 
   /* Sintaxis simple: verbo("a", clave="b") y, debajo, el contenido tal cual. El JSON antiguo sigue valiendo. */
   var POS = { 'web.fetch': ['url'], 'web.search': ['query'], 'memory.search': ['query'], 'memory.add': ['title', 'content'], 'memory.update': ['id'], 'memory.delete': ['id'], 'links.add': ['name', 'url'], 'links.update': ['id'], 'links.delete': ['id'], 'tasks.add': ['title'], 'tasks.done': ['id'], 'planner.day': ['date'], 'planner.add': ['title', 'start'], 'groups.add': ['name'] };
+  /* Dónde acaba la llamada: la primera línea o, si abre un paréntesis, hasta que se cierra (puede ocupar varias líneas). */
+  function callEnd(s) {
+    var nl = s.indexOf('\n'), first = nl < 0 ? s.length : nl;
+    var open = s.indexOf('(');
+    if (open < 0 || open > first) return first;
+    var depth = 0, q = '';
+    for (var i = open; i < s.length; i++) {
+      var c = s[i];
+      if (q) { if (c === '\\') i++; else if (c === q) q = ''; }
+      else if (c === '"' || c === "'") q = c;
+      else if (c === '(') depth++;
+      else if (c === ')' && !--depth) { var e = s.indexOf('\n', i); return e < 0 ? s.length : e; }
+    }
+    return first;
+  }
   function args(name, body) {
     var s = String(body == null ? '' : body).replace(/^\s+/, '');
     if (name === 'js' || s.charAt(0) === '{') return body;
@@ -224,17 +249,18 @@
       if (name === 'wikidata' && parts[1]) return JSON.stringify({ query: parts[0].trim(), properties: parts[1].split(',').map(function (x) { return x.trim(); }) });
       return JSON.stringify({ query: name === 'news' && q === 'all' ? '' : q });
     }
-    var nl = s.indexOf('\n'), head = (nl < 0 ? s : s.slice(0, nl)).trim(), rest = nl < 0 ? '' : s.slice(nl + 1);
-    var m = /^([a-z]+)(?:\s*\((.*)\)|\s+(.+))?$/.exec(head);
+    var cutAt = callEnd(s);
+    var head = s.slice(0, cutAt).trim().replace(/;+$/, ''), rest = s.slice(cutAt).replace(/^;?[ \t]*\r?\n?/, '');
+    var m = /^([a-z]+)(?:\s*\(([\s\S]*)\)|[ \t]+(.+))?$/.exec(head);
     if (!m) return body;
     var a = { action: m[1] }, pos = [];
     (m[2] || m[3] || '').replace(/\s*(?:([a-z]+)\s*=\s*)?(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^,]+))\s*(?:,|$)/g, function (_, k, d, e, bare) {
       var v = d !== undefined ? d : e !== undefined ? e : bare.trim();
-      v = v.replace(/\\(["'\\])/g, '$1');
+      v = v.replace(/\\([nt"'\\])/g, function (_, c) { return c === 'n' ? '\n' : c === 't' ? '\t' : c; });
       if (k) a[k] = v; else pos.push(v);
       return '';
     });
-    var names = name === 'files' ? ['path', 'to'] : POS[name + '.' + a.action] || [];
+    var names = name === 'files' ? (/^(write|append)$/.test(a.action) ? ['path', 'content'] : ['path', 'to']) : POS[name + '.' + a.action] || [];
     names.forEach(function (n, i) { if (pos[i] !== undefined) a[n] = pos[i]; });
     if (name === 'groups' && pos.length > 1) a.links = pos.slice(1).map(function (u) { return { url: u }; });
     if (a.remind !== undefined) a.remind = [Number(a.remind)];
@@ -252,9 +278,9 @@
       else if (call.name === 'memory') r = await runMemory(call.body, ctx, { recall: call.recall });
       else if (call.name === 'web') r = await runWeb(call.body, ctx);
       else if (call.name === 'tools') r = runCatalog(call.body);
-      else if (call.name === 'news') r = await runNews(call.body);
+      else if (call.name === 'news') r = await runNews(call.body, ctx);
       else if (call.name === 'tasks' || call.name === 'groups' || call.name === 'planner') {
-        var pa = parseArgs(call.body);
+        var pa = parseArgs(String(call.body || '').trim() || '{"action":"list"}');
         if (pa.err) r = { ok: false, output: pa.err };
         else if (ctx.private && !/^(list|day)$/.test(pa.args.action)) r = { ok: false, output: 'Error: changes are disabled in a private chat.' };
         else r = await window.LPApp.appTool(call.name, pa.args);

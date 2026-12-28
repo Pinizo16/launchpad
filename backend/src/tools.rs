@@ -16,12 +16,12 @@ use crate::{auth::CurrentUser, convert::find_bin, ctx::Ctx, data_routes::json_ok
 const TOOLS: [(&str, &[&str], &str); 9] = [
     ("ffmpeg", &["ffmpeg"], "-version"),
     ("ffprobe", &["ffprobe"], "-version"),
-    ("magick", &["magick", "convert"], "-version"),
+    ("magick", if cfg!(windows) { &["magick"] } else { &["magick", "convert"] }, "-version"),
     ("pandoc", &["pandoc"], "--version"),
     ("soffice", &["soffice", "libreoffice"], "--version"),
     ("7z", &["7zz", "7z", "7za"], ""),
     ("pdftoppm", &["pdftoppm"], "-v"),
-    ("gs", &["gs"], "--version"),
+    ("gs", &["gs", "gswin64c", "gswin32c"], "--version"),
     ("qpdf", &["qpdf"], "--version"),
 ];
 

@@ -3,7 +3,7 @@
   'use strict';
 
   window.LPSettingsFactory = function (ctx) {
-    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg } = ctx;
+    const { DEFAULT_SHORTCUTS, DEFAULT_TABS, api, applyDensity, applyLanguage, applyRecentVisibility, applySidebarSections, applySidebarTabs, applyTheme, escapeAttr, escapeHtml, getSections, getShortcuts, relaunchInLanguage, hideAiSuggestionsBanner, hideModal, normalizeLinkList, renderAll, scheduleSave, secName, showModal, state, t, tabEnabled, toast, newsPrefsChanged, panelCfg } = ctx;
 
     function openSettings(tab = 'cuenta') {
       const u = state.user || {};
@@ -397,6 +397,7 @@
         if (seEl) state.config.searchEngine = window.LPUtil.searchEngineId(seEl.value); // solo si la pestaña Panel estaba abierta
         state.config.density = document.getElementById('setDensity')?.value || 'comfortable';
         const langEl = document.getElementById('setLanguage');
+        const langBefore = document.documentElement.lang;
         if (langEl) state.config.language = ['es', 'en', 'auto'].includes(langEl.value) ? langEl.value : 'auto';
         applyLanguage(true);
         applySidebarTabs();
@@ -407,6 +408,7 @@
         scheduleSave({ key: 'config', data: state.config });
         hideModal();
         toast(t('settings.saved'));
+        if (document.documentElement.lang !== langBefore) relaunchInLanguage();
       };
     }
 

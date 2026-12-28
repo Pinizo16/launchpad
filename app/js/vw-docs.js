@@ -118,7 +118,8 @@
     } catch (_) { /* fallback texto */ }
     const bytes = await ctx.bytes();
     const getRange = ctx.parse.zip.fromBytes(bytes);
-    const entries = await ctx.parse.zip.list(getRange, bytes.length);
+    const raw = await ctx.parse.zip.list(getRange, bytes.length);
+    const entries = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.entries) ? raw.entries : []);
     const slides = entries.filter((e) => /^ppt\/slides\/slide\d+\.xml$/i.test(e.name))
       .sort((a, b) => (+(/\d+/.exec(a.name) || [0])[0]) - (+(/\d+/.exec(b.name) || [0])[0]));
     const root = h('div', { class: 'vw-cert' });
@@ -138,7 +139,8 @@
   async function viewEpub(ctx) {
     const bytes = await ctx.bytes();
     const getRange = ctx.parse.zip.fromBytes(bytes);
-    const entries = await ctx.parse.zip.list(getRange, bytes.length);
+    const raw = await ctx.parse.zip.list(getRange, bytes.length);
+    const entries = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.entries) ? raw.entries : []);
     const byName = new Map(entries.map((e) => [e.name.replace(/\\/g, '/'), e]));
     const dec = new TextDecoder('utf-8');
     let chapters = [];

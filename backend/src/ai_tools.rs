@@ -775,6 +775,35 @@ fn show_path(base: &str, seg: &[String]) -> String {
     }
 }
 
+/// Las rutas son relativas a la carpeta del chat. Si el modelo repite delante «Launchpad/AI/chats/<este chat>/»
+/// (lo ve en los resultados), se quita para no crear carpetas anidadas. Otros chats siguen sin ser accesibles.
+fn in_chat(path: &str, folder: &str) -> String {
+    let mut seg: Vec<&str> = path.trim().split('/').collect();
+    while seg.first() == Some(&".") {
+        seg.remove(0);
+    }
+    let same = |a: &str, b: &str| mem_norm(a) == mem_norm(b);
+    while seg.len() >= 4 && same(seg[0], PARENT_NAME) && same(seg[1], ROOT_NAME) && same(seg[2], "chats") && same(seg[3], folder) {
+        seg.drain(..4);
+    }
+    seg.join("/")
+}
+
+#[cfg(test)]
+mod tests_in_chat {
+    use super::in_chat;
+
+    #[test]
+    fn quita_el_prefijo_del_propio_chat_y_solo_ese() {
+        let f = "problemas-de-la-aplicación";
+        assert_eq!(in_chat("problemas.md", f), "problemas.md");
+        assert_eq!(in_chat("launchpad/ai/chats/problemas-de-la-aplicacion/a.md", f), "a.md");
+        assert_eq!(in_chat("Launchpad/AI/chats/problemas-de-la-aplicación/Launchpad/AI/chats/problemas-de-la-aplicación/a/b", f), "a/b");
+        assert_eq!(in_chat("Launchpad/AI/chats/problemas-de-la-aplicación", f), "");
+        assert_eq!(in_chat("Launchpad/AI/chats/otro/a.md", f), "Launchpad/AI/chats/otro/a.md");
+    }
+}
+
 async fn files_run(dv: &Dv<'_>, chat_id: &str, a: &Value) -> TRes<String> {
     let action = a.get("action").and_then(Value::as_str).unwrap_or("");
     const VALID: [&str; 8] = ["list", "read", "write", "append", "mkdir", "delete", "rename", "exists"];
@@ -783,6 +812,13 @@ async fn files_run(dv: &Dv<'_>, chat_id: &str, a: &Value) -> TRes<String> {
     }
     let (root, folder_name) = chat_folder(dv, chat_id).await?;
     let base = format!("{PARENT_NAME}/{ROOT_NAME}/chats/{folder_name}");
+    let mut a = a.clone();
+    for key in ["path", "to"] {
+        if let Some(rel) = a.get(key).and_then(Value::as_str).map(|p| in_chat(p, &folder_name)) {
+            a[key] = json!(rel);
+        }
+    }
+    let a = &a;
 
     match action {
         "list" => {

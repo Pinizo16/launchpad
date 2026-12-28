@@ -159,6 +159,28 @@ fn auth_page(state: &AppState, status: StatusCode, title: &str, msg: &str) -> Re
         .into_response()
 }
 
+// ---------------------------------------------------------------- dirección única en local
+
+/// `localhost`, `127.0.0.1` y `[::1]` son sitios distintos para las cookies. Si una página se abre
+/// con un alias distinto del de `GOOGLE_REDIRECT_URI`, devuelve la dirección a la que hay que ir.
+pub fn canonical_location(redirect_uri: &str, host: &str, path_and_query: &str) -> Option<String> {
+    const LOOPBACK: [&str; 3] = ["localhost", "127.0.0.1", "[::1]"];
+    let url = reqwest::Url::parse(redirect_uri).ok()?;
+    let wanted = url.host_str()?;
+    let given = host_only(host);
+    // `host_only` deja el puerto en los literales IPv6
+    let given = if given.starts_with("[::1]") { "[::1]".to_string() } else { given };
+    if !LOOPBACK.contains(&wanted) || !LOOPBACK.contains(&given.as_str()) || given == wanted {
+        return None;
+    }
+    let path = path_and_query.split('?').next()?;
+    if !matches!(path, "/" | "/index.html" | "/app" | "/app/" | "/app/index.html" | "/app/api/auth/login.php") {
+        return None;
+    }
+    let port = url.port().map(|p| format!(":{p}")).unwrap_or_default();
+    Some(format!("{}://{wanted}{port}{path_and_query}", url.scheme()))
+}
+
 // ---------------------------------------------------------------- CSRF
 
 fn host_only(s: &str) -> String {
@@ -335,7 +357,11 @@ pub async fn logout(state: &AppState, headers: &HeaderMap) -> Result<Response, A
 }
 
 /// `auth/login.php`: crea una sesión anónima con state y verificador PKCE y redirige a Google.
-pub async fn login(state: &AppState, ip: &str) -> Result<Response, AppError> {
+pub async fn login(state: &AppState, headers: &HeaderMap, ip: &str) -> Result<Response, AppError> {
+    // Con la sesión abierta no se vuelve a pedir el acceso (ni se pisa la cookie con una anónima).
+    if current_user(state, headers).await?.is_some() {
+        return Ok(Redirect::to(&state.config.app_url).into_response());
+    }
     if !state
         .limiter
         .allow("login", ip, 20, Duration::from_secs(300))
@@ -508,6 +534,10 @@ pub async fn callback(
     .await?;
 
     let Some((Some(expected), Some(verifier), Some(started), now)) = row else {
+        // Volver atrás o recargar el enlace de Google, ya usado, con la sesión abierta.
+        if current_user(state, headers).await?.is_some() {
+            return Ok(Redirect::to(&cfg.app_url).into_response());
+        }
         return Ok(invalid());
     };
     if given_state.is_empty()
@@ -696,4 +726,24 @@ pub async fn link_start(state: &AppState, headers: &HeaderMap) -> Result<Respons
     sqlx::query("UPDATE sessions SET oauth_state=$2, oauth_verifier=$3, oauth_started_at=now() WHERE token_hash=$1").bind(hash_token(&token).as_slice()).bind(st.as_str()).bind(ver.as_str()).execute(&state.pool).await?;
     let url = reqwest::Url::parse_with_params(GOOGLE_AUTH_URL, &[("client_id", id), ("redirect_uri", redirect), ("response_type", "code"), ("scope", "openid email profile https://www.googleapis.com/auth/drive"), ("access_type", "offline"), ("prompt", "consent select_account"), ("state", st.as_str()), ("code_challenge", ch.as_str()), ("code_challenge_method", "S256")]).map_err(|_| AppError::Internal)?;
     Ok(Redirect::to(url.as_str()).into_response())
+}
+
+#[cfg(test)]
+mod canonical_tests {
+    use super::canonical_location as c;
+    const R: &str = "http://localhost:8080/app/api/auth/callback.php";
+
+    #[test]
+    fn lleva_al_host_de_google() {
+        assert_eq!(c(R, "127.0.0.1:8080", "/app/?v=1").as_deref(), Some("http://localhost:8080/app/?v=1"));
+        assert_eq!(c(R, "[::1]:8080", "/").as_deref(), Some("http://localhost:8080/"));
+    }
+
+    #[test]
+    fn no_toca_lo_demas() {
+        assert!(c(R, "localhost:8080", "/app/").is_none());
+        assert!(c(R, "127.0.0.1:8080", "/app/api/health").is_none(), "cron y salud siguen igual");
+        assert!(c(R, "mi-dominio.com", "/app/").is_none());
+        assert!(c("https://mi-dominio.com/cb", "127.0.0.1:8080", "/app/").is_none());
+    }
 }
