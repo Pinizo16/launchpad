@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera app/js/files/folder-icons.js y app/i18n/{es,en}/foldericons.json a partir de CATALOGO.
+"""Genera src/app/js/files/folder-icons.ts (después: bun run build) y app/i18n/{es,en}/foldericons.json a partir de CATALOGO.
 Valida cada nombre contra la lista oficial de glifos de Material Symbols (--codepoints fichero) y contra el saneador del
 backend (backend/src/clean.rs): [a-z0-9_], máx. 32 para dejar sitio a «__rrggbb» dentro de los 40 permitidos.
 Uso: python3 scripts/gen-folder-icons.py [--codepoints /ruta/MaterialSymbolsOutlined.codepoints]"""
@@ -172,7 +172,7 @@ def main():
         with open(os.path.join(root, 'i18n', lang, 'foldericons.json'), 'w', encoding='utf-8') as f:
             f.write('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False)) for k, v in d.items()) + '\n}\n')
     cats = ',\n'.join("    %s: [%s]" % (json.dumps(cid), ', '.join(json.dumps(n) for n, _, _ in items)) for cid, _, _, _, _, items in CATALOGO)
-    mod = os.path.join(root, 'js', 'files', 'folder-icons.js')
+    mod = os.path.join(root, '..', 'src', 'app', 'js', 'files', 'folder-icons.ts')
     src = open(mod, encoding='utf-8').read()
     src = re.sub(r'/\* CATS:BEGIN \*/.*?/\* CATS:END \*/', lambda m: '/* CATS:BEGIN */\n  const CATS = {\n' + cats + '\n  };\n  /* CATS:END */', src, flags=re.S)
     open(mod, 'w', encoding='utf-8').write(src)

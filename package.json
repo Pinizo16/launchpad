@@ -2,7 +2,12 @@
   "name": "launchpad",
   "private": true,
   "scripts": {
+    "typecheck": "bun check --no-script && bun check --no-script -p scripts",
+    "build": "bun run typecheck && bun scripts/build.ts && bun scripts/stamp-assets.ts",
     "test": "node --test tests/*.test.js",
-    "stamp": "node scripts/stamp-assets.js"
+    "stamp": "bun scripts/stamp-assets.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
   }
 }

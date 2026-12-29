@@ -95,5 +95,6 @@
  "aix.quickError": "无法获得答案。",
  "aix.quickNotSaved": "无法保存到历史记录：{0}",
  "aix.quickNoProvider": "尚未配置任何具有API密钥的AI服务提供商。",
- "aix.quickGoSettings": "设置 > 人工智能"
+ "aix.quickGoSettings": "设置 > 人工智能",
+ "aix.attached": "{0} 已附加文件。服务器在您发送时会读取这些文件，但文件内容不会通过您的浏览器。"
 }

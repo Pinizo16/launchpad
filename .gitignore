@@ -16,6 +16,10 @@ vendor/
 !scripts/vendor/
 backend/target/
 .taste-skill/
+app/js/**/*.js
+app/sandbox/sandbox.js
+app/sw.js
+assets/theme-init.js
 
 # Logs y temporales
 *.log
