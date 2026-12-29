@@ -1730,7 +1730,7 @@ async fn choose(state: &AppState, uid: &str, parent: &str, mime: &str, size: i64
     pin.or(same).filter(|s| fit.iter().any(|a| &a.0 == s)).or_else(|| fit.iter().max_by_key(|a| a.3).map(|a| a.0.clone())).ok_or_else(|| AppError::BadRequest("No queda espacio: añade una cuenta en Gestión".into()))
 }
 
-async fn store(state: &AppState, uid: &str, parent: &str, name: &str, mime: &str, data: Vec<u8>) -> Result<String, AppError> {
+pub(crate) async fn store(state: &AppState, uid: &str, parent: &str, name: &str, mime: &str, data: Vec<u8>) -> Result<String, AppError> {
     let ps = parts(state, uid, parent).await?;
     if !ps.is_empty() {
         // Carpeta repartida: el archivo va a la cuenta con más sitio.

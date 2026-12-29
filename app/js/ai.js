@@ -527,6 +527,7 @@
     ta.value = ''; st.atts = []; st.useTools = []; autosize(); renderAtts(); renderChips(); hideSlash();
     if (sentKey) { try { localStorage.removeItem(sentKey); } catch (_) { /* noop */ } }
     st.draftKey = draftKey(chat);
+    if (!chat.private) saveUploads(chat, atts);
     await runCompletion(chat);
   }
 
@@ -1003,9 +1004,48 @@
   }
   /* Los textos propios de esta pantalla que no están en los diccionarios. */
   const L = (es, en) => (lang() === 'en' ? en : es);
-  function chatFiles() {
-    const html = fileButtons(Array.from(liveFiles((st.chat && st.chat.messages) || [])));
-    showPanel(L('Archivos de este chat', 'Files in this chat'), html || '<p>' + L('Todavía no hay archivos.', 'No files yet.') + '</p>');
+  async function chatFiles() {
+    const title = L('Archivos de este chat', 'Files in this chat');
+    const none = '<p>' + L('Todavía no hay archivos.', 'No files yet.') + '</p>';
+    if (st.chat.private || !st.chat.messages.length) { showPanel(title, none); return; }
+    showPanel(title, '<p class="ai-loading">' + L('Cargando…', 'Loading…') + '</p>');
+    const d = root.querySelector('.ai-file-view');
+    const env = { post: apiPost, lang: lang, chatId: st.chat.id };
+    const paths = [], dirs = [''];
+    let failed = '';
+    for (let n = 0; n < dirs.length && n < 12; n++) {
+      const r = await window.LPAITools.run({ name: 'files', body: JSON.stringify({ action: 'list', path: dirs[n] }) }, env);
+      if (!d.isConnected) return;
+      if (!r.ok) { failed = r.output; break; }
+      r.output.split('\n').forEach((line) => {
+        const dir = /^\[dir\]  (.+)\/$/.exec(line), file = /^\[file\] (.+) \(\d+ B\)$/.exec(line);
+        const at = dirs[n] ? dirs[n] + '/' : '';
+        if (dir) dirs.push(at + dir[1]); else if (file) paths.push(at + file[1]);
+      });
+    }
+    d.querySelector('.ai-panel-body').innerHTML = failed ? '<p>' + esc(failed) + '</p>' : !paths.length ? none :
+      '<ul class="ai-chatfiles">' + paths.map((p) => '<li><input type="checkbox" value="' + esc(p) + '" aria-label="' + esc(p) + '">' + fileButtons([p]) + '</li>').join('') + '</ul>' +
+      '<div class="ai-todrive"><label><input type="checkbox" class="ai-zipit"> ' + L('Comprimir en ZIP', 'Compress to ZIP') + '</label>' +
+      '<button type="button" class="primary-btn" data-act="to-drive">' + ic('drive_file_move') + '<span class="ai-lbl">' + L('Subir a mi unidad', 'Save to my drive') + '</span></button></div>';
+  }
+  /** Sin nada marcado se sube la carpeta entera; con marcas, cada archivo elegido. */
+  async function toDrive(btn) {
+    const d = btn.closest('.ai-file-view');
+    const zip = d.querySelector('.ai-zipit').checked;
+    const picked = Array.from(d.querySelectorAll('.ai-chatfiles input:checked'), (x) => x.value);
+    const label = btn.querySelector('.ai-lbl'), icon = btn.querySelector('.material-symbols-outlined'), old = label.textContent;
+    const reset = () => { btn.disabled = false; btn.classList.remove('busy'); label.textContent = old; icon.textContent = 'drive_file_move'; };
+    btn.disabled = true; label.textContent = L('Subiendo…', 'Saving…'); icon.textContent = 'progress_activity'; btn.classList.add('busy');
+    let error = '', saved = '';
+    for (const path of picked.length ? picked : ['']) {
+      const r = await window.LPAITools.run({ name: 'files', body: JSON.stringify({ action: 'to_drive', path: path, zip: zip && !picked.length }) }, { post: apiPost, lang: lang, chatId: st.chat.id });
+      if (!r.ok) { error = r.output; break; }
+      saved = (/: (?:folder )?(.+?)\/? \(/.exec(r.output) || [])[1] || saved;
+    }
+    if (error) { toast(error, 'error'); reset(); return; }
+    btn.classList.remove('busy'); icon.textContent = 'check'; label.textContent = L('Guardado', 'Saved');
+    if (saved) toast(L('Está en Mi unidad › ', 'Find it in My Drive › ') + saved);
+    setTimeout(reset, 1800);
   }
   function showPanel(title, html) {
     root.querySelectorAll('.ai-file-view').forEach((old) => old.remove());
@@ -2266,7 +2306,9 @@
       // La copia no hereda los escuchadores (p. ej. «Añadir desde Drive»): se pulsa el original
       if (!item.dataset.act) item.addEventListener('click', (e) => { e.stopPropagation(); m.hidden = true; b.click(); });
     });
-
+    m.hidden = false;
+    // Nunca pasa de la cabecera (64 px): lo que no quepa se desplaza
+    m.style.maxHeight = Math.max(160, m.getBoundingClientRect().bottom - 72) + 'px';
   }
   function renderAtts() {
     const box = $('#aiAtts');
@@ -2298,8 +2340,26 @@
     }
   }
 
+  /** Archivo original de cada adjunto local, para guardarlo en <chat>/user/ al enviar. */
+  const originals = new WeakMap();
+  async function saveUploads(chat, atts) {
+    for (const a of atts) {
+      const f = originals.get(a);
+      if (!f) continue;
+      const fd = new FormData();
+      fd.append('chatId', chat.id); fd.append('title', chat.title || ''); fd.append('file', f, f.name);
+      try {
+        const res = await fetch('api/index.php?path=' + encodeURIComponent('ai/upload'), { method: 'POST', credentials: 'include', body: fd });
+        const r = await res.json();
+        if (!res.ok || r.ok === false) throw new Error(r.text || r.error || res.status);
+        document.dispatchEvent(new CustomEvent('lp:drive-changed'));
+      } catch (_) { toast(L('No se pudo guardar ' + f.name + ' en la carpeta del chat', 'Could not save ' + f.name + ' to the chat folder'), 'error'); }
+    }
+  }
+
   async function addFiles(files) {
     for (const f of Array.from(files)) {
+      const before = st.atts.length;
       if (st.atts.length >= 8) { toast(T('tooManyAtts'), 'error'); break; }
       try {
         if (/^image\//.test(f.type)) st.atts.push(await imageAtt(f));
@@ -2316,6 +2376,7 @@
           st.atts.push({ kind: 'text', name: f.name, mime: 'text/plain', size: f.size, text: text });
         } else toast(T('unsupportedFile', f.name), 'error');
       } catch (e) { toast(e.message, 'error'); }
+      if (st.atts.length > before) originals.set(st.atts[before], f);
     }
     renderAtts();
   }
@@ -2391,6 +2452,7 @@
     'menu-delete': () => { closePops(); deleteChat(st.chat.id); },
     'open-file': (el) => openFile(el),
     'chat-files': chatFiles,
+    'to-drive': toDrive,
     ver: (el) => { const m = st.chat.messages[+el.closest('.ai-msg').dataset.i]; const i = +el.dataset.v; if (i >= m.versions.length) delete verView[m.id]; else verView[m.id] = i; renderThread(); },
     unqueue: (el) => { (queues[st.chat.id] || []).splice(+el.dataset.q, 1); renderQueue(); },
     follow: (el) => { const ta = $('#aiInput'); if (!ta || ta.value.trim()) return; ta.value = el.textContent; autosize(); $('.ai-send').click(); },

@@ -740,7 +740,9 @@ Teaches: entities and stable facts → wikidata; anything recent or about events
   addTool('files', 'files — the persistent workspace of this chat (Google Drive)', R`
 # files — workspace of THIS chat
 A persistent private folder for this chat in the user's Google Drive: Launchpad/AI/chats/CHAT_FOLDER/. Paths are always relative to that folder. Not reachable: absolute paths (/x, ~, C:), "..", backslashes, other chats. Max 300 characters per path and 8 levels. Not available in a private chat ("Error: the files tool is disabled in a private chat").
-Body: ONE JSON object {"action":"list|read|write|append|mkdir|delete|rename|exists","path":"dir/file.txt","content":"text","to":"new/path"}
+Body: ONE JSON object {"action":"list|read|write|append|mkdir|delete|rename|exists|to_drive","path":"dir/file.txt","content":"text","to":"new/path","zip":false}
+- user/ holds the files the user uploaded in this chat.
+- to_drive: copies path ("" = the whole chat folder) to the user's own drive (Files view), in a folder named like the chat; "zip":true saves one compressed ZIP instead. Only when the user asks. Max 100 files / 50 MB.
 - content: only for write and append (string, required there). to: only for rename (string, required there). path: required except for list and exists (where "" or "." is the chat root).
 LIMITS: text only (no binary); no limit per file; 10 MB per chat; read returns the first 30 KB and says it was truncated. Keep every write/append under about 6000 characters: your output can be cut by a length limit and a cut call is NOT executed. Build big files in several requests: write the first part, then append the rest.
 JSON: escape quotes inside strings and write line breaks as \n. Never write the characters </tool> inside the content.

@@ -1,6 +1,7 @@
 (function () {
         try {
-          var saved = localStorage.getItem('lp-landing-theme');
+          var saved = (location.pathname.indexOf('/docs/') === 0 && localStorage.getItem('launchpad_theme'))
+            || localStorage.getItem('lp-landing-theme');
           var theme = saved === 'light' || saved === 'dark'
             ? saved
             : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');

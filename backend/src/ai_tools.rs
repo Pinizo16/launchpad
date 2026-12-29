@@ -15,7 +15,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use axum::response::Response;
+use axum::{extract::{FromRequest, Multipart}, response::Response};
 use reqwest::Method;
 use serde_json::{json, Map, Value};
 use tokio::sync::OwnedMutexGuard;
@@ -24,7 +24,7 @@ use crate::{
     auth::CurrentUser,
     ctx::Ctx,
     data_routes::json_ok,
-    drive::rawurlencode,
+    drive::{self, rawurlencode},
     error::AppError,
     google,
     util::{clean_text, is_container, php_bool, random_hex, values},
@@ -483,7 +483,7 @@ fn slug(t: &str) -> String {
 }
 
 /// Carpeta del chat actual: (id, nombre). La asociación chat ↔ carpeta es estable (`appProperties.lp_chat`).
-async fn chat_folder(dv: &Dv<'_>, chat_id: &str) -> TRes<(String, String)> {
+async fn chat_folder(dv: &Dv<'_>, chat_id: &str, hint: &str) -> TRes<(String, String)> {
     let chats = chats_folder(dv).await?;
     let stored = sqlx::query_scalar::<_, String>(
         "SELECT folder_id FROM ai_chat_folders WHERE user_id = $1::uuid AND chat_id = $2",
@@ -509,10 +509,14 @@ async fn chat_folder(dv: &Dv<'_>, chat_id: &str) -> TRes<(String, String)> {
             && f.get("parents").and_then(Value::as_array).is_some_and(|a| a.iter().any(|p| p.as_str() == Some(chats.as_str())))
             && f.pointer("/appProperties/lp_chat").and_then(Value::as_str) == Some(chat_id)
         {
-            return Ok((
-                fid,
-                f.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
-            ));
+            let mut name = f.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+            // La carpeta sigue al nombre del chat (salvo que ya lo use otra)
+            let want = slug(&chat_title(dv, chat_id).await?);
+            if !want.is_empty() && name != want && !name.starts_with(&format!("{want}-")) && dv.find(&chats, &want, true, None).await?.is_none() {
+                dv.json(Method::PATCH, &format!("{API}files/{fid}?fields=id"), Some(json!({ "name": want }))).await?;
+                name = want;
+            }
+            return Ok((fid, name));
         }
         if code >= 400 && code != 404 {
             return Self_fail(code, &body);
@@ -538,15 +542,10 @@ async fn chat_folder(dv: &Dv<'_>, chat_id: &str) -> TRes<(String, String)> {
     let f = match f {
         Some(f) => f,
         None => {
-            let title = sqlx::query_scalar::<_, String>(
-                "SELECT title FROM ai_chats WHERE user_id = $1::uuid AND chat_id = $2",
-            )
-            .bind(dv.uid)
-            .bind(chat_id)
-            .fetch_optional(&dv.state.pool)
-            .await
-            .map_err(sql_err)?
-            .unwrap_or_default();
+            let mut title = chat_title(dv, chat_id).await?;
+            if title.is_empty() {
+                title = hint.to_string(); // chat aún sin guardar
+            }
             let mut name = slug(&title);
             if name.is_empty() {
                 name = chat_id.to_string();
@@ -688,7 +687,7 @@ async fn fs_usage(dv: &Dv<'_>, root: &str) -> TRes<i64> {
             &[
                 ("q", format!("'{dir}' in parents and trashed = false")),
                 ("pageSize", "1000".to_string()),
-                ("fields", "files(id,mimeType,size)".to_string()),
+                ("fields", "files(id,mimeType,size,appProperties)".to_string()),
             ],
         )
         .map_err(|_| TErr("Internal error".into()))?
@@ -697,7 +696,8 @@ async fn fs_usage(dv: &Dv<'_>, root: &str) -> TRes<i64> {
         for f in d.get("files").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default() {
             if is_folder(f) {
                 queue.push_back(fid(f));
-            } else {
+            } else if f.pointer("/appProperties/lp_user").is_none() {
+                // Lo que sube la persona no gasta el límite de escritura de la IA
                 total += fsize(f);
             }
         }
@@ -806,11 +806,11 @@ mod tests_in_chat {
 
 async fn files_run(dv: &Dv<'_>, chat_id: &str, a: &Value) -> TRes<String> {
     let action = a.get("action").and_then(Value::as_str).unwrap_or("");
-    const VALID: [&str; 8] = ["list", "read", "write", "append", "mkdir", "delete", "rename", "exists"];
+    const VALID: [&str; 9] = ["to_drive", "list", "read", "write", "append", "mkdir", "delete", "rename", "exists"];
     if !VALID.contains(&action) {
         return terr(format!("Invalid action. Use one of: {}.", VALID.join(", ")));
     }
-    let (root, folder_name) = chat_folder(dv, chat_id).await?;
+    let (root, folder_name) = chat_folder(dv, chat_id, "").await?;
     let base = format!("{PARENT_NAME}/{ROOT_NAME}/chats/{folder_name}");
     let mut a = a.clone();
     for key in ["path", "to"] {
@@ -821,6 +821,7 @@ async fn files_run(dv: &Dv<'_>, chat_id: &str, a: &Value) -> TRes<String> {
     let a = &a;
 
     match action {
+        "to_drive" => to_drive(dv, &root, &folder_name, a).await,
         "list" => {
             let seg = fs_path(a.get("path"), true)?;
             let Some(e) = fs_entry(dv, &root, &seg).await? else {
@@ -893,6 +894,213 @@ async fn files_run(dv: &Dv<'_>, chat_id: &str, a: &Value) -> TRes<String> {
             let _g = user_lock(dv.uid, &format!("aifiles-{chat_id}")).await;
             files_write(dv, &root, &base, action, a).await
         }
+    }
+}
+
+async fn chat_title(dv: &Dv<'_>, chat_id: &str) -> TRes<String> {
+    Ok(sqlx::query_scalar::<_, String>("SELECT title FROM ai_chats WHERE user_id = $1::uuid AND chat_id = $2")
+        .bind(dv.uid)
+        .bind(chat_id)
+        .fetch_optional(&dv.state.pool)
+        .await
+        .map_err(sql_err)?
+        .unwrap_or_default())
+}
+
+async fn children(dv: &Dv<'_>, dir: &str) -> TRes<Vec<Value>> {
+    let url = reqwest::Url::parse_with_params(
+        &format!("{API}files"),
+        &[("q", format!("'{dir}' in parents and trashed = false")), ("pageSize", "200".to_string()), ("fields", "files(id,name,mimeType,size)".to_string())],
+    )
+    .map_err(|_| TErr("Internal error".into()))?
+    .to_string();
+    Ok(dv.json(Method::GET, &url, None).await?.get("files").and_then(Value::as_array).cloned().unwrap_or_default())
+}
+
+const COPY_FILES: usize = 100;
+const COPY_BYTES: i64 = 50 * 1024 * 1024;
+
+async fn bytes_of(dv: &Dv<'_>, id: &str) -> TRes<Vec<u8>> {
+    let fail = || TErr("Could not download a file from Google Drive.".into());
+    let token = google::valid_access_token(dv.state, dv.uid).await.ok().flatten().ok_or_else(fail)?;
+    let r = dv.state.stream_http.get(format!("{API}files/{id}?alt=media")).bearer_auth(token).send().await.map_err(|_| fail())?;
+    if !r.status().is_success() {
+        return Err(fail());
+    }
+    Ok(r.bytes().await.map_err(|_| fail())?.to_vec())
+}
+
+/// Carpeta de «Archivos» con ese nombre dentro de `parent`; la crea si no está.
+async fn unit_folder(dv: &Dv<'_>, virt: bool, parent: &str, name: &str) -> TRes<String> {
+    if !virt {
+        return Ok(match dv.find(parent, name, true, None).await? {
+            Some(f) => fid(&f),
+            None => fid(&dv.mkfolder(parent, name, None).await?),
+        });
+    }
+    let fail = |_| TErr("Could not create the folder in your drive.".into());
+    let found = drive::list_folder(dv.state, dv.uid, parent).await.map_err(fail)?;
+    if let Some(id) = found
+        .iter()
+        .find(|f| f["name"].as_str() == Some(name) && f["mimeType"].as_str().is_some_and(|m| m.ends_with("folder")))
+        .and_then(|f| f["id"].as_str())
+    {
+        return Ok(id.to_string());
+    }
+    drive::make_folder(dv.state, dv.uid, parent, name).await.map_err(fail)
+}
+
+/// Copia la carpeta del chat (o una parte) a «Archivos», tal cual o en un ZIP.
+async fn to_drive(dv: &Dv<'_>, root: &str, folder: &str, a: &Value) -> TRes<String> {
+    let seg = fs_path(a.get("path"), true)?;
+    let Some(start) = fs_entry(dv, root, &seg).await? else {
+        return terr(format!("Path not found: {}", seg.join("/")));
+    };
+    let mut found: Vec<(String, Value)> = Vec::new();
+    let mut total = 0i64;
+    let mut queue = vec![(seg.join("/"), start)];
+    while let Some((path, e)) = queue.pop() {
+        if is_folder(&e) || path.is_empty() {
+            for c in children(dv, &fid(&e)).await? {
+                let n = c["name"].as_str().unwrap_or("file").replace('/', "_");
+                queue.push((if path.is_empty() { n } else { format!("{path}/{n}") }, c));
+            }
+        } else if !e["mimeType"].as_str().unwrap_or("").starts_with("application/vnd.google-apps.") {
+            total += fsize(&e);
+            found.push((path, e));
+        }
+        if found.len() + queue.len() > COPY_FILES || total > COPY_BYTES {
+            return terr("Too much to copy at once (100 files or 50 MB): choose a subfolder.");
+        }
+    }
+    if found.is_empty() {
+        return terr("There are no files to copy.");
+    }
+    let virt = drive::is_virtual(dv.state, dv.uid).await.map_err(|_| TErr("Could not reach your drive.".into()))?;
+    if a.get("zip").and_then(Value::as_bool).unwrap_or(false) {
+        let mut zw = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let opts = zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(9));
+        let bad = || TErr("Could not create the ZIP.".into());
+        for (path, e) in &found {
+            let data = bytes_of(dv, &fid(e)).await?;
+            zw.start_file(path.as_str(), opts).map_err(|_| bad())?;
+            std::io::Write::write_all(&mut zw, &data).map_err(|_| bad())?;
+        }
+        let data = zw.finish().map_err(|_| bad())?.into_inner();
+        let size = data.len();
+        unit_put(dv, virt, "root", &format!("{folder}.zip"), "application/zip", data).await?;
+        return Ok(format!("Saved to your drive: {folder}.zip ({} files, {total} B -> {size} B).", found.len()));
+    }
+    let base = unit_folder(dv, virt, "root", folder).await?;
+    let mut dirs: HashMap<String, String> = HashMap::new();
+    for (path, e) in &found {
+        let mut parent = base.clone();
+        let mut parts: Vec<&str> = path.split('/').collect();
+        let name = parts.pop().unwrap_or("file");
+        let mut key = String::new();
+        for p in parts {
+            key = format!("{key}/{p}");
+            parent = match dirs.get(&key) {
+                Some(id) => id.clone(),
+                None => {
+                    let id = unit_folder(dv, virt, &parent, p).await?;
+                    dirs.insert(key.clone(), id.clone());
+                    id
+                }
+            };
+        }
+        let data = bytes_of(dv, &fid(e)).await?;
+        let mime = e["mimeType"].as_str().unwrap_or("application/octet-stream");
+        unit_put(dv, virt, &parent, name, mime, data).await?;
+    }
+    Ok(format!("Saved to your drive: folder {folder}/ ({} files).", found.len()))
+}
+
+const USER_MAX: usize = 10 * 1024 * 1024;
+
+/// POST `ai/upload` (multipart: chatId, title, file): guarda un adjunto en `<chat>/user/`.
+async fn upload_user(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Response, AppError> {
+    let bad = || AppError::BadRequest("Invalid upload".to_string());
+    if !rate(state, user, "files", 150) {
+        return Ok(tool_out(false, "Error: too many file operations, wait a moment.", OUT_MAX));
+    }
+    let req = ctx.take_request().ok_or_else(bad)?;
+    let mut mp = Multipart::from_request(req, &()).await.map_err(|_| bad())?;
+    let (mut chat_id, mut title, mut file) = (String::new(), String::new(), None);
+    while let Some(field) = mp.next_field().await.map_err(|_| bad())? {
+        match field.name().unwrap_or("") {
+            "chatId" => chat_id = field.text().await.map_err(|_| bad())?,
+            "title" => title = field.text().await.map_err(|_| bad())?,
+            "file" => {
+                let name = field.file_name().unwrap_or("file").replace(['/', '\\'], "_");
+                let mime = field.content_type().unwrap_or("application/octet-stream").to_string();
+                file = Some((name, mime, field.bytes().await.map_err(|_| bad())?));
+            }
+            _ => {}
+        }
+    }
+    let (name, mime, data) = file.ok_or_else(bad)?;
+    if !(6..=64).contains(&chat_id.len()) || !chat_id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') || data.len() > USER_MAX {
+        return Err(bad());
+    }
+    let dv = Dv::new(state, &user.id);
+    Ok(match put_user(&dv, &chat_id, &title, &name, &mime, &data).await {
+        Ok(t) => tool_out(true, &t, OUT_MAX),
+        Err(TErr(m)) => tool_out(false, &format!("Error: {m}"), OUT_MAX),
+    })
+}
+
+async fn put_user(dv: &Dv<'_>, chat_id: &str, title: &str, name: &str, mime: &str, data: &[u8]) -> TRes<String> {
+    let (root, _) = chat_folder(dv, chat_id, title).await?;
+    let _g = user_lock(dv.uid, &format!("aifiles-{chat_id}")).await;
+    let dir = match dv.find(&root, "user", true, None).await? {
+        Some(f) => fid(&f),
+        None => fid(&dv.mkfolder(&root, "user", None).await?),
+    };
+    // Nunca se pisa un archivo anterior: «foto (2).jpg»
+    let (stem, ext) = match name.rsplit_once('.') {
+        Some((s, e)) if !s.is_empty() => (s, format!(".{e}")),
+        _ => (name, String::new()),
+    };
+    let mut free = name.to_string();
+    let mut n = 1;
+    while dv.find(&dir, &free, false, None).await?.is_some() && n < 50 {
+        n += 1;
+        free = format!("{stem} ({n}){ext}");
+    }
+    let meta = json!({ "name": free, "parents": [dir], "appProperties": { "lp_user": "1" } });
+    upload_bytes(dv, meta, mime, data).await?;
+    Ok(format!("user/{free}"))
+}
+
+async fn upload_bytes(dv: &Dv<'_>, meta: Value, mime: &str, data: &[u8]) -> TRes<()> {
+    let boundary = format!("lp_{}", random_hex(12));
+    let mut body = format!("--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n--{boundary}\r\nContent-Type: {mime}\r\n\r\n").into_bytes();
+    body.extend_from_slice(data);
+    body.extend_from_slice(format!("\r\n--{boundary}--").as_bytes());
+    let (code, text) = dv
+        .raw(
+            Method::POST,
+            "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+            Body::Raw(body, format!("multipart/related; boundary={boundary}")),
+            &[],
+        )
+        .await?;
+    if code >= 400 {
+        return Dv::fail(code, &text);
+    }
+    Ok(())
+}
+
+/// Guarda donde mira «Mi unidad»: el almacenamiento de Launchpad si es el que se muestra (`virt`), si no el Google Drive.
+async fn unit_put(dv: &Dv<'_>, virt: bool, parent: &str, name: &str, mime: &str, data: Vec<u8>) -> TRes<()> {
+    if !virt {
+        return upload_bytes(dv, json!({ "name": name, "parents": [parent] }), mime, &data).await;
+    }
+    match drive::store(dv.state, dv.uid, parent, name, mime, data).await {
+        Ok(_) => Ok(()),
+        Err(AppError::BadRequest(m)) => Err(TErr(m)),
+        Err(_) => terr("Could not save to your drive."),
     }
 }
 
@@ -2027,6 +2235,7 @@ pub async fn route(
     Ok(Some(match segments.get(1).copied().unwrap_or("") {
         "wikidata" => wikidata(state, user, ctx).await?,
         "files" => files(state, user, ctx).await?,
+        "upload" => upload_user(state, user, ctx).await?,
         "memory" => memory(state, user, ctx).await?,
         _ => return Ok(None),
     }))

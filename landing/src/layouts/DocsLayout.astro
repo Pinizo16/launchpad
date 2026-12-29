@@ -1,0 +1,79 @@
+---
+import Layout from './Layout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/docs.css';
+
+interface Props { slug: string; titleEs: string; titleEn: string; html: string; bilingual?: boolean }
+const { slug, titleEs, titleEn, html, bilingual = false } = Astro.props;
+const tabs = [
+  ['news', 'Noticias', 'News'], ['home', 'Inicio', 'Home'], ['groups', 'Grupos', 'Groups'],
+  ['files', 'Archivos', 'Files'], ['ai', 'IAs', 'AI'], ['activity', 'Actividad', 'Activity'],
+  ['calculator', 'Calculadora', 'Calculator'], ['clock', 'Organización', 'Organization'], ['settings', 'Ajustes', 'Settings'],
+];
+const legal = [['privacy', 'Privacidad', 'Privacy'], ['terms', 'Términos', 'Terms']];
+const links = [
+  ...tabs.map(([id, es, en]) => ({ id, es, en, href: `/docs/help/${id}.html` })),
+  ...legal.map(([id, es, en]) => ({ id, es, en, href: `/docs/${id}.html` })),
+];
+---
+
+<Layout title={titleEs} description={`${titleEs}. Documentación de Launchpad.`} currentPath="/docs/">
+  <SiteNav currentPath="/docs/" />
+  <main id="main" class="container docs-grid" data-title-es={titleEs} data-title-en={titleEn}>
+    <aside class="docs-side">
+      {bilingual && <button type="button" class="btn btn-secondary button-sm" id="langToggle">ES / EN</button>}
+      <nav aria-label="Documentación">
+        {links.map((l) => (
+          <a class="body-5" href={l.href} aria-current={l.id === slug ? 'page' : undefined}>
+            <span data-i18n-es>{l.es}</span><span data-i18n-en>{l.en}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <article class="docs" set:html={html} />
+  </main>
+  <SiteFooter />
+</Layout>
+
+<script>
+  const root = document.documentElement;
+  const main = document.getElementById('main')!;
+  const stored = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+  const toggle = document.getElementById('langToggle');
+
+  function setLang(lang: string) {
+    root.lang = lang;
+    root.dataset.lang = lang;
+    document.title = (lang === 'en' ? main.dataset.titleEn : main.dataset.titleEs) || document.title;
+  }
+  // Las páginas legales solo existen en español
+  const pref = stored('launchpad_lang') || (navigator.language.startsWith('en') ? 'en' : 'es');
+  setLang(toggle && pref === 'en' ? 'en' : 'es');
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.lang === 'es' ? 'en' : 'es';
+    setLang(next);
+    save('launchpad_lang', next);
+  });
+  // El tema elegido aquí se comparte con la app
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('#themeToggle')) save('launchpad_theme', root.dataset.theme!);
+  });
+
+  // Los ids se repiten en es/en: se salta al que está visible
+  function goTo(hash: string) {
+    const id = decodeURIComponent(hash.slice(1));
+    const el = id && [...document.querySelectorAll(`[id="${CSS.escape(id)}"]`)].find((n) => n.getClientRects().length);
+    if (el) el.scrollIntoView();
+    return Boolean(el);
+  }
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a[href^="#"]');
+    if (a && goTo(a.getAttribute('href')!)) {
+      e.preventDefault();
+      history.replaceState(null, '', a.getAttribute('href'));
+    }
+  });
+  if (location.hash) requestAnimationFrame(() => goTo(location.hash));
+</script>

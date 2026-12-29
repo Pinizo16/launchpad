@@ -60,4 +60,15 @@ if (fs.existsSync(srcExplorar)) {
   copyDir(srcExplorar, dstExplorar);
 }
 
+// 4. Documentación: mismas URLs de siempre (docs/help/*.html, docs/privacy.html, docs/terms.html)
+const docsDist = path.join(distDir, 'docs');
+for (const dir of ['', 'help']) {
+  for (const entry of fs.readdirSync(path.join(docsDist, dir), { withFileTypes: true })) {
+    const page = path.join(docsDist, dir, entry.name, 'index.html');
+    if (entry.isDirectory() && fs.existsSync(page)) {
+      fs.copyFileSync(page, path.join(rootDir, 'docs', dir, `${entry.name}.html`));
+    }
+  }
+}
+
 console.log('Published Astro landing to root (index.html, 403.html, 404.html, 500.html, explorar/, assets/site/).');

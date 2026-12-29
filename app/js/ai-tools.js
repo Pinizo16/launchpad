@@ -105,18 +105,18 @@
     return server(ctx, 'ai/wikidata', { query: q, language: lang, properties: (a.properties || []).map(String).slice(0, 8) }, 2000);
   }
 
-  var FILE_ACTIONS = ['list', 'read', 'write', 'append', 'mkdir', 'delete', 'rename', 'exists'];
+  var FILE_ACTIONS = ['list', 'read', 'write', 'append', 'mkdir', 'delete', 'rename', 'exists', 'to_drive'];
   async function runFiles(body, ctx) {
     if (ctx.private) return { ok: false, output: 'Error: the files tool is disabled in a private chat (nothing is saved).' };
     if (!ctx.chatId) return { ok: false, output: 'Error: no active chat.' };
     var p = parseArgs(body);
     if (p.err) return { ok: false, output: p.err };
-    var a = pick(p.args, ['action', 'path', 'content', 'to']);
+    var a = pick(p.args, ['action', 'path', 'content', 'to', 'zip']);
     if (FILE_ACTIONS.indexOf(a.action) < 0) return { ok: false, output: 'Error: "action" must be one of ' + FILE_ACTIONS.join(', ') + '.' };
     if (a.path != null && typeof a.path !== 'string') return { ok: false, output: 'Error: "path" must be a string.' };
     if ((a.action === 'write' || a.action === 'append') && typeof a.content !== 'string') return { ok: false, output: 'Error: "content" (string) is required for ' + a.action + '.' };
     if (a.action === 'rename' && typeof a.to !== 'string') return { ok: false, output: 'Error: "to" (string) is required for rename.' };
-    if (a.action !== 'list' && a.action !== 'exists' && !String(a.path || '').trim()) return { ok: false, output: 'Error: "path" is required for ' + a.action + '.' };
+    if (!/^(list|exists|to_drive)$/.test(a.action) && !String(a.path || '').trim()) return { ok: false, output: 'Error: "path" is required for ' + a.action + '.' };
     var r = await server(ctx, 'ai/files', { chatId: ctx.chatId, args: a }, a.action === 'read' ? MAX_OUT_FILES_READ : MAX_OUT);
     // Aunque falle, una escritura puede haber llegado a Drive: la vista de Archivos deja de fiarse de su caché
     if (!/^(list|read|exists)$/.test(a.action)) document.dispatchEvent(new CustomEvent('lp:drive-changed'));
