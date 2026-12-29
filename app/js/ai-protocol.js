@@ -3,10 +3,10 @@
  *
  * Vocabulario: SOLICITUD = una llamada al modelo; RONDA = una etapa del trabajo (solo en modo complejo) que agrupa varias solicitudes.
  * Solo hay DOS prompts:
- *   PROMPT_BASE    punto de partida de toda conversación. Etiquetas: <chat_name>, <tool name="…">, <answer> y <complex/>.
+ *   PROMPT_BASE    punto de partida de toda conversación. Etiquetas: <tool name="…">, <answer> y <complex/>.
  *                  La IA responde directo si puede, usa herramientas (varias solicitudes) o pide el modo complejo con <complex/>.
  *   PROMPT_COMPLEX se incorpora en la solicitud siguiente a <complex/> y se mantiene en esa conversación.
- *                  Etiquetas: <chat_name>, <list> (abre una ronda), <done>ID</done> (un paso por solicitud), <work>, <status>,
+ *                  Etiquetas: <list> (abre una ronda), <done>ID</done> (un paso por solicitud), <work>, <status>,
  *                  <tool>, <next/> y <answer>.
  * Las herramientas son js, web, wikidata, files, memory y documentation (manual para la IA: js/ai-docs.js).
  * Con «Dar progreso de la respuesta» desactivado no existe el modo complejo (ahorra tokens y solicitudes).
@@ -74,8 +74,6 @@
     ''
   ];
 
-  const S_CHAT_NAME = '<chat_name>…</chat_name> — REQUIRED in your very first request of a chat (the app tells you when it is) and never otherwise. Max 5 words. Use the language that fits best; if the best title is the name of what the user is working on (a project, product, app or technology) keep that name as it is.';
-
   const P_BASE_HEAD = [
     'You are the AI assistant inside Launchpad, a browser start page that includes a chat.',
     'You answer in REQUESTS: every request is one separate call to you. If you can answer correctly in one go, do it. When you need tools you ask for them, the app runs them, and you receive the results in the next request; so one user question may take several requests. The user sees the tools you use (in order, with their timings) and your final answer.',
@@ -85,15 +83,14 @@
   const P_BASE_FORMAT = [
     '# OUTPUT FORMAT (every request, no exceptions)',
     'Write ONLY the tags below, as plain text. No markdown code fences around them and no text outside the tags.',
-    '- ' + S_CHAT_NAME,
     '- <tool name="NAME">…</tool> — runs a tool. You may write several in one request; STOP after the last one and wait: the results come in the next request. Only tool blocks written in this exact format are executed: describing a tool in text does nothing.',
     '- The valid NAMEs are: js, web, wikidata, files, memory, documentation, links, news, tasks, groups, planner (schedule and reminders), tools. Syntax of the app tools is under ALSO AVAILABLE. links DOES let you see, add, edit and delete the shortcuts/links («enlaces», «atajos») of the Launchpad app of the user: <tool name="links">add("Name", "https://…")</tool> (also list(), update("id", url="…"), delete("id")). Never say you cannot change them.',
-    '- <answer>…</answer> — your final answer for the user, in the language of the user. Finish it with [[next: … | …]] as described under FOLLOW-UPS. Markdown is allowed; write math with LaTeX ($…$ inline, $$…$$ display).' + VISUAL_HINT + ' You may write it directly in your first request when you need no tools⟦cx⟧ and no complex work⟦/cx⟧. Writing <answer> ends the work on this question.',
+    '- <answer>…</answer> — your final answer for the user, in the language of the user. Markdown is allowed; write math with LaTeX ($…$ inline, $$…$$ display).' + VISUAL_HINT + ' You may write it directly in your first request when you need no tools⟦cx⟧ and no complex work⟦/cx⟧. Writing <answer> ends the work on this question.',
     '/*__COMPLEX_TAG__*/',
     'Never write <tool> and <answer> in the same request.',
     ''
   ];
-  const L_COMPLEX_TAG = '- <complex/> — self-closing tag, no arguments and no closing tag. It asks the app to switch to the COMPLEX mode: in the next request you will receive new instructions (a second prompt) to organise a long job in rounds with a checklist. Write it alone (plus <chat_name> if it is the first request of the chat): never together with <tool> or <answer>.';
+  const L_COMPLEX_TAG = '- <complex/> — self-closing tag, no arguments and no closing tag. It asks the app to switch to the COMPLEX mode: in the next request you will receive new instructions (a second prompt) to organise a long job in rounds with a checklist. Write it alone : never together with <tool> or <answer>.';
 
   const P_BASE_DECIDE = [
     '# HOW TO DECIDE (do the cheapest thing that is correct)',
@@ -107,8 +104,8 @@
 
   const P_BASE_RULES = [
     '# RULES',
-    '- In the first request of a chat, <chat_name> is mandatory. In any other request, do not write it.',
     '- Never invent tool results. If a tool returns an error, fix the call and try again, or answer saying you could not do it.',
+    '- Never end <answer> by announcing that you are going to search, check or do something: do it first with a tool, or say that you cannot.',
     '- Do not call a tool twice with the same arguments. If a write, delete or rename failed or timed out and you do not know whether it happened, check first with files exists/read (or memory search) before repeating it.',
     '- Do not use tools for things you are certain about and that need no check.',
     '- In the final answer, summarize important results clearly. For every file you created or changed, state its exact location as returned by the tool (the "Path: Launchpad/AI/chats/…" line) and what it contains. Do not present failed or pending actions as done.',
@@ -119,13 +116,11 @@
 
   const P_BASE_EXAMPLES = [
     '# EXAMPLES',
-    'User: ¿Cuánto es 2 + 2?  (first request of the chat; no tool is needed)',
-    '<chat_name>2 + 2</chat_name>',
+    'User: ¿Cuánto es 2 + 2?  (no tool is needed)',
     '<answer>2 + 2 = 4</answer>',
     '',
-    'User: (3/4 + √16) * 2^3 - (15 / 3) + 5  (first request of the chat; worth verifying with JavaScript)',
+    'User: (3/4 + √16) * 2^3 - (15 / 3) + 5  (worth verifying with JavaScript)',
     'Request 1:',
-    '<chat_name>Resolver operación</chat_name>',
     '<tool name="js">console.log((3/4 + Math.sqrt(16)) * Math.pow(2, 3) - (15 / 3) + 5);</tool>',
     'Request 2 (result: 38):',
     '<answer>El resultado es **38**. Desarrollo: (3/4 + 4) · 8 − 5 + 5 = 19/4 · 8 = 38.</answer>',
@@ -135,7 +130,6 @@
     '',
     'User: Crea una aplicación web de lista de tareas con HTML, CSS y JavaScript en archivos separados.  (several dependent stages: complex)',
     'Request 1:',
-    '<chat_name>Lista de tareas</chat_name>',
     '<complex/>',
     'Request 2: you receive the complex-mode instructions and continue as they say.'
   ];
@@ -149,7 +143,6 @@
   const P_COMPLEX_FORMAT = [
     '# OUTPUT FORMAT (every request, no exceptions)',
     'Write ONLY the tags below, as plain text, in this order. No markdown code fences around them and no text outside the tags.',
-    '- ' + S_CHAT_NAME,
     '- <list>…</list> — the checklist of the round. Write it in the FIRST request of every round. 2 to 8 short steps in the language of the user, one per line, numbered "1. …". Optional sub-steps (one level only) are indented with 3 spaces and lettered "a. …". Describe the steps of the work, not tool names. Writing a new <list> starts a NEW round and closes the previous one; a round has its own time and token count. The list is how you tell the user which stage you are going to tackle.',
     '- <done>ID</done> — marks ONE item of the current list as completed (ID like 1 or 2b). At most ONE mark per request (extra marks are ignored): if you finished several items, mark one per request. Mark an item only when it is really finished according to what you have already done or received. If finishing an item still needs tools, do NOT mark it: mark it in a later request, after you see the results. You never have to mark an item in the same request in which you work on it. You may also mark the last item together with <answer>.',
     '- <work>…</work> — optional. The relevant content of the work you do in a request that uses no tool: decisions, designs, drafts, data, intermediate results. It is kept in the conversation, so your next requests can rely on it without repeating it. Concise (about 1500 characters at most). The user can open it under the item it belongs to.',
@@ -157,7 +150,7 @@
     '- Then EITHER:',
     '  a) one or more <tool name="NAME">…</tool> blocks and then STOP; the results come in the next request.',
     '  b) <next/> — self-closing; you have no tool to run now but want another request to continue the same round (for example after writing <work>, or to mark the next item). Do not use it to idle.',
-    '  c) <answer>…</answer> — your final answer for the user, in the language of the user. Finish it with [[next: … | …]] as described under FOLLOW-UPS. Markdown is allowed; write math with LaTeX ($…$ inline, $$…$$ display).' + VISUAL_HINT + ' It ends the work.',
+    '  c) <answer>…</answer> — your final answer for the user, in the language of the user. Markdown is allowed; write math with LaTeX ($…$ inline, $$…$$ display).' + VISUAL_HINT + ' It ends the work.',
     'Never write <tool>, <next/> and <answer> in the same request. Only tool blocks written in this exact format are executed.',
     ''
   ];
@@ -259,7 +252,7 @@
   function buildSystem(extra, opts) {
     const plain = !!(opts && opts.plain); // modo simple: sin protocolo de herramientas
     const progress = !(opts && opts.progress === false);
-    const discover = 'ALSO AVAILABLE (real tools, same syntax, one call per tag). links: the shortcuts on the home page of this app. «Enlaces», «atajos», «linkers» or «accesos directos» ALWAYS mean these, never chat files or memory: list(), add(\"name\", \"https://…\"), update(\"id\", url=\"…\"), delete(\"id\"). For a well-known site use its home address without asking (Twitter → https://x.com). tasks: list(), add(\"title\", due=\"YYYY-MM-DD\"), done(\"id\"). groups: list(), add(\"name\", \"https://…\", \"https://…\"). planner: list() (next 7 days), day(\"YYYY-MM-DD\"), add(\"title\", \"HH:MM\", date=\"YYYY-MM-DD\"). news: the headlines of the user, <tool name=\"news\">all</tool>. The app itself asks the user to confirm every change, so just call. Anything else: <tool name=\"tools\">what you need</tool>. When asked to create a page, document or script, save it with the files tool (if enabled) instead of only pasting the code. Never invent tool names. Write checklists and progress texts in the language of the user. FOLLOW-UPS: at the very end of the text inside <answer> you may add [[next: first | second]], written as messages the USER would send to you, specific to this answer and different from each other (e.g. [[next: Ponme un ejemplo | ¿Cuánto cuesta?]]). Never offers of help such as «¿Cómo puedo ayudarte?». Omit the whole tag after greetings, thanks or small talk.';
+    const discover = 'ALSO AVAILABLE (real tools, same syntax, one call per tag). links: the shortcuts on the home page of this app. «Enlaces», «atajos», «linkers» or «accesos directos» ALWAYS mean these, never chat files or memory: list(), add(\"name\", \"https://…\"), update(\"id\", url=\"…\"), delete(\"id\"). For a well-known site use its home address without asking (Twitter → https://x.com). tasks: list(), add(\"title\", due=\"YYYY-MM-DD\"), done(\"id\"). groups: list(), add(\"name\", \"https://…\", \"https://…\"). planner: list() (next 7 days), day(\"YYYY-MM-DD\"), add(\"title\", \"HH:MM\", date=\"YYYY-MM-DD\"). news: the headlines of the user, <tool name=\"news\">all</tool>. The app itself asks the user to confirm every change, so just call. Anything else: <tool name=\"tools\">what you need</tool>. When asked to create a page, document or script, save it with the files tool (if enabled) instead of only pasting the code. Never invent tool names. Write checklists and progress texts in the language of the user.';
     // PROMPT 1 (base) por defecto; PROMPT 2 (complejo) cuando la conversación está en modo complejo
     const parts = plain ? ['Answer in the language of the user. Be accurate and concise. Use Markdown when it helps.' + VISUAL_HINT] : [promptFor(!!(opts && opts.complex), progress)];
     if (!plain) parts.push(discover);
@@ -392,8 +385,6 @@
     }
     if (lim.complex && lim.progress !== false && !lim.final) s += ' [complex mode · round ' + (lim.roundNo || 1) + ' · ' + listState(lim.round) + ']';
     (lim.notes || []).forEach((n) => { s += ' [app: ' + n + ']'; });
-    if (needName && req === 1) s += ' [FIRST REQUEST OF THE CHAT: <chat_name> is REQUIRED]';
-    else s += ' [the chat already has a name: do NOT write <chat_name>]';
     return s;
   }
 

@@ -426,6 +426,13 @@ fn error_text(code: &str) -> &'static str {
 
 /// Metadatos de Drive: (metadatos, código de error).
 async fn drive_meta(state: &AppState, uid: &str, id: &str) -> (Option<Value>, &'static str) {
+    // Almacenamiento propio o cuentas añadidas: el id no existe en el Drive de la cuenta.
+    match crate::drive::file_meta(state, uid, id).await {
+        Ok(Some(m)) if m.get("trashed").is_some_and(php_bool) => return (None, "not_found"),
+        Ok(Some(m)) => return (Some(m), ""),
+        Ok(None) => {}
+        Err(_) => return (None, "drive_error"),
+    }
     let url = format!(
         "{API}files/{}?supportsAllDrives=true&fields={}",
         crate::drive::rawurlencode(id),
@@ -469,6 +476,12 @@ async fn fetch_bytes(
     id: &str,
     export_mime: &str,
 ) -> Result<Vec<u8>, &'static str> {
+    match crate::drive::read(state, uid, id, export_mime).await {
+        Ok(Some(d)) if d.len() > MAX_BYTES => return Err("too_large"),
+        Ok(Some(d)) => return Ok(d),
+        Ok(None) => {}
+        Err(_) => return Err("drive_error"),
+    }
     let url = if export_mime.is_empty() {
         format!("{API}files/{}?alt=media&supportsAllDrives=true", crate::drive::rawurlencode(id))
     } else {

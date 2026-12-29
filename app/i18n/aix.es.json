@@ -23,7 +23,7 @@
  "aix.pickMore": "Cargar más",
  "aix.pickEmpty": "No hay archivos.",
  "aix.pickError": "No se pudo listar Drive: {0}",
- "aix.pickHelp": "Hasta {0} archivos de hasta 10 MB (Documentos, Hojas, Presentaciones, PDF, texto y código, Word y Excel). El servidor los lee al enviar.",
+ "aix.pickHelp": "Hasta {0} archivos de hasta 10 MB (Documentos, Hojas, Presentaciones, PDF, texto y código, Word y Excel) e imágenes. El servidor los lee al enviar.",
  "aix.costTitle": "Entrada: {0} · Salida: {1}",
  "aix.costEst": "estimado",
  "aix.costNoPrice": "sin precio configurado (Ajustes › IAs › Consumo y precios)",

@@ -19,7 +19,7 @@
   /** Tema de una herramienta: su cabecera + las partes (operaciones, procedimientos). */
   function addTool(key, title, head, partKeys) { TOPICS[key] = { key: key, title: title, text: String(head).replace(/^\n+|\n+$/g, ''), parts: partKeys }; ORDER.push(key); }
 
-  const NOTE_RESULTS = 'Results in the examples are illustrative (shortened, invented data): never reuse their data in a real answer. In a real call you receive each result wrapped as <tool_results round="N"><tool_result n="1" name="TOOL" status="ok|error" ms="…">…</tool_result></tool_results>; the examples only show the content. In the examples, chat_name appears only where the example is the first request of a chat; in the others the chat already has a name and you must not write it.';
+  const NOTE_RESULTS = 'Results in the examples are illustrative (shortened, invented data): never reuse their data in a real answer. In a real call you receive each result wrapped as <tool_results round="N"><tool_result n="1" name="TOOL" status="ok|error" ms="…">…</tool_result></tool_results>; the examples only show the content.';
 
 
   /* ===================================================================== */
@@ -44,7 +44,6 @@ Active prompt: base
 User: ¿Cuánto es 2 + 2?
 Decision: trivial and certain. No tool, no documentation, no JavaScript, no complex mode. One request.
 Request 1 — you write:
-<chat_name>2 + 2</chat_name>
 <answer>2 + 2 = 4</answer>
 Teaches: when you can answer correctly in one go, do it.
 
@@ -53,7 +52,6 @@ Active prompt: base
 User: Explícame la diferencia entre TCP y UDP.
 Decision: general knowledge that does not change; it needs a longer answer, not a tool.
 Request 1 — you write:
-<chat_name>TCP frente a UDP</chat_name>
 <answer>
 **TCP** establece una conexión, confirma cada paquete y reordena los datos: es fiable pero más lento (web, correo, descargas).
 
@@ -68,7 +66,6 @@ Active prompt: base
 User: ¿Cuánto es 144 entre 12?
 Decision: one trivial operation, certain result. Answer directly.
 Request 1 — you write:
-<chat_name>144 entre 12</chat_name>
 <answer>144 ÷ 12 = 12</answer>
 Teaches: use js only when a calculation has several steps, many digits or you are not sure (see js examples).
 
@@ -94,7 +91,6 @@ Active prompt: base
 User: ¿Cuántos días hay entre el 3 de marzo de 2024 y el 17 de julio de 2025, y cuál es la capital de Islandia?
 Decision: two independent questions. One calculation (js) and one fact (wikidata). Write both tools in the same request and stop after the last one.
 Request 1 — you write:
-<chat_name>Días y capital</chat_name>
 <tool name="js">const d = (new Date('2025-07-17') - new Date('2024-03-03')) / 86400000; console.log(d);</tool>
 <tool name="wikidata">{"query":"Iceland","language":"en","properties":["capital"]}</tool>
 Tool results (illustrative):
@@ -152,19 +148,17 @@ Teaches: complex is about planning and dependent stages, not about using tools.
 ### A9 · Correct activation of <complex/>
 Active prompt: base
 User: Quiero una aplicación web para llevar mis gastos: HTML, CSS y JavaScript en archivos separados, con gráficos por categoría y exportación a CSV.
-Decision: several files, design decisions, dependent stages. It is the first request of the chat, so chat_name goes with <complex/>. Nothing else in this request: no tool, no answer.
+Decision: several files, design decisions, dependent stages. Nothing else in this request: no tool, no answer.
 Request 1 — you write:
-<chat_name>Control de gastos</chat_name>
 <complex/>
 What happens next: the app adds the complex-mode instructions (second prompt) to the next request. See topic "complex".
-Teaches: <complex/> is self-closing, has no arguments and travels alone (with chat_name if it is the first request).
+Teaches: <complex/> is self-closing, has no arguments and travels alone.
 
 ### A10 · It looks complex, but it is easy
 Active prompt: base
 User: Crea un archivo con las tablas de multiplicar del 1 al 10.
 Decision: it looks long, but one JavaScript run generates the text and one write saves it. Two small requests, no planning: not complex.
 Request 1 — you write:
-<chat_name>Tablas de multiplicar</chat_name>
 <tool name="js">let t = ''; for (let i = 1; i <= 10; i++) { t += 'Tabla del ' + i + '\n'; for (let j = 1; j <= 10; j++) t += i + ' x ' + j + ' = ' + (i * j) + '\n'; t += '\n'; } console.log(t.length); return t;</tool>
 Tool result (illustrative): 1202 (text of the tables after "=> ")
 Request 2 — you write (the text is about 1200 characters: one write is fine):
@@ -178,7 +172,7 @@ Teaches: do not activate complex mode because the result is long.
 ### A11 · A simple task becomes complex
 Active prompt: base → complex
 User: Resume los documentos de mi carpeta de este chat.
-Request 1 — you write: <chat_name>Resumen de documentos</chat_name>
+Request 1 — you write: 
 <tool name="files">{"action":"list","path":""}</tool>
 Tool result (illustrative): Path: Launchpad/AI/chats/Resumen-de-documentos
 [file] contrato-a.txt (28100 B)
@@ -193,7 +187,6 @@ Teaches: you may activate complex mode at any point of the answer, once you know
 Active prompt: base
 User: Calcula la media de 12, 18, 25 y 31.
 Request 1 — you write (a typo in the code):
-<chat_name>Media de cuatro números</chat_name>
 <tool name="js">const n = [12, 18, 25, 31]; console.log(n.reduce((a, b) => a + b) / n.lenght);</tool>
 Tool result: NaN (the run itself succeeds, but the value shows the code is wrong)
 Decision: the result is not a number: "lenght" is a typo. Fix the real cause and retry once.
@@ -228,7 +221,6 @@ Active prompt: base
 User: Calcula 1234 × 5678 − 91011.
 Decision: several digits and two operations: verify with js. No tools beyond that, no complex mode.
 Request 1 — you write:
-<chat_name>Cálculo con cifras grandes</chat_name>
 <tool name="js">console.log(1234 * 5678 - 91011);</tool>
 Tool result: 6915641
 Request 2 — you write:
@@ -239,7 +231,6 @@ Teaches: use the real result; you may show the procedure, but the number comes f
 Active prompt: base
 User: Resuelve (5/8 + √81) * 3^2 − 7/2.
 Request 1 — you write:
-<chat_name>Fracciones, raíces y potencias</chat_name>
 <tool name="js">console.log((5/8 + Math.sqrt(81)) * Math.pow(3, 2) - 7/2);</tool>
 Tool result: 83.125
 Request 2 — you write:
@@ -256,7 +247,6 @@ Teaches: Math.sqrt and Math.pow (or **) cover roots and powers; floating point m
 Active prompt: base
 User: Un producto costaba 80 € y ahora cuesta 92 €. ¿Qué variación porcentual es? ¿Y cuánto sería con un 21 % de IVA sobre 92 €?
 Request 1 — you write:
-<chat_name>Variación porcentual e IVA</chat_name>
 <tool name="js">const v = (92 - 80) / 80 * 100; const iva = 92 * 0.21; console.log(v, iva.toFixed(2), (92 + iva).toFixed(2));</tool>
 Tool result: 15 19.32 111.32
 Request 2 — you write:
@@ -267,7 +257,6 @@ Teaches: print several values in one console.log; name what each one means in th
 Active prompt: base
 User: ¿Cuántos kilómetros son 26,2 millas? ¿Y 72 km/h en m/s?
 Request 1 — you write:
-<chat_name>Conversión de unidades</chat_name>
 <tool name="js">console.log(26.2 * 1.609344, 72 / 3.6);</tool>
 Tool result: 42.1648128 20
 Request 2 — you write:
@@ -279,7 +268,6 @@ Active prompt: base
 User: ¿Cuántos días faltan para el 1 de enero de 2027 y qué día de la semana será? (TODAY in the system prompt is 28 November 2026)
 Decision: use the date given by the system prompt as "today"; do not guess it.
 Request 1 — you write:
-<chat_name>Días hasta Año Nuevo</chat_name>
 <tool name="js">const hoy = new Date('2026-11-28'); const meta = new Date('2027-01-01'); const dias = Math.round((meta - hoy) / 86400000); const nombres = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado']; console.log(dias, nombres[meta.getUTCDay()]);</tool>
 Tool result: 34 viernes
 Request 2 — you write:
@@ -290,7 +278,6 @@ Teaches: dates written as YYYY-MM-DD are read as UTC; use getUTC* methods to avo
 Active prompt: base
 User: Cuenta cuántas veces aparece cada palabra en: "el sol sale por el este y el sol se pone por el oeste".
 Request 1 — you write:
-<chat_name>Frecuencia de palabras</chat_name>
 <tool name="js">const t = 'el sol sale por el este y el sol se pone por el oeste'; const f = {}; t.split(' ').forEach(w => { f[w] = (f[w] || 0) + 1; }); console.log(JSON.stringify(f));</tool>
 Tool result: {"el":4,"sol":2,"sale":1,"por":2,"este":1,"y":1,"se":1,"pone":1,"oeste":1}
 Request 2 — you write:
@@ -301,7 +288,6 @@ Teaches: print objects with JSON.stringify.
 Active prompt: base
 User: De estas personas, quédate con las mayores de edad y ordénalas de mayor a menor edad: Ana 34, Luis 17, Marta 45, Pablo 29, Eva 17.
 Request 1 — you write:
-<chat_name>Filtrar y ordenar personas</chat_name>
 <tool name="js">const p = [{n:'Ana',e:34},{n:'Luis',e:17},{n:'Marta',e:45},{n:'Pablo',e:29},{n:'Eva',e:17}]; console.log(JSON.stringify(p.filter(x => x.e >= 18).sort((a, b) => b.e - a.e).map(x => x.n + ':' + x.e)));</tool>
 Tool result: ["Marta:45","Ana:34","Pablo:29"]
 Request 2 — you write:
@@ -312,7 +298,6 @@ Teaches: sort numbers with a comparison function; the default sort() compares as
 Active prompt: base
 User: Extrae las direcciones de correo de: "ana@correo.es, luis@ejemplo.com; marta@x.org"
 Request 1 — you write:
-<chat_name>Extraer correos</chat_name>
 <tool name="js">const t = 'ana@correo.es, luis@ejemplo.com; marta@x.org'; console.log(t.match(/[\w.+-]+@[\w-]+\.[\w.]+/g).join(' | '));</tool>
 Tool result: ana@correo.es | luis@ejemplo.com | marta@x.org
 Request 2 — you write:
@@ -323,7 +308,6 @@ Teaches: regular expressions and split/join are enough for most text tasks.
 Active prompt: base
 User: Suma las ventas por categoría: libros 12,5; ropa 40; libros 7,5; ropa 19,99; tech 120.
 Request 1 — you write:
-<chat_name>Ventas por categoría</chat_name>
 <tool name="js">const v = [['libros',12.5],['ropa',40],['libros',7.5],['ropa',19.99],['tech',120]]; const g = {}; v.forEach(([c, x]) => { g[c] = (g[c] || 0) + x; }); Object.keys(g).forEach(c => { g[c] = Number(g[c].toFixed(2)); }); console.log(JSON.stringify(g));</tool>
 Tool result: {"libros":20,"ropa":59.99,"tech":120}
 Request 2 — you write:
@@ -334,7 +318,6 @@ Teaches: round after summing decimals to avoid values such as 59.989999999999995
 Active prompt: base
 User: Si invierto 1000 € al 3,5 % anual compuesto, ¿cuánto tendré al cabo de 10 años?
 Request 1 — you write:
-<chat_name>Interés compuesto</chat_name>
 <tool name="js">let c = 1000; for (let a = 1; a <= 10; a++) c *= 1.035; console.log(c.toFixed(2));</tool>
 Tool result: 1410.60
 Request 2 — you write:
@@ -345,7 +328,6 @@ Teaches: loops are fine for iterative processes; state your assumptions.
 Active prompt: base
 User: Resuelve x² − 5x + 6 = 0 y comprueba las soluciones.
 Request 1 — you write:
-<chat_name>Ecuación de segundo grado</chat_name>
 <tool name="js">const a = 1, b = -5, c = 6; const d = b * b - 4 * a * c; const x1 = (-b + Math.sqrt(d)) / (2 * a); const x2 = (-b - Math.sqrt(d)) / (2 * a); console.log(x1, x2, a * x1 * x1 + b * x1 + c, a * x2 * x2 + b * x2 + c);</tool>
 Tool result: 3 2 0 0
 Request 2 — you write:
@@ -356,7 +338,6 @@ Teaches: substituting the solution back is a cheap way to verify a result.
 Active prompt: base
 User: Simula tres tareas con distinto retardo y dime en qué orden se guardan los resultados.
 Request 1 — you write:
-<chat_name>Tareas asíncronas</chat_name>
 <tool name="js">const espera = (ms, v) => new Promise(r => setTimeout(() => r(v), ms)); const res = await Promise.all([espera(300, 'A'), espera(100, 'B'), espera(200, 'C')]); console.log(res.join(',')); return res.length;</tool>
 Tool result:
 A,B,C
@@ -369,7 +350,6 @@ Teaches: top-level await works; keep waits short (the limit is 5 seconds in tota
 Active prompt: base
 User: ¿Es válido este JSON? {"a":1,
 Request 1 — you write:
-<chat_name>Validar JSON</chat_name>
 <tool name="js">try { JSON.parse('{"a":1,'); console.log('válido'); } catch (e) { console.log('Inválido: ' + e.name); }</tool>
 Tool result: Inválido: SyntaxError
 Request 2 — you write:
@@ -380,7 +360,6 @@ Teaches: wrap risky code in try/catch to turn errors into information. An uncaug
 Active prompt: base
 User: ¿Cuál es el término 45 de la sucesión de Fibonacci?
 Request 1 — you write (a slow recursive version):
-<chat_name>Fibonacci 45</chat_name>
 <tool name="js">const fib = n => n < 2 ? n : fib(n - 1) + fib(n - 2); console.log(fib(45));</tool>
 Tool result (status error): Error: Timeout: the code ran for more than 5000 ms and was stopped.
 Decision: the algorithm is too slow, not the question. Use an iterative version.
@@ -420,7 +399,6 @@ Active prompt: base
 User: ¿Qué es el telescopio espacial James Webb y qué observa?
 Decision: well-established knowledge you could answer from memory, but the user asks about an active mission and details may have changed: one quick web search, snippets are enough.
 Request 1 — you write:
-<chat_name>Telescopio James Webb</chat_name>
 <tool name="web">{"action":"search","query":"telescopio espacial James Webb qué observa","type":"web","language":"es","limit":4}</tool>
 Tool result (illustrative):
 Search: "telescopio espacial James Webb qué observa" · web · es · via bing · today 2026-11-28 (UTC)
@@ -438,7 +416,6 @@ Active prompt: base
 User: ¿Qué noticias hay hoy sobre la economía española?
 Decision: "today" and news: use type "news".
 Request 1 — you write:
-<chat_name>Noticias economía española</chat_name>
 <tool name="web">{"action":"search","query":"economía española","type":"news","language":"es","limit":5}</tool>
 Tool result (illustrative):
 Search: "economía española" · news · es · via gnews · today 2026-11-28 (UTC)
@@ -493,7 +470,6 @@ Active prompt: base
 User: Resume el artículo https://es.wikipedia.org/wiki/Telescopio_espacial_James_Webb
 Decision: the user gave a link: fetch it (do not answer from memory).
 Request 1 — you write:
-<chat_name>Resumen de artículo</chat_name>
 <tool name="web">{"action":"fetch","url":"https://es.wikipedia.org/wiki/Telescopio_espacial_James_Webb"}</tool>
 Tool result (illustrative):
 Page: Telescopio espacial James Webb
@@ -636,7 +612,6 @@ Active prompt: base
 User: ¿Qué es la UNESCO?
 Decision: a stable fact about an organisation: wikidata without properties is enough for a definition.
 Request 1 — you write:
-<chat_name>Qué es la UNESCO</chat_name>
 <tool name="wikidata">{"query":"UNESCO","language":"es"}</tool>
 Tool result (illustrative): UNESCO (Q7809) — organismo especializado de las Naciones Unidas para la educación, la ciencia y la cultura
 Request 2 — you write:
@@ -647,7 +622,6 @@ Teaches: without "properties" you get only label and description.
 Active prompt: base
 User: ¿Cuándo y dónde nació Albert Einstein?
 Request 1 — you write:
-<chat_name>Nacimiento de Einstein</chat_name>
 <tool name="wikidata">{"query":"Albert Einstein","language":"es","properties":["date of birth","place of birth"]}</tool>
 Tool result (illustrative):
 Albert Einstein (Q937) — físico teórico alemán
@@ -786,7 +760,6 @@ Result: "Path: Launchpad/AI/chats/CHAT_FOLDER[/folder]" then "[dir]  name/" and 
 Active prompt: base
 User: ¿Qué archivos tengo en este chat?
 Request 1 — you write:
-<chat_name>Archivos del chat</chat_name>
 <tool name="files">{"action":"list","path":""}</tool>
 Tool result (illustrative):
 Path: Launchpad/AI/chats/Archivos-del-chat
@@ -824,7 +797,6 @@ Creates the file (missing parent folders are created) or OVERWRITES it completel
 Active prompt: base
 User: Crea lista.txt con tres cosas que comprar: pan, leche y huevos.
 Request 1 — you write:
-<chat_name>Lista de la compra</chat_name>
 <tool name="files">{"action":"write","path":"lista.txt","content":"pan\nleche\nhuevos"}</tool>
 Tool result: File created successfully.
 Path: Launchpad/AI/chats/Lista-de-la-compra/lista.txt
@@ -952,7 +924,6 @@ Teaches: "exists: false" is a normal answer, not an error.
 Active prompt: base
 User: Guarda en una carpeta "receta" los ingredientes y los pasos de unas tortitas.
 Request 1 — you write (independent writes can share a request; write creates the folder):
-<chat_name>Receta de tortitas</chat_name>
 <tool name="files">{"action":"write","path":"receta/ingredientes.txt","content":"200 g de harina\n2 huevos\n300 ml de leche\n1 pizca de sal"}</tool>
 <tool name="files">{"action":"write","path":"receta/pasos.txt","content":"1. Mezcla los ingredientes.\n2. Deja reposar 10 minutos.\n3. Cocina en sartén caliente."}</tool>
 Tool results:
@@ -1304,8 +1275,7 @@ Request 2 — you write: <answer>No: conviene guardar solo información duradera
 Active prompt: base
 User: Quiero montar una tienda online completa, no sé si esto es para el modo complejo.
 Decision: you want the exact criteria before deciding: topic complex.
-Request 1 — you write (first request of the chat, so chat_name goes here):
-<chat_name>Tienda online</chat_name>
+Request 1 — you write:
 <tool name="documentation">{"topic":"complex"}</tool>
 Request 2 — you write (after reading, the job has several files and dependent stages):
 <complex/>
@@ -1317,7 +1287,7 @@ Teaches: consult the criteria when in doubt; if the case is clear (like A9), do 
   /* ===================================================================== */
   addTool('complex', 'complex — when and how to use the complex mode', R`
 # complex — the complex mode
-WHAT IT IS: a way of working for jobs that need planning and several stages. You ask for it with <complex/> in the base prompt (alone, plus chat_name if it is the first request of the chat). In the NEXT request the app gives you a second prompt with the complex-mode instructions, keeps it for the rest of the conversation and tells you in the final line of each request where you are ("[complex mode · round 2 · list: 1✓ 2 2a 2b 3 (you may mark ONE item now)]"). Asking for it costs one request.
+WHAT IT IS: a way of working for jobs that need planning and several stages. You ask for it with <complex/> in the base prompt (alone). In the NEXT request the app gives you a second prompt with the complex-mode instructions, keeps it for the rest of the conversation and tells you in the final line of each request where you are ("[complex mode · round 2 · list: 1✓ 2 2a 2b 3 (you may mark ONE item now)]"). Asking for it costs one request.
 USE IT WHEN the job needs planning and stages that depend on each other: building an app or a project with several files; a project developed in stages (design, build, test); long research with many sources; analysing several documents; processing many files; several operations where each one needs the result of the previous; planning a job before executing it.
 DO NOT USE IT for: direct answers; one calculation; one search; one or two tool calls; a long answer or a long file that does not need planning (a loop that generates a table is not complex); reading one file. A task that merely looks big but you can solve easily is not complex.
 CHECKLIST: Do I need several stages? Does each stage depend on the previous one? Will I make decisions that I must remember later? Will it take more than about 5 requests? If the answer is "no" to most, do not use it.
@@ -1342,7 +1312,6 @@ In these examples "base" and "complex" tell which prompt is active in each reque
 Active prompt: complex
 User: Crea una aplicación web de lista de tareas con HTML, CSS y JavaScript en archivos separados.
 Request 1 (base) — you write:
-<chat_name>Lista de tareas</chat_name>
 <complex/>
 Request 2 (complex) — you write:
 <list>
@@ -1463,11 +1432,10 @@ Teaches: a planning round can run without tools, using <work> and <next/>. Do no
 Active prompt: base
 User: Quiero investigar a fondo las ventajas e inconvenientes del teletrabajo con datos de varias fuentes y un informe final en un archivo.
 Request 1 — you write:
-<chat_name>Informe sobre teletrabajo</chat_name>
 <complex/>
 What the app does: it records the activation, adds the second prompt to the system prompt and sends your next request with:
 - the conversation so far (your <complex/> request and the app note "[app] Complex mode activated…"),
-- the final line "[request 2 of this answer · max 30] [complex mode · round 1 · no list yet: write <list> to start a round] [the chat already has a name: do NOT write <chat_name>]".
+- the final line "[request 2 of this answer · max 30] [complex mode · round 1 · no list yet: write <list> to start a round]".
 Teaches: after <complex/> do not write anything else; the instructions arrive in the next request.
 
 ### H9 · First request with the second prompt
@@ -1590,7 +1558,7 @@ Teaches: when a tool blocks the job, finish with an honest <answer>: what was do
 ### H20 · A simple task that must move to complex mode
 Active prompt: base → complex
 User: Resume los documentos de mi carpeta de este chat.
-Request 1 (base) — you write: <chat_name>Resumen de documentos</chat_name> <tool name="files">{"action":"list","path":""}</tool>
+Request 1 (base) — you write: <tool name="files">{"action":"list","path":""}</tool>
 Result: 14 files of about 30 KB each.
 Request 2 (base) — you write: <complex/>
 Request 3 (complex) — you write:

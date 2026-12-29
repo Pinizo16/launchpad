@@ -23,7 +23,7 @@
  "aix.pickMore": "Load more",
  "aix.pickEmpty": "No files.",
  "aix.pickError": "Could not list Drive: {0}",
- "aix.pickHelp": "Up to {0} files of up to 10 MB (Docs, Sheets, Slides, PDF, text and code, Word and Excel). The server reads them when you send.",
+ "aix.pickHelp": "Up to {0} files of up to 10 MB (Docs, Sheets, Slides, PDF, text and code, Word and Excel) and images. The server reads them when you send.",
  "aix.costTitle": "Input: {0} · Output: {1}",
  "aix.costEst": "estimated",
  "aix.costNoPrice": "no price configured (Settings › AI › Usage & prices)",

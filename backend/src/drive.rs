@@ -2341,3 +2341,135 @@ async fn in_launchpad(state: &AppState, uid: &str, id: &str) -> Result<bool, App
     }
     Ok(below == "Launchpad")
 }
+
+// ------------------------------------------------------------------ «Archivos» esté donde esté
+// La conversión y los adjuntos de la IA trabajan con los mismos IDs que ve «Archivos»: almacenamiento propio
+// (db_files) y cuentas de Drive añadidas (gd_…). Lo que no es ninguna de las dos cosas va al Drive de la cuenta.
+
+/// Metadatos con la forma de la API de Drive. `None`: el id no es del almacenamiento propio ni de una cuenta añadida.
+pub async fn file_meta(state: &AppState, uid: &str, id: &str) -> Result<Option<Value>, AppError> {
+    const FIELDS: &str = "id,name,mimeType,size,parents,trashed,imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis)";
+    let params = [("fields", FIELDS), ("supportsAllDrives", "true")];
+    if let Some((a, r)) = own(state, uid, id).await? {
+        let mut m = gapi(state, &a, reqwest::Method::GET, &format!("files/{r}"), &params, None).await?;
+        if let Some(p) = m["parents"][0].as_str().map(str::to_string) {
+            m["parents"] = json!([format!("gd_{a}_{p}")]);
+        }
+        m["id"] = json!(id);
+        return Ok(Some(m));
+    }
+    let row: Option<(String, String, i64, String, bool)> = sqlx::query_as("SELECT name,mime,size,COALESCE(parent_id::text,'root'),trashed_at IS NOT NULL FROM db_files WHERE id::text=$1 AND user_id=$2::uuid")
+        .bind(id).bind(uid).fetch_optional(&state.pool).await?;
+    let Some((name, mime, size, parent, trashed)) = row else { return Ok(None) };
+    let mut m = json!({"id":id,"name":name,"mimeType":mime,"size":size.to_string(),"parents":[parent]});
+    if trashed {
+        m["trashed"] = json!(true);
+    }
+    // Las dimensiones solo las calcula Drive (archivos repartidos en una cuenta).
+    if let Some((a, r)) = target(state, uid, id).await? {
+        if let Ok(x) = gapi(state, &a, reqwest::Method::GET, &format!("files/{r}"), &params, None).await {
+            for k in ["imageMediaMetadata", "videoMediaMetadata"] {
+                if x.get(k).is_some() {
+                    m[k] = x[k].clone();
+                }
+            }
+        }
+    }
+    Ok(Some(m))
+}
+
+/// Dónde está el contenido de un archivo.
+pub enum Origin {
+    Account(String, String),
+    Local(Vec<u8>),
+}
+
+pub async fn origin(state: &AppState, uid: &str, id: &str) -> Result<Option<Origin>, AppError> {
+    if let Some((a, r)) = target(state, uid, id).await? {
+        return Ok(Some(Origin::Account(a, r)));
+    }
+    let data: Option<Option<Vec<u8>>> = sqlx::query_scalar("SELECT data FROM db_files WHERE id::text=$1 AND user_id=$2::uuid")
+        .bind(id).bind(uid).fetch_optional(&state.pool).await?;
+    Ok(data.map(|d| Origin::Local(d.unwrap_or_default())))
+}
+
+/// Contenido completo (o exportado) de un archivo de una cuenta añadida o del almacenamiento propio.
+pub async fn read(state: &AppState, uid: &str, id: &str, export_mime: &str) -> Result<Option<Vec<u8>>, AppError> {
+    Ok(match origin(state, uid, id).await? {
+        None => None,
+        Some(Origin::Local(d)) => Some(d),
+        Some(Origin::Account(a, r)) => {
+            let url = if export_mime.is_empty() {
+                format!("https://www.googleapis.com/drive/v3/files/{r}?alt=media&supportsAllDrives=true")
+            } else {
+                format!("https://www.googleapis.com/drive/v3/files/{r}/export?mimeType={}", rawurlencode(export_mime))
+            };
+            Some(remote(state, &a, reqwest::Method::GET, &url, None).await?)
+        }
+    })
+}
+
+/// Dónde se guarda un archivo nuevo (mismo reparto que una subida normal, ver `store`).
+pub enum Dest {
+    Local,
+    Account { acc: String, folder: String, managed: bool },
+}
+
+pub async fn destination(state: &AppState, uid: &str, parent: &str, mime: &str, size: i64) -> Result<Dest, AppError> {
+    let ps = parts(state, uid, parent).await?;
+    if !ps.is_empty() {
+        let accs = accounts(state, uid).await?;
+        let (acc, folder) = ps.into_iter().max_by_key(|p| accs.iter().find(|a| a.0 == p.0).map_or(-1, |a| a.3)).ok_or(AppError::Internal)?;
+        return Ok(Dest::Account { acc, folder, managed: false });
+    }
+    let linked: i64 = sqlx::query_scalar("SELECT count(*) FROM drive_accounts WHERE user_id=$1::uuid").bind(uid).fetch_one(&state.pool).await?;
+    if linked == 0 {
+        return Ok(Dest::Local);
+    }
+    let acc = choose(state, uid, parent, mime, size).await?;
+    let folder = lp_folder(state, &acc, uid, parent).await?;
+    Ok(Dest::Account { acc, folder, managed: true })
+}
+
+/// Guarda en el almacenamiento propio (respeta la cuota) y devuelve el id.
+pub async fn save_local(state: &AppState, uid: &str, parent: &str, name: &str, mime: &str, data: Vec<u8>) -> Result<String, AppError> {
+    db_insert(state, uid, parent, name, mime, Some(data)).await
+}
+
+/// Id de «Archivos» de algo ya subido a una cuenta.
+pub async fn register(state: &AppState, uid: &str, parent: &str, name: &str, mime: &str, size: i64, acc: &str, rid: &str, managed: bool) -> Result<String, AppError> {
+    if !managed {
+        return Ok(format!("gd_{acc}_{rid}"));
+    }
+    Ok(sqlx::query_scalar("INSERT INTO db_files (user_id,parent_id,name,mime,size,account_id,remote_id) SELECT $1::uuid, NULLIF($2,'root')::uuid,$3,$4,$5,$6::uuid,$7 WHERE $2='root' OR EXISTS (SELECT 1 FROM db_files WHERE id::text=$2 AND user_id=$1::uuid) RETURNING id::text")
+        .bind(uid).bind(parent).bind(name).bind(mime).bind(size).bind(acc).bind(rid).fetch_one(&state.pool).await?)
+}
+
+pub async fn make_folder(state: &AppState, uid: &str, parent: &str, name: &str) -> Result<String, AppError> {
+    Ok(match own(state, uid, parent).await? {
+        Some((a, r)) => {
+            let v = gapi(state, &a, reqwest::Method::POST, "files", &[], Some(json!({"name":name,"mimeType":FOLDER,"parents":[r]}))).await?;
+            format!("gd_{a}_{}", v["id"].as_str().ok_or(AppError::Internal)?)
+        }
+        None => db_insert(state, uid, parent, name, FOLDER_MIME, None).await?,
+    })
+}
+
+/// Hijos de una carpeta con la forma `{id,name,mimeType,size}`.
+pub async fn list_folder(state: &AppState, uid: &str, folder: &str) -> Result<Vec<Value>, AppError> {
+    let ps = parts(state, uid, folder).await?;
+    let found = if !ps.is_empty() {
+        children(state, ps).await
+    } else {
+        let mut files = items(state, uid, "trashed_at IS NULL AND COALESCE(parent_id::text,'root')=$2 ORDER BY name", folder).await?;
+        if folder == "root" {
+            let roots: Vec<String> = sqlx::query_scalar("SELECT id::text FROM drive_accounts WHERE user_id=$1::uuid ORDER BY created_at").bind(uid).fetch_all(&state.pool).await?;
+            files.extend(children(state, roots.into_iter().map(|a| (a, "root".to_string())).collect()).await);
+        }
+        files
+    };
+    Ok(found.iter().map(|f| {
+        let mime = f.get("mime").or_else(|| f.get("mimeType")).cloned().unwrap_or(Value::Null);
+        json!({"id":f["id"],"name":f["name"],"mimeType":mime,"size":f["size"]})
+    }).collect())
+}

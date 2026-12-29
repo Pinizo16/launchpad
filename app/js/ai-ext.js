@@ -171,8 +171,27 @@
     return h;
   }
 
+  /** Las imágenes no se convierten a texto: se traen y se adjuntan como si vinieran del equipo. */
+  async function attachImages(images) {
+    const got = [];
+    for (const f of images) {
+      try {
+        const r = await fetch(K.ctx().apiUrl('drive/content') + '&id=' + encodeURIComponent(f.id), { credentials: 'include' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const blob = await r.blob();
+        got.push(new File([blob], f.name, { type: f.mime }));
+      } catch (e) { K.toast(T('attachSkip', f.name, e.message), 'error'); }
+    }
+    if (got.length) await K.addFiles(got);
+    return got.length;
+  }
+
   async function attach(files, dlg) {
     if (!files.length) return false;
+    const images = files.filter((f) => /^image\/(png|jpe?g|gif|webp)$/.test(f.mime || ''));
+    const added0 = images.length ? await attachImages(images) : 0;
+    files = files.filter((f) => !images.includes(f));
+    if (!files.length) return added0 > 0;
     const prov = K.provById(K.st.chat.providerId);
     let r;
     try { r = await K.apiPost('ai/x/attach', { ids: files.map((f) => f.id), providerType: prov ? prov.type : '' }); } catch (e) { K.toast(e.message || T('attachFail'), 'error'); return false; }

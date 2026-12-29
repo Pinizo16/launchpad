@@ -330,3 +330,42 @@
 
   return { render: render, inline: inline, highlight: highlight, safeUrl: safeUrl, esc: esc, toPlain: toPlain };
 });
+
+/**
+ * Formato en vivo del cuadro de escritura. Devuelve el mismo texto, carácter a carácter, envuelto en <span>:
+ * así coincide con el <textarea> que lleva encima.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports.input = factory(module.exports);
+  else root.LPInputMd = factory(root.LPMarkdown);
+})(typeof self !== 'undefined' ? self : this, function (MD) {
+  'use strict';
+  const HAS = /(^|\n)[ \t]*(#{1,6} |[-*+] |\d+[.)] |> |```)|`[^`\n]+`|\*\*[^\n]+?\*\*|~~[^\n]+?~~|(^|[^\w*])[*_][^\s*_][^\n*_]*[*_](?![\w*])|\[[^\]\n]+\]\([^)\s]+\)/;
+  const INLINE = /(`[^`]+`)|(\*\*)([^\n]+?)\*\*|(~~)([^\n]+?)~~|(^|[^\w*])([*_])([^\s*_](?:[^*_]*[^\s*_])?)\7(?![\w*])|(\[)([^\]]+)(\]\([^)\s]+\))/g;
+  const mk = (s) => '<span class="mk">' + s + '</span>';
+  function inline(s) {
+    return s.replace(INLINE, (m, code, b, bt, st, stt, pre, i, it, lo, lt, lc) => {
+      if (code) return mk('`') + '<span class="c">' + code.slice(1, -1) + '</span>' + mk('`');
+      if (b) return mk('**') + '<span class="b">' + inline(bt) + '</span>' + mk('**');
+      if (st) return mk('~~') + '<span class="s">' + inline(stt) + '</span>' + mk('~~');
+      if (i) return pre + mk(i) + '<span class="i">' + it + '</span>' + mk(i);
+      return mk(lo) + '<span class="a">' + lt + '</span>' + mk(lc);
+    });
+  }
+  function paint(text) {
+    let fence = false;
+    return String(text).split('\n').map((raw) => {
+      const line = MD.esc(raw);
+      if (/^[ \t]*```/.test(raw)) { fence = !fence; return mk(line); }
+      if (fence) return '<span class="c">' + line + '</span>';
+      let m = /^([ \t]*)(#{1,6} )(.*)$/.exec(line);
+      if (m) return m[1] + mk(m[2]) + '<span class="h">' + inline(m[3]) + '</span>';
+      m = /^([ \t]*)([-*+] |\d+[.)] )(.*)$/.exec(line);
+      if (m) return m[1] + '<span class="li">' + m[2] + '</span>' + inline(m[3]);
+      m = /^([ \t]*&gt; )(.*)$/.exec(line);
+      if (m) return mk(m[1]) + '<span class="q">' + inline(m[2]) + '</span>';
+      return inline(line);
+    }).join('\n') + '\u200b';
+  }
+  return { paint: paint, hasMarkdown: (s) => HAS.test(String(s || '')) };
+});

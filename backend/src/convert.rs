@@ -82,10 +82,13 @@ fn drive_id(v: &str) -> Option<String> {
     if v == "root" {
         return Some(v.to_string());
     }
-    if (10..=128).contains(&v.len())
-        && v.bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    // Una carpeta repartida entre varias cuentas junta sus ids con puntos (gd_…).
+    let merged = v.starts_with("gd_") && v.len() <= 512;
+    if (10..=128).contains(&v.len()) || merged
     {
+        if !v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || (merged && b == b'.')) {
+            return None;
+        }
         Some(v.to_string())
     } else {
         None
@@ -575,6 +578,8 @@ struct Spec {
     export_mime: Option<String>,
     opts: Opts,
     expected_size: i64,
+    /// El origen y el destino son de «Archivos» con almacenamiento propio o varias cuentas.
+    virt: bool,
 }
 
 struct ConvState {
@@ -865,6 +870,22 @@ async fn drive_get(
     google::drive_call(state, &user.id, Method::GET, url, None).await
 }
 
+/// Metadatos de un archivo, esté donde esté.
+async fn meta_of(state: &AppState, user: &CurrentUser, id: &str, fields: &str) -> Result<Value, AppError> {
+    if let Some(m) = crate::drive::file_meta(state, &user.id, id).await? {
+        return Ok(m);
+    }
+    let url = format!("{DRIVE_FILES}/{}?fields={}", rawurlencode(id), rawurlencode(fields));
+    let (code, raw) = drive_get(state, user, &url).await?;
+    if code >= 400 {
+        return Err(err(
+            if code == 404 { 404 } else { 400 },
+            json!({ "error": drive_error(&raw, "No se pudo leer el archivo en Drive"), "code": "drive_read" }),
+        ));
+    }
+    Ok(serde_json::from_str(&raw).unwrap_or(Value::Null))
+}
+
 /// POST `drive/convert/start`: valida contra Drive y crea el trabajo.
 async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Response, AppError> {
     let b = body_json(&ctx.json_body().await?);
@@ -875,19 +896,8 @@ async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
     }
     let en = b.get("lang").and_then(Value::as_str) == Some("en");
 
-    let url = format!(
-        "{DRIVE_FILES}/{}?fields={}",
-        rawurlencode(&id),
-        rawurlencode("id,name,mimeType,size,parents,trashed")
-    );
-    let (code, raw) = drive_get(state, user, &url).await?;
-    if code >= 400 {
-        return Err(err(
-            if code == 404 { 404 } else { 400 },
-            json!({ "error": drive_error(&raw, "No se pudo leer el archivo en Drive"), "code": "drive_read" }),
-        ));
-    }
-    let m: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
+    let virt = crate::drive::is_virtual(state, &user.id).await?;
+    let m = meta_of(state, user, &id, "id,name,mimeType,size,parents,trashed").await?;
     if m.get("id").is_none() || m.get("trashed").is_some_and(php_bool) {
         return Err(err(404, json!({ "error": "El archivo no existe o está en la papelera" })));
     }
@@ -1073,6 +1083,7 @@ async fn start(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Re
             export_mime: exp.map(str::to_string),
             opts,
             expected_size: size,
+            virt,
         },
         cancel: AtomicBool::new(false),
         state: Mutex::new(ConvState {
@@ -1158,6 +1169,10 @@ async fn token(state: &AppState, job: &ConvJob) -> Result<String, Fail> {
     }
 }
 
+fn read_failed() -> Fail {
+    fail("No se pudo leer el archivo. Revisa que la cuenta siga conectada.", "drive_read")
+}
+
 fn out_path(job: &ConvJob) -> PathBuf {
     job.dir.join(format!("out.{}", job.spec.out_ext))
 }
@@ -1165,14 +1180,41 @@ fn out_path(job: &ConvJob) -> PathBuf {
 // ------------------------------------------------------------------ fase 1: descarga
 
 async fn download(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
-    let mut tok = token(state, job).await?;
     let write_err = || fail("No se pudo escribir en el servidor.", "conv_failed");
+    let mut src_id = job.spec.src_id.clone();
+    let mut account_token = None;
+    if job.spec.virt {
+        match crate::drive::origin(state, &job.user_id, &job.spec.src_id).await.map_err(|_| read_failed())? {
+            Some(crate::drive::Origin::Local(data)) => {
+                if data.is_empty() {
+                    return Err(fail("El archivo está vacío", "drive_read"));
+                }
+                tokio::fs::write(job.dir.join("in.bin"), &data).await.map_err(|_| write_err())?;
+                let n = data.len() as i64;
+                job.with(|s| {
+                    s.size = n;
+                    s.received = n;
+                });
+                return Ok(());
+            }
+            Some(crate::drive::Origin::Account(acc, rid)) => {
+                account_token = Some(crate::drive::access(state, &acc).await.map_err(|_| read_failed())?);
+                src_id = rid;
+            }
+            None => {}
+        }
+    }
+    let own_account = account_token.is_none();
+    let mut tok = match account_token {
+        Some(t) => t,
+        None => token(state, job).await?,
+    };
 
     if job.spec.engine == "export" {
         let mime = job.spec.export_mime.clone().unwrap_or_default();
         let url = format!(
             "{DRIVE_FILES}/{}/export?mimeType={}",
-            rawurlencode(&job.spec.src_id),
+            rawurlencode(&src_id),
             rawurlencode(&mime)
         );
         let mut status = 0u16;
@@ -1194,7 +1236,7 @@ async fn download(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
                 }
                 Err(_) => status = 0,
             }
-            if status == 401 && attempt == 0 {
+            if status == 401 && attempt == 0 && own_account {
                 if let Ok(Some(t)) = google::refresh_access_token(state, &job.user_id, false).await {
                     tok = t;
                     continue;
@@ -1225,7 +1267,7 @@ async fn download(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
     let size = job.spec.expected_size.max(0) as u64;
     let path = job.dir.join("in.bin");
     let mut file = tokio::fs::File::create(&path).await.map_err(|_| write_err())?;
-    let url = format!("{DRIVE_FILES}/{}?alt=media", rawurlencode(&job.spec.src_id));
+    let url = format!("{DRIVE_FILES}/{}?alt=media", rawurlencode(&src_id));
     let mut received: u64 = 0;
     let mut fails = 0u32;
     while received < size {
@@ -1244,7 +1286,7 @@ async fn download(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
         match resp {
             Ok(mut r) => {
                 let st = r.status().as_u16();
-                if st == 401 {
+                if st == 401 && own_account {
                     if let Ok(Some(t)) = google::refresh_access_token(state, &job.user_id, false).await {
                         tok = t;
                         continue;
@@ -2016,14 +2058,43 @@ async fn upload(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
         st.up_sent = 0;
     });
     let mime = mime_of(&job.spec.out_ext);
-    let mut tok = token(state, job).await?;
     let drive_write = |m: &str| fail(m, "drive_write");
+    let mut parent = job.spec.parent.clone();
+    let mut account: Option<(String, bool)> = None;
+    let mut account_token = None;
+    if job.spec.virt {
+        let dest = crate::drive::destination(state, &job.user_id, &job.spec.parent, mime, total as i64)
+            .await
+            .map_err(|_| drive_write("No hay sitio o una cuenta necesita volver a conectarse."))?;
+        match dest {
+            crate::drive::Dest::Local => {
+                let data = tokio::fs::read(&path).await.map_err(|_| fail("No se pudo leer el resultado.", "conv_failed"))?;
+                let id = crate::drive::save_local(state, &job.user_id, &job.spec.parent, &job.spec.out_name, mime, data)
+                    .await
+                    .map_err(|e| match e {
+                        AppError::BadRequest(m) => drive_write(&m),
+                        _ => drive_write("No se pudo guardar el resultado."),
+                    })?;
+                return finish(state, job, &id, &job.spec.out_name, mime, total).await;
+            }
+            crate::drive::Dest::Account { acc, folder, managed } => {
+                account_token = Some(crate::drive::access(state, &acc).await.map_err(|_| drive_write("Vuelve a conectar la cuenta de Drive."))?);
+                parent = folder;
+                account = Some((acc, managed));
+            }
+        }
+    }
+    let own_account = account_token.is_none();
+    let mut tok = match account_token {
+        Some(t) => t,
+        None => token(state, job).await?,
+    };
 
     let file_json: Value = if total == 0 {
         Value::Null
     } else {
         // 1. sesión de subida
-        let meta = json!({ "name": job.spec.out_name, "parents": [job.spec.parent] });
+        let meta = json!({ "name": job.spec.out_name, "parents": [parent] });
         let init_url = format!(
             "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields={}",
             rawurlencode("id,name,mimeType,size,modifiedTime")
@@ -2045,7 +2116,7 @@ async fn upload(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
             match resp {
                 Ok(r) => {
                     last_code = r.status().as_u16();
-                    if last_code == 401 && attempt == 0 {
+                    if last_code == 401 && attempt == 0 && own_account {
                         if let Ok(Some(t)) = google::refresh_access_token(state, &job.user_id, false).await {
                             tok = t;
                             continue;
@@ -2162,14 +2233,24 @@ async fn upload(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
         .and_then(Value::as_str)
         .and_then(drive_id)
         .ok_or_else(|| drive_write("Drive rechazó la subida del resultado."))?;
+    let name = file_json.get("name").and_then(Value::as_str).unwrap_or(&job.spec.out_name);
+    let out_mime = file_json.get("mimeType").and_then(Value::as_str).unwrap_or(mime);
+    let fid = match account {
+        Some((acc, managed)) => crate::drive::register(state, &job.user_id, &job.spec.parent, name, out_mime, total as i64, &acc, &fid, managed)
+            .await
+            .map_err(|_| drive_write("El resultado se subió, pero no se pudo registrar."))?,
+        None => fid,
+    };
+    finish(state, job, &fid, name, out_mime, total).await
+}
+
+/// Publica el resultado y libera el disco.
+async fn finish(state: &AppState, job: &ConvJob, id: &str, name: &str, mime: &str, total: u64) -> Result<(), Fail> {
     let result = json!({
-        "id": fid,
-        "name": file_json.get("name").and_then(Value::as_str).unwrap_or(&job.spec.out_name),
-        "mime": file_json.get("mimeType").and_then(Value::as_str).unwrap_or(mime),
-        "size": file_json
-            .get("size")
-            .and_then(|v| v.as_str().and_then(|x| x.parse::<i64>().ok()).or(v.as_i64()))
-            .unwrap_or(total as i64),
+        "id": id,
+        "name": name,
+        "mime": mime,
+        "size": total as i64,
         "parentId": job.spec.parent,
     });
     job.with(|st| {
@@ -2192,15 +2273,7 @@ async fn upload(state: &AppState, job: &ConvJob) -> Result<(), Fail> {
 async fn probe(state: &AppState, user: &CurrentUser, ctx: &Ctx) -> Result<Response, AppError> {
     let id = need_id(ctx.query.get("id").map(String::as_str))?;
     let fields = "id,name,mimeType,size,imageMediaMetadata(width,height,rotation),videoMediaMetadata(width,height,durationMillis)";
-    let url = format!("{DRIVE_FILES}/{}?fields={}", rawurlencode(&id), rawurlencode(fields));
-    let (code, raw) = drive_get(state, user, &url).await?;
-    if code >= 400 {
-        return Err(err(
-            if code == 404 { 404 } else { 400 },
-            json!({ "error": drive_error(&raw, "No se pudo leer el archivo en Drive"), "code": "drive_read" }),
-        ));
-    }
-    let m: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
+    let m = meta_of(state, user, &id, fields).await?;
     if !m.is_object() {
         return Err(err(502, json!({ "error": "Respuesta de Drive no válida" })));
     }
@@ -2265,6 +2338,7 @@ async fn plan(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Res
         }
     }
     let mut truncated = false;
+    let virt = crate::drive::is_virtual(state, &user.id).await?;
     while let Some((fid, path, depth)) = queue.pop_front() {
         if Instant::now() > deadline || files.len() >= max_files {
             truncated = true;
@@ -2281,17 +2355,21 @@ async fn plan(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Res
             if !page.is_empty() {
                 params.push(("pageToken", page.clone()));
             }
-            let url = reqwest::Url::parse_with_params(DRIVE_FILES, &params)
-                .map(|u| u.to_string())
-                .map_err(|_| AppError::Internal)?;
-            let (code, raw) = drive_get(state, user, &url).await?;
-            if code >= 400 {
-                return Err(err(
-                    if code >= 500 { 502 } else { 400 },
-                    json!({ "error": drive_error(&raw, "No se pudo leer una carpeta de Drive"), "code": "drive_read" }),
-                ));
-            }
-            let d: Value = serde_json::from_str(&raw).unwrap_or(Value::Null);
+            let d: Value = if virt {
+                json!({ "files": crate::drive::list_folder(state, &user.id, &fid).await? })
+            } else {
+                let url = reqwest::Url::parse_with_params(DRIVE_FILES, &params)
+                    .map(|u| u.to_string())
+                    .map_err(|_| AppError::Internal)?;
+                let (code, raw) = drive_get(state, user, &url).await?;
+                if code >= 400 {
+                    return Err(err(
+                        if code >= 500 { 502 } else { 400 },
+                        json!({ "error": drive_error(&raw, "No se pudo leer una carpeta de Drive"), "code": "drive_read" }),
+                    ));
+                }
+                serde_json::from_str(&raw).unwrap_or(Value::Null)
+            };
             for f in d.get("files").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default() {
                 let Some(fid2) = f.get("id").and_then(Value::as_str).and_then(drive_id) else {
                     continue;
@@ -2358,8 +2436,14 @@ async fn dest(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Res
 
     // Nombre libre: comprimidos, comprimidos (2), comprimidos (3)…
     let mut taken: HashSet<String> = HashSet::new();
+    let virt = crate::drive::is_virtual(state, &user.id).await?;
+    if virt {
+        for f in crate::drive::list_folder(state, &user.id, &parent).await? {
+            taken.insert(f["name"].as_str().unwrap_or("").to_lowercase());
+        }
+    }
     let mut page = String::new();
-    loop {
+    while !virt {
         let mut params: Vec<(&str, String)> = vec![
             (
                 "q",
@@ -2400,6 +2484,9 @@ async fn dest(state: &AppState, user: &CurrentUser, ctx: &mut Ctx) -> Result<Res
     }
 
     async fn mk(state: &AppState, user: &CurrentUser, name: &str, parent: &str) -> Result<String, AppError> {
+        if crate::drive::is_virtual(state, &user.id).await? {
+            return crate::drive::make_folder(state, &user.id, parent, name).await;
+        }
         let url = format!("{DRIVE_FILES}?fields=id");
         let (c, r) = google::drive_call(
             state,
