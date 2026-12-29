@@ -3,7 +3,7 @@
   'use strict';
   const home = document.getElementById('view-home');
   if (!home) return;
-  const en = () => (document.documentElement.lang || 'es').startsWith('en');
+  const en = () => !(document.documentElement.lang || 'es').startsWith('es');
   const hero = document.createElement('div');
   hero.className = 'hero';
   hero.innerHTML = '<button type="button" class="hero-orb"></button><div class="hero-time"></div><p class="hero-sub"></p>';

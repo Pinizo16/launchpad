@@ -17,19 +17,31 @@
     if (localStorage.getItem('lp_hide_most_used') === '1') document.documentElement.classList.add('hide-most-used');
   } catch (_) { /* sin almacenamiento */ }
   const LS = 'lp_lang';
-  const dict = { es: {}, en: {} };
+  const LANGS = {"en": "English", "zh-CN": "简体中文", "zh-TW": "繁體中文", "ko": "한국어", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "da": "Dansk", "ja": "日本語", "pl": "Polski", "ru": "Русский", "bs": "Bosanski", "ar": "العربية", "no": "Norsk", "pt-BR": "Português (Brasil)", "th": "ไทย", "tr": "Türkçe", "uk": "Українська", "bn": "বাংলা", "el": "Ελληνικά", "vi": "Tiếng Việt"};
+  const dict = {}, pending = {}, loaded = {};
   let pref = 'auto';
-  try { const v = localStorage.getItem(LS); if (v === 'es' || v === 'en' || v === 'auto') pref = v; } catch (_) { /* noop */ }
+  try { const v = localStorage.getItem(LS); if (v === 'auto' || LANGS[v]) pref = v; } catch (_) { /* noop */ }
 
   function detect() {
-    const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
-    return /^en/i.test(l) ? 'en' : 'es';
+    const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+    if (/^zh/i.test(l)) return /hant|tw|hk|mo/i.test(l) ? 'zh-TW' : 'zh-CN';
+    if (/^pt/i.test(l)) return 'pt-BR';
+    if (/^(nb|nn)/i.test(l)) return 'no';
+    const base = l.split('-')[0].toLowerCase();
+    return LANGS[base] ? base : 'en';
   }
-  function getLang() { return pref === 'es' || pref === 'en' ? pref : detect(); }
-  function setPref(p) {
-    pref = p === 'es' || p === 'en' ? p : 'auto';
-    try { localStorage.setItem(LS, pref); } catch (_) { /* noop */ }
+  function getLang() { return LANGS[pref] ? pref : detect(); }
+  function mark() {
     document.documentElement.lang = getLang();
+    document.documentElement.dir = getLang() === 'ar' ? 'rtl' : 'ltr';
+  }
+  // Devuelve una promesa solo si aún hay que descargar el diccionario del idioma elegido
+  function setPref(p) {
+    pref = LANGS[p] ? p : 'auto';
+    try { localStorage.setItem(LS, pref); } catch (_) { /* noop */ }
+    mark();
+    const l = getLang();
+    return loaded[l] ? null : load(l).then(() => apply(document));
   }
   function fmt(s, args) {
     for (let i = 0; i < args.length; i++) s = s.split('{' + i + '}').join(args[i]);
@@ -38,13 +50,14 @@
   function tIn(lang, key) {
     const d = dict[lang] || {};
     if (d[key] != null) return d[key];
-    return dict.es[key] != null ? dict.es[key] : key;
+    if (dict.en && dict.en[key] != null) return dict.en[key];
+    return dict.es && dict.es[key] != null ? dict.es[key] : key;
   }
   function t(key) {
     const a = []; for (let i = 1; i < arguments.length; i++) a.push(arguments[i]);
     return fmt(tIn(getLang(), key), a);
   }
-  function has(key) { return dict.es[key] != null || dict.en[key] != null; }
+  function has(key) { return Object.values(dict).some((d) => d[key] != null); }
   function add(lang, obj) { dict[lang] = Object.assign(dict[lang] || {}, obj); }
 
   function setText(el, text) {
@@ -63,11 +76,15 @@
 
   const appSrc = document.querySelector('script[src*="js/core/i18n.js"]');
   const v = appSrc ? (appSrc.src.split('?')[1] || '') : '';
-  const load = (lang) => fetch('i18n/' + lang + '/general.json' + (v ? '?' + v : ''), { credentials: 'same-origin' })
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then((o) => add(lang, o))
-    .catch((e) => console.error('i18n: no se pudo cargar ' + lang, e));
-  const ready = Promise.all([load('es'), load('en')]).then(() => { document.documentElement.lang = getLang(); apply(document); });
+  function load(lang) {
+    if (!pending[lang]) pending[lang] = fetch('i18n/' + lang + '/general.json' + (v ? '?' + v : ''), { credentials: 'same-origin' })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((o) => add(lang, o))
+      .catch((e) => console.error('i18n: no se pudo cargar ' + lang, e))
+      .then(() => { loaded[lang] = true; });
+    return pending[lang];
+  }
+  const ready = Promise.all([...new Set(['es', 'en', getLang()])].map(load)).then(() => { mark(); apply(document); });
 
-  window.LPI18n = { t, tIn, has, add, apply, setPref, getLang, detect, ready, pref: () => pref };
+  window.LPI18n = { t, tIn, has, add, apply, setPref, getLang, detect, ready, LANGS, pref: () => pref };
 })();

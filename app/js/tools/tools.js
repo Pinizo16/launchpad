@@ -60,7 +60,7 @@
   const notes = new Map();
   const els = {};
 
-  const lang = () => (host.lang() === 'en' ? 'en' : 'es');
+  const lang = () => (host.lang() === 'es' ? 'es' : 'en');
   const tt = (k) => window.LPI18n.t('tools.' + k);
   const locale = () => (lang() === 'en' ? 'en-US' : 'es-ES');
 

@@ -1089,7 +1089,7 @@ pub fn config(v: &Value) -> UserConfig {
     c.hide_most_used = flag("hideMostUsed");
 
     c.theme = enum_val(v, "theme", &["dark", "light", "system"], "dark");
-    c.language = enum_val(v, "language", &["es", "en", "auto"], "auto");
+    c.language = enum_val(v, "language", &["en", "zh-CN", "zh-TW", "ko", "de", "es", "fr", "it", "da", "ja", "pl", "ru", "bs", "ar", "no", "pt-BR", "th", "tr", "uk", "bn", "el", "vi", "auto"], "auto");
     c.density = enum_val(v, "density", &["comfortable", "compact"], "comfortable");
     c.open_links_in = enum_val(v, "openLinksIn", &["new", "same"], "new");
     c.search_engine = enum_val(

@@ -94,9 +94,10 @@
   const I18N = window.LPI18n;
   function appLang() { return I18N.getLang(); }
   function t(key) { return I18N.t.apply(null, arguments); }
-  const dateLocale = () => (appLang() === 'en' ? 'en-GB' : 'es-ES');
+  const dateLocale = () => ({ es: 'es-ES', en: 'en-GB' }[appLang()] || appLang());
   function applyLanguage(rerender) {
-    I18N.setPref((state.config && state.config.language) || 'auto');
+    const wait = I18N.setPref((state.config && state.config.language) || 'auto');
+    if (wait) return void wait.then(() => applyLanguage(rerender));
     document.documentElement.lang = appLang();
     if (window.LPTools) window.LPTools.refreshLang();
     if (window.LPAI) window.LPAI.refreshLang();
@@ -2433,7 +2434,7 @@
       const ctrl = new AbortController();
       sug.ctrl = ctrl;
       try {
-        const lang = typeof appLang === 'function' && appLang() === 'en' ? 'en' : 'es';
+        const lang = typeof appLang === 'function' && appLang() === 'es' ? 'es' : 'en';
         const r = await fetch(apiUrl('suggest') + '&q=' + encodeURIComponent(text) + '&lang=' + lang, { credentials: 'include', signal: ctrl.signal });
         if (!r.ok) throw new Error('suggest ' + r.status);
         const d = await r.json();

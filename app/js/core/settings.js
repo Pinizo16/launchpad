@@ -163,8 +163,7 @@
             <label class="settings-row">${t('settings.language')}
               <select id="setLanguage">
                 <option value="auto" ${(state.config.language || 'auto') === 'auto' ? 'selected' : ''}>${t('settings.lang.auto')}</option>
-                <option value="es" ${state.config.language === 'es' ? 'selected' : ''}>${t('settings.lang.es')}</option>
-                <option value="en" ${state.config.language === 'en' ? 'selected' : ''}>${t('settings.lang.en')}</option>
+                ${Object.entries(window.LPI18n.LANGS).map(([c, n]) => `<option value="${c}" ${state.config.language === c ? 'selected' : ''}>${n}</option>`).join('')}
               </select>
             </label>
             <label class="settings-row">${t('settings.defaultSection')}
@@ -398,7 +397,7 @@
         state.config.density = document.getElementById('setDensity')?.value || 'comfortable';
         const langEl = document.getElementById('setLanguage');
         const langBefore = document.documentElement.lang;
-        if (langEl) state.config.language = ['es', 'en', 'auto'].includes(langEl.value) ? langEl.value : 'auto';
+        if (langEl) state.config.language = (langEl.value === 'auto' || window.LPI18n.LANGS[langEl.value]) ? langEl.value : 'auto';
         applyLanguage(true);
         applySidebarTabs();
         if (newsSig() !== newsBefore) newsPrefsChanged(); // solo si cambió algo de Noticias (evita volver a pedir el feed en cada guardado)

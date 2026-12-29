@@ -99,7 +99,7 @@
     if (stringsLoaded[name]) return stringsLoaded[name];
     const I = window.LPI18n;
     if (!I) return Promise.resolve();
-    stringsLoaded[name] = I.ready.then(() => Promise.all(['es', 'en'].map((l) => fetch('i18n/' + l + '/' + name + '.json' + suffix, { credentials: 'same-origin' })
+    stringsLoaded[name] = I.ready.then(() => Promise.all([...new Set(['es', 'en', I.getLang()])].map((l) => fetch('i18n/' + l + '/' + name + '.json' + suffix, { credentials: 'same-origin' })
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then((o) => I.add(l, o))
       .catch((e) => console.error('ext: textos de ' + name + ' (' + l + ')', e)))));

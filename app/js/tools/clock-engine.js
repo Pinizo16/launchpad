@@ -237,7 +237,7 @@
   }
 
   function describeDays(days, lang, date) {
-    const L = lang === 'en' ? 'en' : 'es';
+    const L = lang === 'es' ? 'es' : 'en';
     if (date) {
       try {
         const p = String(date).split('-').map(Number);
