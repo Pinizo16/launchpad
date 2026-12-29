@@ -51,16 +51,24 @@ const isExplore = currentPath === '/explorar/';
     </nav>
 
     <div class="nav-actions">
-      <button
+      <details class="prefs">
+        <summary class="theme-btn" aria-label="Configuración" title="Configuración"><span aria-hidden="true">⚙︎</span></summary>
+        <div class="prefs-menu">
+          <button
         type="button"
-        class="theme-btn"
+        class="theme-btn prefs-theme"
         id="themeToggle"
         aria-label="Cambiar a tema claro"
         aria-pressed="false"
       >
         <Icon name="sun" size={18} class="icon-sun" />
         <Icon name="moon" size={18} class="icon-moon" />
+        <span>Cambiar tema</span>
       </button>
+          <label>Idioma de la app<select id="langPref"><option value="">Automático</option><option value="es">Español</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="da">Dansk</option><option value="ja">日本語</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="bs">Bosanski</option><option value="ar">العربية</option><option value="no">Norsk</option><option value="pt-BR">Português (Brasil)</option><option value="th">ไทย</option><option value="tr">Türkçe</option><option value="uk">Українська</option><option value="bn">বাংলা</option><option value="el">Ελληνικά</option><option value="vi">Tiếng Việt</option></select></label>
+          <small>Esta web aún está en español; la documentación, en español e inglés.</small>
+        </div>
+      </details>
 
       <a
         class="btn btn-primary button-sm nav-cta"
@@ -397,4 +405,36 @@ const isExplore = currentPath === '/explorar/';
       display: inline-flex;
     }
   }
+</style>
+
+<script>
+  const sel = document.getElementById('langPref') as HTMLSelectElement;
+  try { sel.value = localStorage.getItem('lp_lang_web') || ''; } catch {}
+  sel.addEventListener('change', () => {
+    try {
+      if (sel.value) {
+        localStorage.setItem('lp_lang_web', sel.value);
+        localStorage.setItem('launchpad_lang', sel.value === 'es' ? 'es' : 'en');
+      } else {
+        localStorage.removeItem('lp_lang_web');
+        localStorage.removeItem('launchpad_lang');
+      }
+    } catch {}
+    location.reload();
+  });
+  document.getElementById('themeToggle')!.addEventListener('click', () => {
+    setTimeout(() => { try { localStorage.setItem('launchpad_theme', document.documentElement.dataset.theme!); } catch {} });
+  });
+</script>
+
+<style>
+  .prefs { position: relative; }
+  .prefs summary { list-style: none; cursor: pointer; font-size: 1.15rem; display: grid; place-items: center; }
+  .prefs summary::-webkit-details-marker { display: none; }
+  .prefs-menu { position: absolute; right: 0; top: calc(100% + 0.6rem); width: 15rem; display: grid; gap: 0.75rem; padding: 0.9rem; border-radius: 0.75rem; border: 1px solid rgba(128,128,128,0.35); background: #171a21; color: #e8eaf0; z-index: 50; }
+  :global(html[data-theme='light']) .prefs-menu { background: #fff; color: #171a21; }
+  .prefs-menu .prefs-theme { width: 100%; display: flex; gap: 0.5rem; justify-content: center; }
+  .prefs-menu label { display: grid; gap: 0.35rem; font-size: 0.85rem; }
+  .prefs-menu select { padding: 0.45rem; border-radius: 0.5rem; background: inherit; color: inherit; }
+  .prefs-menu small { opacity: 0.7; }
 </style>

@@ -537,7 +537,7 @@
  "rec.type.setting": "Ajuste",
  "rec.type.shortcut": "Atajo",
  "rec.willAdd": "Se añadirá en la sección «{0}»",
- "save.error": "Error al guardar",
+ "save.error": "No se pudo guardar",
  "save.errorPrefix": "Error al guardar: ",
  "save.saving": "Guardando…",
  "save.savingChanges": "Guardando cambios…",
@@ -1264,8 +1264,10 @@
  "tasks.due": "Fecha límite",
  "tasks.max": "Máximo 500 tareas.",
  "settings.searchEngine": "Buscador",
-  "files.owner": "Propietario",
-  "files.share": "Compartir",
-  "files.hide": "Ocultar",
-  "files.show": "Mostrar"
+ "files.owner": "Propietario",
+ "files.share": "Compartir",
+ "files.hide": "Ocultar",
+ "files.show": "Mostrar",
+ "home.quickChat": "Chat rápido",
+ "files.manage": "Gestión"
 }

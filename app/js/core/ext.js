@@ -239,7 +239,7 @@
     // «Chat rápido» es un modo más de la barra de búsqueda (junto a Web, Imágenes y Vídeo); oculto hasta que haya IA configurada
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'mode-btn'; btn.dataset.mode = 'quick'; btn.id = 'quickChatBtn'; btn.hidden = true;
-    btn.textContent = 'Chat rápido';
+    btn.dataset.i18n = 'home.quickChat'; btn.textContent = window.LPI18n.t('home.quickChat');
     modes.append(btn);
     const get = () => window.LPExt.load('aiquick').then((m) => { mod = m; return m; });
     const T = (k) => { const I = window.LPI18n; return I ? I.t('aix.' + k) : k; };

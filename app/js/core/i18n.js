@@ -23,6 +23,7 @@
   try { const v = localStorage.getItem(LS); if (v === 'auto' || LANGS[v]) pref = v; } catch (_) { /* noop */ }
 
   function detect() {
+    try { const w = localStorage.getItem('lp_lang_web'); if (LANGS[w]) return w; } catch (_) { /* noop */ }
     const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
     if (/^zh/i.test(l)) return /hant|tw|hk|mo/i.test(l) ? 'zh-TW' : 'zh-CN';
     if (/^pt/i.test(l)) return 'pt-BR';
