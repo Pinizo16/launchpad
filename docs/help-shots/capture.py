@@ -167,7 +167,8 @@ def main():
         IMG.mkdir(parents=True, exist_ok=True)
         n = 0
         for f in out.glob("*.webp"):
-            shutil.copy2(f, IMG / f.name); n += 1
+            dst = IMG / f.stem.split("-")[-2]; dst.mkdir(exist_ok=True)  # es / en
+            shutil.copy2(f, dst / f.name); n += 1
         print(f"{n} archivos copiados a {IMG}")
     return 0
 

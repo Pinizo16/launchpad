@@ -34,10 +34,10 @@ import Icon from './Icon.astro';
       muted
       loop
       preload="metadata"
-      poster="/assets/media/poster-es-dark.webp"
+      poster="/assets/media/posters/poster-es-dark.webp"
       aria-label="Demostración real de Launchpad funcionando"
     >
-      <source src="/assets/media/hero-es-1080p-dark.mp4" type="video/mp4" />
+      <source src="/assets/media/video/hero-es-1080p-dark.mp4" type="video/mp4" />
     </video>
   </div>
 </div>
@@ -72,8 +72,8 @@ import Icon from './Icon.astro';
     var loadVariant = function (autoplay) {
       var theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
       var q = pickQuality();
-      var targetSrc = '/assets/media/hero-es-' + q + '-' + theme + '.mp4';
-      var targetPoster = '/assets/media/poster-es-' + theme + '.webp';
+      var targetSrc = '/assets/media/video/hero-es-' + q + '-' + theme + '.mp4';
+      var targetPoster = '/assets/media/posters/poster-es-' + theme + '.webp';
       if (qualityLabel) qualityLabel.textContent = q;
       if (video.getAttribute('data-loaded-src') === targetSrc) return;
 

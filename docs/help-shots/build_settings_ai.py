@@ -1,7 +1,7 @@
 import re
 H='docs/help/'
 def fig(name,cap,lang,narrow=False,attr=False):
-    imgs=''.join(f'<img class="t-{t}" src="img/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ('dark','light'))
+    imgs=''.join(f'<img class="t-{t}" src="img/{lang}/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ('dark','light'))
     a=f' data-i18n-{lang}' if attr else ''
     return f'<figure class="shot{" narrow" if narrow else ""}"{a}>{imgs}<figcaption>{cap}</figcaption></figure>'
 # ---------- Ajustes ----------

@@ -2,7 +2,7 @@
 import re, io
 H='docs/help/'
 def shot(name, cap, lang, narrow=False):
-    imgs=''.join(f'<img class="t-{t}" src="img/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ('dark','light'))
+    imgs=''.join(f'<img class="t-{t}" src="img/{lang}/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ('dark','light'))
     return f'<figure class="shot{" narrow" if narrow else ""}">{imgs}<figcaption>{cap}</figcaption></figure>'
 def rw(f,fn):
     s=open(H+f,encoding='utf-8').read(); n=fn(s); open(H+f,'w',encoding='utf-8').write(n)

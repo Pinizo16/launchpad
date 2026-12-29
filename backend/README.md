@@ -44,6 +44,6 @@ cargo test
 | `LP_SMTP_USER, PASSWORD, FROM, FROM_NAME` | vacío | Cuenta y remitente |
 | `RUST_LOG` | `info,sqlx=warn` | Nivel de registro |
 
-## Almacenamiento (`src/drive.rs`)
+## Almacenamiento (`src/files/drive.rs`)
 
 Archivos propios en `db_files`, cuentas en `drive_accounts` (tokens cifrados) y ocultos en `hidden_files`. Las acciones `drive/storage-*` alimentan la pestaña Gestión. Ver el README principal.

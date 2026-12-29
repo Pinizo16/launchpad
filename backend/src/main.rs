@@ -1,34 +1,9 @@
+mod account;
 mod ai;
-mod ai_custom;
-mod ai_rec;
-mod ai_tools;
-mod ai_web;
-mod ai_x;
-mod appearance;
-mod auth;
-mod clean;
-mod config;
-mod convert;
-mod cron;
-mod ctx;
-mod data_routes;
-mod db;
-mod drive;
-mod drive_views;
-mod error;
-mod google;
-mod mail;
-mod news;
-mod preview;
-mod notify;
-mod org;
-mod ratelimit;
-mod repo;
+mod files;
+mod infra;
 mod routes;
-mod suggest;
-mod tools;
-mod util;
-mod zip;
+mod services;
 
 use std::{
     collections::HashSet,
@@ -40,6 +15,11 @@ use std::{
 use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
+
+use crate::{
+    files::zip,
+    infra::{config, db, ratelimit},
+};
 
 /// Estado compartido por todos los manejadores.
 #[derive(Clone)]

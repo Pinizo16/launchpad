@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
-// Genera docs/archivos-capacidades.md a partir de app/js/filetypes.js (fuente de verdad). Uso: node scripts/gen-capabilities.js
+// Genera docs/archivos-capacidades.md a partir de app/js/files/filetypes.js (fuente de verdad). Uso: node scripts/gen-capabilities.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const win = {};
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app/js/filetypes.js'), 'utf8'), vm.createContext({ window: win }));
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app/js/files/filetypes.js'), 'utf8'), vm.createContext({ window: win }));
 const F = win.LPFileTypes;
 
 const PREV = (p) => {
@@ -18,7 +18,7 @@ const CAT_ES = { audio: 'Audio', code: 'Código', archive: 'Comprimidos', data: 
 const rows = F.all();
 let md = `# Matriz de capacidades por tipo de archivo
 
-> **Generado** con \`node scripts/gen-capabilities.js\` a partir de \`app/js/filetypes.js\` (fuente de verdad). No editar a mano.
+> **Generado** con \`node scripts/gen-capabilities.js\` a partir de \`app/js/files/filetypes.js\` (fuente de verdad). No editar a mano.
 > Las columnas de vista previa, intérprete, conversión y compresión son **decisiones de diseño** para los Bloques 4 y 5: hoy solo el icono y la
 > categoría están implementados en la interfaz.
 

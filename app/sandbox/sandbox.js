@@ -1,4 +1,4 @@
-/* Launchpad — ejecuta JavaScript de la IA dentro de un Worker aislado (sin red). Ver ../js/ai-tools.js */
+/* Launchpad — ejecuta JavaScript de la IA dentro de un Worker aislado (sin red). Ver ../js/ai/ai-tools.js */
 (function () {
   'use strict';
   var MAX_OUT = 4000;

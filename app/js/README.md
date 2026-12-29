@@ -2,7 +2,9 @@
 
 JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.js` y `vw-parse*.js` no usan el DOM y se prueban con Node.
 
-## Núcleo
+Las rutas de cada tabla son relativas a la carpeta que indica su título.
+
+## `core/`: núcleo
 
 | Archivo | Qué hace |
 |---|---|
@@ -12,9 +14,10 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `loader.js` | Pantalla de carga |
 | `ext.js` | Carga bajo demanda de módulos opcionales |
 | `pwa.js` | Instalación, actualización y estado sin conexión |
+| `motion.js` | Animaciones de la interfaz |
 | `settings.js` | Ajustes y tutorial de bienvenida |
 
-## Inicio y apariencia
+## `home/`: Inicio y apariencia
 
 | Archivo | Qué hace |
 |---|---|
@@ -24,8 +27,9 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `appearance.js` | Temas, paletas y fondos |
 | `appearance-boot.js` | Aplica la apariencia antes del primer pintado |
 | `news.js` | Barra y pestaña de Noticias |
+| `home-hero.js` | Cabecera de Inicio |
 
-## Archivos
+## `files/`: Archivos
 
 | Archivo | Qué hace |
 |---|---|
@@ -35,13 +39,23 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `convert.js` | Convertir, comprimir y reducir resolución |
 | `filetypes.js` | Fuente única de iconos, categorías y capacidades por tipo |
 | `folder-icons.js` | Catálogo de iconos de carpeta (generado) |
+| `gestion.js` | Pestaña Gestión, avisos propios, Ocultar y Ajustes › Archivos |
+| `storage-card.js` | Tarjeta de almacenamiento (aún sin cargar) |
+
+### `files/viewer/`: visor
+
+| Archivo | Qué hace |
+|---|---|
 | `viewer.js` | Armazón del visor de archivos |
 | `vw-basic.js` | Visores básicos |
+| `vw-docs.js` | Documentos (PDF, Office, SQLite…) |
+| `vw-archive.js` | Archivos comprimidos |
+| `vw-3d.js` | Modelos 3D |
 | `vw-parse.js` | Analizadores de imágenes poco comunes |
 | `vw-parse-data.js` | Analizadores de texto y datos |
 | `vw-parse-bin.js` | Analizadores de binarios y geometría |
 
-## IAs
+## `ai/`: IAs
 
 | Archivo | Qué hace |
 |---|---|
@@ -60,7 +74,7 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `ai-voicechat.js` | Conversación por voz |
 | `ai-voice-orb.js` | Esfera animada del modo voz |
 
-## Organización
+## `tools/`: Organización
 
 | Archivo | Qué hace |
 |---|---|
@@ -71,5 +85,3 @@ JavaScript sin dependencias de compilación. Los archivos `*-engine.js`, `util.j
 | `planner-ui.js` | Calendario y detalle del día |
 | `focus.js` | Pomodoro y zonas horarias |
 | `tick-worker.js` | Latido en segundo plano para que las alarmas no se retrasen |
-
-- `gestion.js`: pestaña Gestión, avisos propios, Ocultar y Ajustes › Archivos.

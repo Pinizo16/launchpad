@@ -57,7 +57,7 @@ Que sea la primera página que se abre y que no haga falta salir de ella para la
 
 Derivados para contraste en cualquier tema (`motion.css`): `--s1` (texto al 6 % sobre elevado), `--s2` (al 11 %) y `--ln` (línea: texto al 16 %).
 
-Paletas integradas (`app/js/appearance.js`):
+Paletas integradas (`app/js/home/appearance.js`):
 
 | Paleta | Base | Fondo | Tarjeta | Texto | Acento |
 |---|---|---|---|---|---|
@@ -125,5 +125,5 @@ Capturas existentes de la página de presentación (pueden ir por detrás de la 
 
 | Oscuro | Claro |
 |---|---|
-| ![Inicio en oscuro](../assets/media/shot-home-es-dark.webp) | ![Inicio en claro](../assets/media/shot-home-es-light.webp) |
-| ![Archivos en oscuro](../assets/media/shot-files-es-dark.webp) | ![Archivos en claro](../assets/media/shot-files-es-light.webp) |
+| ![Inicio en oscuro](../assets/media/shots/shot-home-es-dark.webp) | ![Inicio en claro](../assets/media/shots/shot-home-es-light.webp) |
+| ![Archivos en oscuro](../assets/media/shots/shot-files-es-dark.webp) | ![Archivos en claro](../assets/media/shots/shot-files-es-light.webp) |

@@ -6,7 +6,7 @@
  *   node scripts/stamp-assets.js          # actualiza app/index.html e index.html
  *   node scripts/stamp-assets.js --check  # no escribe; sale con código 1 si algo está desactualizado
  *
- * - App: un único hash para app/js/*.js, app/css/*.css y app/i18n/*.json (los módulos que se cargan
+ * - App: un único hash para los .js de app/js/, los .css de app/css/ y los .json de app/i18n/ (con subcarpetas) (los módulos que se cargan
  *   bajo demanda —tools, IA— heredan el ?v= de app.js, así que todos deben compartir versión).
  * - Service worker (app/sw.js): reescribe VERSION y PRECACHE (entre las marcas stamp:begin/end) con el mismo hash y la lista de
  *   todos los js/css/i18n con su ?v=. Así sw.js cambia byte a byte con cada versión y el navegador detecta la actualización.
@@ -22,7 +22,10 @@ const CHECK = process.argv.includes('--check');
 function listFiles(dir, exts) {
   const abs = path.join(ROOT, dir);
   if (!fs.existsSync(abs)) return [];
-  return fs.readdirSync(abs).filter((f) => exts.includes(path.extname(f))).sort().map((f) => path.join(dir, f));
+  return fs.readdirSync(abs, { withFileTypes: true })
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .flatMap((e) => (e.isDirectory() ? listFiles(path.join(dir, e.name), exts)
+      : exts.includes(path.extname(e.name)) ? [path.join(dir, e.name)] : []));
 }
 
 function hashOf(files) {
@@ -40,7 +43,7 @@ const targets = [
     html: 'app/index.html',
     files: [...listFiles('app/js', ['.js']), ...listFiles('app/css', ['.css']), ...listFiles('app/i18n', ['.json'])],
     // solo las referencias locales a js/ y css/ de la app
-    re: /((?:src|href)="(?:js|css)\/[A-Za-z0-9._-]+\.(?:js|css))(?:\?v=[A-Za-z0-9._-]+)?(")/g,
+    re: /((?:src|href)="(?:js|css)\/[A-Za-z0-9._\/-]+\.(?:js|css))(?:\?v=[A-Za-z0-9._-]+)?(")/g,
   },
 ];
 

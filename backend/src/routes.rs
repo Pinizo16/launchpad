@@ -13,9 +13,9 @@ use tower::ServiceExt;
 use tower_http::{services::ServeDir, trace::TraceLayer};
 
 use crate::{
-    preview,
-    ai_tools, ai_x, auth, convert, cron, ctx::Ctx, data_routes, drive, drive_views, error::AppError, news, notify,
-    org, repo, suggest, zip, AppState,
+    files::preview,
+    ai::ai_tools, ai::ai_x, account::auth, files::convert, services::cron, infra::ctx::Ctx, account::data_routes, files::drive, files::drive_views, infra::error::AppError, services::news, services::notify,
+    services::org, account::repo, services::suggest, files::zip, AppState,
 };
 
 /// Rutas de la API (dos formas, como en PHP) y servidor de estáticos.

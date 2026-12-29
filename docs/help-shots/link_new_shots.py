@@ -7,7 +7,7 @@ H = Path(__file__).resolve().parents[1] / "help"
 
 
 def shot(name, cap, lang):
-    imgs = "".join(f'<img class="t-{t}" src="img/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ("dark", "light"))
+    imgs = "".join(f'<img class="t-{t}" src="img/{lang}/{name}-{lang}-{t}.webp" alt="{cap}" loading="lazy" />' for t in ("dark", "light"))
     return f'\n      <figure class="shot">{imgs}<figcaption>{cap}</figcaption></figure>'
 
 
@@ -28,7 +28,7 @@ JOBS = [
 for fn, m_es, m_en, name in JOBS:
     p = H / fn
     s = p.read_text(encoding="utf-8")
-    if f"img/{name}-es-dark.webp" in s:
+    if f"img/es/{name}-es-dark.webp" in s:
         print("ya enlazada:", fn, name); continue
     for marker, lang, i in ((m_es, "es", 0), (m_en, "en", 1)):
         if s.count(marker) != 1:

@@ -1,11 +1,18 @@
 # backend/src: módulos
 
-## Arranque e infraestructura
+Cada carpeta es un módulo; su `mod.rs` declara los archivos que contiene.
+
+## Raíz: arranque y rutas
 
 | Archivo | Qué hace |
 |---|---|
 | `main.rs` | Arranque, estado compartido y cierre |
 | `routes.rs` | Rutas de la API, estáticos y cabeceras de seguridad |
+
+## `infra/`: infraestructura
+
+| Archivo | Qué hace |
+|---|---|
 | `config.rs` | Variables de entorno |
 | `ctx.rs` | Contexto de cada petición |
 | `db.rs` | Conexión y migraciones |
@@ -13,7 +20,7 @@
 | `ratelimit.rs` | Límite de uso en memoria |
 | `util.rs` | Equivalentes de funciones PHP |
 
-## Cuenta y datos
+## `account/`: cuenta y datos
 
 | Archivo | Qué hace |
 |---|---|
@@ -24,7 +31,7 @@
 | `clean.rs` | Saneado de lo que envía el cliente |
 | `appearance.rs` | Validación de la apariencia |
 
-## Archivos
+## `files/`: archivos
 
 | Archivo | Qué hace |
 |---|---|
@@ -35,11 +42,11 @@
 | `preview.rs` | Vista previa en servidor |
 | `tools.rs` | Detección de entorno y programas instalados |
 
-## IAs
+## `ai/`: IAs
 
 | Archivo | Qué hace |
 |---|---|
-| `ai.rs` | Ajustes, claves, modelos, chat e historial |
+| `mod.rs` | Ajustes, claves, modelos, chat e historial |
 | `ai_x.rs` | Adjuntos, consumo y preferencias |
 | `ai_custom.rs` | Proveedores personalizados (el código pegado se analiza, no se ejecuta) |
 | `ai_tools.rs` | Wikidata, archivos del chat y memoria |
@@ -47,7 +54,7 @@
 | `ai_web.rs` | Búsqueda y lectura web |
 | `ai_rec.rs` | Recomendaciones de cambios del panel |
 
-## Organización, noticias y tareas
+## `services/`: organización, noticias y tareas
 
 | Archivo | Qué hace |
 |---|---|
