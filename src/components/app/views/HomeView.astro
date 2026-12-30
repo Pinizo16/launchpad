@@ -1,0 +1,18 @@
+        <!-- HOME VIEW -->
+        <section class="view active" id="view-home" aria-label="Inicio" data-i18n-aria="nav.home">
+          <div class="search-box">
+            <div class="search-modes">
+              <button class="mode-btn active" data-mode="web">Web</button>
+              <button class="mode-btn" data-mode="imagenes"><span data-i18n="search.images">Imágenes</span></button>
+              <button class="mode-btn" data-mode="video"><span data-i18n="search.video">Vídeo</span></button>
+            </div>
+            <div class="search-row">
+              <input type="text" id="searchQuery" placeholder="Busca en la Web..." data-i18n-placeholder="search.web" />
+              <button id="searchBtn" class="primary-btn" data-i18n="search.go">Ir</button>
+            </div>
+            <div class="autocomplete" id="autocomplete"></div>
+            <div class="category-tabs" id="categoryTabs"></div>
+          </div>
+
+          <div class="categories" id="categoriesContainer"></div>
+        </section>

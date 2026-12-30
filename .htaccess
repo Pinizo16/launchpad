@@ -4,9 +4,9 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Block sensitive paths
-RewriteRule ^(data|tests|src|scripts|private-example|email-templates|\.github)(/|$) - [F,L]
+RewriteRule ^(data|tests|src|scripts|private-example|email-templates|dist|node_modules|\.astro|\.github)(/|$) - [F,L]
 RewriteRule (^|/)package(-lock)?\.json$ - [F,L]
-RewriteRule (^|/)(tsconfig\.json|bun\.lock)$ - [F,L]
+RewriteRule (^|/)(tsconfig\.json|bun\.lock|astro\.config\.mjs)$ - [F,L]
 # Ficheros de configuración / secretos, en cualquier carpeta (p. ej. app/api/config.local.php)
 RewriteRule (^|/)config[^/]*\.php$ - [F,L]
 RewriteRule (^|/)secrets[^/]*\.php$ - [F,L]

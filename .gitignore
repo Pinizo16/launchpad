@@ -19,6 +19,9 @@ backend/target/
 app/js/**/*.js
 app/sandbox/sandbox.js
 app/sw.js
+app/index.html
+dist/
+.astro/
 assets/theme-init.js
 
 # Logs y temporales

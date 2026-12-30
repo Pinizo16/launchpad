@@ -1,0 +1,31 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import Sidebar from '../../components/app/Sidebar.astro';
+import Topbar from '../../components/app/Topbar.astro';
+import HomeView from '../../components/app/views/HomeView.astro';
+import GroupsView from '../../components/app/views/GroupsView.astro';
+import FilesView from '../../components/app/views/FilesView.astro';
+import LazyViews from '../../components/app/views/LazyViews.astro';
+import ActivityView from '../../components/app/views/ActivityView.astro';
+import HomePanel from '../../components/app/HomePanel.astro';
+import Overlays from '../../components/app/Overlays.astro';
+import Scripts from '../../components/app/Scripts.astro';
+---
+<AppLayout>
+  <div id="app">
+    <Sidebar />
+    <main class="main">
+      <Topbar />
+      <div class="content" id="content">
+        <HomeView />
+        <GroupsView />
+        <FilesView />
+        <LazyViews />
+        <ActivityView />
+      </div>
+    </main>
+    <HomePanel />
+  </div>
+  <Overlays />
+  <Scripts />
+</AppLayout>

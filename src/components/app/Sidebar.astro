@@ -1,0 +1,69 @@
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <img src="../assets/logo.svg" alt="" class="logo-img" width="28" height="28" />
+          <span class="logo-text">Launchpad</span>
+        </div>
+        <button class="icon-btn" id="sidebarToggle" title="Ocultar barra lateral" data-i18n-title="app.hideSidebar" aria-label="Ocultar barra lateral" data-i18n-aria="app.hideSidebar">
+          <span class="material-symbols-outlined">menu_open</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item" data-view="news" title="Noticias" data-i18n-title="nav.news" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">newspaper</span>
+          <span class="nav-label" data-i18n="nav.news">Noticias</span>
+        </button>
+        <button class="nav-item active" data-view="home" title="Inicio" data-i18n-title="nav.home">
+          <span class="material-symbols-outlined">home</span>
+          <span class="nav-label" data-i18n="nav.home">Inicio</span>
+        </button>
+        <button class="nav-item" data-view="groups" title="Grupos de pestañas" data-i18n-title="groups.title">
+          <span class="material-symbols-outlined">tab_group</span>
+          <span class="nav-label" data-i18n="nav.groups">Grupos</span>
+        </button>
+        <button class="nav-item" data-view="files" title="Archivos" data-i18n-title="nav.files">
+          <span class="material-symbols-outlined">folder</span>
+          <span class="nav-label" data-i18n="nav.files">Archivos</span>
+        </button>
+        <button class="nav-item" data-view="ai" title="IAs" data-i18n-title="nav.ai">
+          <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
+          <span class="nav-label" data-i18n="nav.ai">IAs</span>
+        </button>
+        <button class="nav-item" data-view="stats" title="Actividad" data-i18n-title="nav.activity" hidden>
+          <span class="material-symbols-outlined">insights</span>
+          <span class="nav-label" data-i18n="nav.activity">Actividad</span>
+        </button>
+        <button class="nav-item" data-view="calculator" title="Calculadora" data-i18n-title="nav.calculator">
+          <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+          <span class="nav-label" data-i18n="nav.calculator">Calculadora</span>
+        </button>
+        <button class="nav-item" data-view="clock" title="Organización" data-i18n-title="nav.clock" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+          <span class="nav-label" data-i18n="nav.clock">Organización</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section pinned-section" data-section="pinned">
+        <button type="button" class="section-toggle" data-section="pinned" aria-expanded="true">
+          <span class="material-symbols-outlined">push_pin</span>
+          <span data-i18n="nav.pinned">Fijadas</span>
+          <span class="material-symbols-outlined chev">expand_more</span>
+        </button>
+        <div class="sidebar-list-wrap">
+          <div class="sidebar-list" id="pinnedList"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section most-used-section" data-section="mostused">
+        <button type="button" class="section-toggle" data-section="mostused" aria-expanded="true">
+          <span class="material-symbols-outlined">trending_up</span>
+          <span data-i18n="nav.mostUsed">Más usadas</span>
+          <span class="material-symbols-outlined chev">expand_more</span>
+        </button>
+        <div class="sidebar-list-wrap">
+          <div class="sidebar-list" id="mostUsedList"></div>
+        </div>
+      </div>
+    </aside>
