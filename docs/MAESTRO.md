@@ -106,11 +106,11 @@ Cada animación responde a algo que hace la persona o explica un cambio. Con `pr
 
 ## 6. Reglas de construcción
 
-- HTML, CSS y JavaScript sin framework ni compilación; servidor en Rust y PostgreSQL.
+- HTML, CSS y TypeScript sin framework; Bun compila `src/` a JavaScript archivo a archivo, sin empaquetar. Servidor en Rust y PostgreSQL.
 - La política de seguridad **no permite estilos en línea**: lo dinámico va por variables CSS o desde JavaScript.
 - Los módulos pesados se cargan al abrir su vista (`ext.js`).
 - Todo texto en `es` y `en`.
-- Tras cambiar JS, CSS o textos: `npm run stamp`.
+- Tras cambiar TypeScript, CSS o textos: `bun run build`. Los `.js` de `app/` no se editan a mano.
 
 ## 7. Cómo se entrega un cambio
 

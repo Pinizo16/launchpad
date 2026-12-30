@@ -1,6 +1,6 @@
 # app: la aplicación web
 
-Interfaz sin compilación. Los módulos pesados se cargan solo al abrir la vista que los necesita.
+Interfaz escrita en TypeScript (`src/app/`) y compilada con Bun; los `.js` de esta carpeta se generan y no se editan. Los módulos pesados se cargan solo al abrir la vista que los necesita.
 
 | Archivo | Qué hace |
 |---|---|

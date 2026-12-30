@@ -9,6 +9,9 @@ $Data = Join-Path $env:LOCALAPPDATA 'Launchpad'
 [void](New-Item -ItemType Directory -Force -Path $Data)
 $BuildLog = Join-Path $Data 'compilacion.log'
 $ServerLog = Join-Path $Data 'servidor.log'
+$WebLog = Join-Path $Data 'web.log'
+$Root = Split-Path $Backend -Parent
+$EnvFile = Join-Path $Backend '.env'
 $Exe = Join-Path $Backend 'target\release\launchpad-backend.exe'
 $L = $TXT['en']; if ((Get-UICulture).TwoLetterISOLanguageName -eq 'es') { $L = $TXT['es'] }
 $script:Info = Get-LaunchInfo (Read-DotEnv (Join-Path $Backend '.env'))
@@ -45,24 +48,33 @@ function Anim($Target, $Property, [double]$To, [int]$Ms, [switch]$Loop) {
     $Target.BeginAnimation($Property, $a)
 }
 
-foreach ($p in @{ BtnOpen='abrir'; BtnRestart='reiniciar'; BtnEnv='env'; BtnLogs='logs'; BtnShortcut='atajo'; BtnQuit='salir'; BtnCron='ahora' }.GetEnumerator()) { $ui[$p.Key].Content = $L[$p.Value] }
+foreach ($p in @{ BtnOpen='abrir'; BtnRestart='reiniciar'; BtnEnv='env'; BtnLogs='logs'; BtnShortcut='atajo'; BtnQuit='salir'; BtnCron='ahora'; BtnWeb='t_web'; BtnAi='t_ia'; BtnReminders='t_avisos'; BtnMail='t_correo'; BtnNews='t_news'; BtnFeeds='t_feeds'; BtnClean='t_limpieza'; BtnDiag='t_diag'; BtnConfig='t_config'; BtnUrl='t_url'; BtnSecret='t_secreto'; BtnBack='volver'; BtnCopy='copiar' }.GetEnumerator()) { $ui[$p.Key].Content = $L[$p.Value] }
 $ui.LUp.Text = $L.tiempo; $ui.LMem.Text = $L.memoria; $ui.LDb.Text = $L.base
 $ui.CronTitle.Text = $L.tareas; $ui.ChkAuto.Content = $L.auto; $ui.LogTitle.Text = $L.registro; $ui.ChkProblems.Content = $L.problemas
+$ui.ToolsTitle.Text = $L.herr; $ui.ChkWatch.Content = $L.vigilar; $ui.MailTo.ToolTip = $L.paracorreo
 
 $http = New-Object Net.Http.HttpClient; $http.Timeout = [TimeSpan]::FromSeconds(4)
-$cronHttp = New-Object Net.Http.HttpClient; $cronHttp.Timeout = [TimeSpan]::FromSeconds(240)
+$cronHttp = New-Object Net.Http.HttpClient; $cronHttp.Timeout = [TimeSpan]::FromSeconds(420)
 $script:Phase = 'parado'; $script:Proc = $null; $script:Since = Get-Date
 $script:HealthTask = $null; $script:HealthAt = Get-Date; $script:CronTask = $null; $script:CronAt = Get-Date
 $script:Quitting = $false; $script:Told = $false; $script:Msg = ''; $script:Pct = 0
+# CronJob: tarea del cron en curso; Pending: la pedida a mano que espera su turno.
+$script:CronJob = $null; $script:Pending = $null; $script:ShowingResult = $false
+$script:Web = $null; $script:WebThenServer = $false; $script:Stamp = ''; $script:WatchAt = Get-Date
 
-function Start-Hidden([string]$Command) {
+function Start-Hidden([string]$Command, [string]$Dir = $Backend) {
     $si = New-Object Diagnostics.ProcessStartInfo
     $si.FileName = $env:ComSpec; $si.Arguments = "/d /s /c `"$Command`""
-    $si.WorkingDirectory = $Backend; $si.UseShellExecute = $false; $si.CreateNoWindow = $true
+    $si.WorkingDirectory = $Dir; $si.UseShellExecute = $false; $si.CreateNoWindow = $true
     return [Diagnostics.Process]::Start($si)
 }
 function Stop-With([string]$Filter) { Start-Process taskkill.exe -ArgumentList "/F /T $Filter" -WindowStyle Hidden -Wait }
+function Stop-Web {
+    if ($Web -and -not $Web.HasExited) { Stop-With "/PID $($Web.Id)"; [void]$Web.WaitForExit(5000) }
+    $script:Web = $null
+}
 function Stop-Tree {
+    Stop-Web
     if ($Proc -and -not $Proc.HasExited) { Stop-With "/PID $($Proc.Id)"; [void]$Proc.WaitForExit(5000) }
     $script:Proc = $null
 }
@@ -83,6 +95,29 @@ function Set-Progress([double]$Pct) {
     $script:Pct = $Pct
     Anim $ui.Fill ([Windows.FrameworkElement]::WidthProperty) ([Math]::Max(0, $ui.Track.ActualWidth * $Pct / 100)) 500
 }
+function Update-Buttons {
+    $online = $Phase -eq 'marcha'
+    $free = $online -and $Info.Secret -and -not ($CronJob -and $CronJob.Manual) -and -not $Pending
+    foreach ($b in 'BtnCron', 'BtnAi', 'BtnReminders', 'BtnMail', 'BtnNews', 'BtnFeeds', 'BtnClean') { $ui[$b].IsEnabled = [bool]$free }
+    $ui.BtnDiag.IsEnabled = $online
+    $ui.BtnUrl.IsEnabled = [bool]$Info.Secret
+    $ui.BtnSecret.Visibility = if ($Info.Secret) { 'Collapsed' } else { 'Visible' }
+    $ui.BtnWeb.IsEnabled = -not $Web -and $Phase -ne 'compilando'
+}
+function Show-Result([string]$Title, [string]$Text) {
+    $script:ShowingResult = $true
+    $ui.LogTitle.Text = "$($L.resultado): $Title"; $ui.Log.Text = $Text; $ui.Log.ScrollToHome()
+    $ui.ChkProblems.Visibility = 'Collapsed'; $ui.BtnBack.Visibility = 'Visible'; $ui.BtnCopy.Visibility = 'Visible'
+    $ui.BtnCopy.Content = $L.copiar
+    $ui.CronCard.Visibility = 'Collapsed'
+}
+function Show-Log {
+    $script:ShowingResult = $false
+    $ui.CronCard.Visibility = 'Visible'
+    $ui.LogTitle.Text = $L.registro; $ui.Log.Text = ''
+    $ui.ChkProblems.Visibility = 'Visible'; $ui.BtnBack.Visibility = 'Collapsed'; $ui.BtnCopy.Visibility = 'Collapsed'
+    Update-Log
+}
 function Set-Phase([string]$New, [string]$Detail = '') {
     $script:Phase = $New; $script:Msg = $Detail; $script:Since = Get-Date
     $ui.Title.Text = $L[$New]; $ui.Sub.Text = $Detail
@@ -91,7 +126,8 @@ function Set-Phase([string]$New, [string]$Detail = '') {
     $busy = @('compilando', 'arrancando') -contains $New
     $ui.Track.Visibility = if ($busy) { 'Visible' } else { 'Collapsed' }
     $ui.Stats.Visibility = if ($New -eq 'marcha') { 'Visible' } else { 'Collapsed' }
-    $ui.BtnOpen.IsEnabled = $New -eq 'marcha'; $ui.BtnCron.IsEnabled = $New -eq 'marcha' -and $Info.Secret
+    $ui.BtnOpen.IsEnabled = $New -eq 'marcha'
+    Update-Buttons
     $ui.BtnStop.Content = if (@('parado', 'error') -contains $New) { $L.iniciar } else { $L.detener }
     # El halo late deprisa mientras trabaja, despacio en marcha y se queda quieto parado.
     $scale = $ui.Halo.RenderTransform
@@ -104,21 +140,61 @@ function Set-Phase([string]$New, [string]$Detail = '') {
 
 function Start-All {
     Stop-Tree
+    $script:CronJob = $null; $script:Pending = $null; $script:CronTask = $null; $script:HealthTask = $null
+    if ($ShowingResult) { Show-Log }
     # Restos de un arranque anterior (incluida la ventana de cron del .bat antiguo)
     Stop-With '/IM launchpad-backend.exe'
     Stop-With '/FI "WINDOWTITLE eq LaunchpadCron*"'
-    $script:Info = Get-LaunchInfo (Read-DotEnv (Join-Path $Backend '.env'))
+    $script:Info = Get-LaunchInfo (Read-DotEnv $EnvFile)
     $ui.CronNote.Text = if ($Info.Secret) { $L.nunca } else { $L.sinsecreto }
     $ui.CronList.Children.Clear()
     if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { Set-Phase 'error' $L.nocargo; return }
+    Set-Progress 0
+    Set-Phase 'compilando' $L.webc
+    Start-Web $true
+    if (-not $Web) { Complete-Web $false $L.nobun $true }
+}
+function Start-Cargo {
     Set-Content -LiteralPath $BuildLog -Value ''
     $env:CARGO_TERM_PROGRESS_WHEN = 'always'; $env:CARGO_TERM_PROGRESS_WIDTH = '80'; $env:CARGO_TERM_COLOR = 'never'
-    Set-Progress 0
     Set-Phase 'compilando' $L.preparando
     $script:Proc = Start-Hidden "cargo build --release > `"$BuildLog`" 2>&1"
 }
+function Test-Bun {
+    if (-not (Get-Command bun -ErrorAction SilentlyContinue)) { return $false }
+    $v = $null
+    if (-not [Version]::TryParse(((& bun --version) -replace '-.*$', ''), [ref]$v)) { return $false }
+    return $v -ge [Version]'1.4.4'
+}
+# Instala dependencias si hace falta, comprueba tipos, compila TypeScript y Astro y versiona los assets.
+function Start-Web([bool]$ThenServer = $false) {
+    if ($Web -or -not (Test-Bun)) { return }
+    $script:WebThenServer = $ThenServer
+    $script:Stamp = Get-SourceStamp $Root
+    Set-Content -LiteralPath $WebLog -Value ''
+    $env:NO_COLOR = '1'
+    $script:Web = Start-Hidden "(bun install --frozen-lockfile && bun run build) > `"$WebLog`" 2>&1" $Root
+    Update-Buttons
+}
+function Complete-Web([bool]$Ok, [string]$Why, [bool]$ThenServer) {
+    $built = (Test-Path -LiteralPath (Join-Path $Root 'app\index.html')) -and (Test-Path -LiteralPath (Join-Path $Root 'app\js\core\app.js'))
+    if (-not $Ok) {
+        $detail = "$Why`r`n`r`n$(Read-LogTail $WebLog 12000)"
+        Show-Result $L.t_web $detail
+        $tray.ShowBalloonTip(5000, 'Launchpad', $Why, 'Warning')
+    }
+    if ($ThenServer) {
+        if ($Ok -or $built) { Start-Cargo } else { Set-Phase 'error' $Why }
+    } elseif ($Ok) {
+        $msg = $L.webok -f (Get-Date -Format 'HH:mm:ss')
+        # Solo sustituye la vista si se pidió con el botón: al vigilar, no pisa lo que estés leyendo.
+        if ($ShowingResult -and $ui.LogTitle.Text.EndsWith($L.t_web)) { Show-Result $L.t_web "$msg`r`n`r`n$(Read-LogTail $WebLog 12000)" }
+        elseif ($Phase -eq 'marcha') { $ui.Sub.Text = "$($Info.Url)`n$msg" }
+    }
+    Update-Buttons
+}
 function Start-Server {
-    $env:LP_STATIC_DIR = Split-Path $Backend -Parent; $env:NO_COLOR = '1'
+    $env:LP_STATIC_DIR = $Root; $env:NO_COLOR = '1'
     Set-Phase 'arrancando'; Set-Progress 94
     $script:Proc = Start-Hidden "`"$Exe`" > `"$ServerLog`" 2>&1"
 }
@@ -141,14 +217,62 @@ function Show-Cron($cron) {
     }
     if ($ui.CronList.Children.Count) { $ui.CronNote.Text = '' }
 }
+function Get-CronUrl([string]$Action, [string]$Extra = '') {
+    return "$($Info.Api)/index.php?path=cron/$Action&secret=$([Uri]::EscapeDataString($Info.Secret))$Extra"
+}
+function Start-CronJob($Job) {
+    $script:CronJob = $Job
+    $script:CronTask = $cronHttp.GetAsync((Get-CronUrl $Job.Action $Job.Extra))
+    if (-not $Job.Manual) { $ui.BtnCron.Content = $L.ejecutando }
+    Update-Buttons
+}
+# Acción pedida a mano: muestra su informe. Si el cron automático está en marcha, espera a que termine.
+function Request-Cron([string]$Title, [string]$Action, [string]$Extra = '') {
+    if ($Phase -ne 'marcha' -or -not $Info.Secret) { return }
+    $job = @{ Title = $Title; Action = $Action; Extra = $Extra; Manual = $true }
+    Show-Result $Title ($L.trabajando -f $Title)
+    if ($CronTask) { $script:Pending = $job; Update-Buttons } else { Start-CronJob $job }
+}
 function Invoke-Cron {
     if ($Phase -ne 'marcha' -or -not $Info.Secret -or $CronTask) { return }
-    $script:CronTask = $cronHttp.GetStringAsync("$($Info.Api)/index.php?path=cron/admin&secret=$([Uri]::EscapeDataString($Info.Secret))")
-    $ui.BtnCron.Content = $L.ejecutando; $ui.BtnCron.IsEnabled = $false
+    Start-CronJob @{ Action = 'admin'; Extra = ''; Manual = $false }
+}
+function Complete-Cron {
+    $job = $CronJob; $failure = ''; $body = ''; $ok = $false
+    if ($CronTask.Status -eq 'RanToCompletion') {
+        $res = $CronTask.Result
+        $body = $res.Content.ReadAsStringAsync().Result
+        $ok = $res.IsSuccessStatusCode
+        if (-not $ok) { $failure = "HTTP $([int]$res.StatusCode)" }
+    } else { $failure = if ($CronTask.Exception) { $CronTask.Exception.GetBaseException().Message } else { 'timeout' } }
+    $script:CronTask = $null; $script:CronJob = $null; $script:CronAt = (Get-Date).AddSeconds(60)
+    $script:HealthAt = Get-Date
+    $ui.CronNote.Text = if ($ok) { '' } else { $L.fallocron -f $failure }
+    $ui.BtnCron.Content = $L.ahora
+    if ($job.Manual) {
+        $text = @()
+        if ($failure) { $text += $L.fallocron -f $failure }
+        try {
+            $json = $body | ConvertFrom-Json
+            if ($job.Action -eq 'admin') { $text += @(Get-AiSummary $json $L); $text += '' }
+            $text += @(Format-Report $json)
+        } catch { $text += $body }
+        Show-Result $job.Title ($text -join "`r`n")
+    }
+    if ($Pending) { $next = $Pending; $script:Pending = $null; Start-CronJob $next }
+    Update-Buttons
+}
+function Show-Diagnostics {
+    try {
+        $q = ''; if ($Info.Secret) { $q = "?secret=$([Uri]::EscapeDataString($Info.Secret))" }
+        $h = $http.GetStringAsync("$($Info.Api)/health$q").Result | ConvertFrom-Json
+        Show-Result $L.t_diag (@(Format-Report $h) -join "`r`n")
+    } catch { Show-Result $L.t_diag $_.Exception.GetBaseException().Message }
 }
 
 function Update-Log {
-    $path = if ($Phase -eq 'compilando' -or ($Phase -eq 'error' -and $Msg -eq $L.fallocomp)) { $BuildLog } else { $ServerLog }
+    if ($ShowingResult) { return }
+    $path = if ($Web) { $WebLog } elseif ($Phase -eq 'compilando' -or ($Phase -eq 'error' -and $Msg -eq $L.fallocomp)) { $BuildLog } else { $ServerLog }
     $lines = (Read-LogTail $path) -split "`r?`n" | Where-Object { $_.Trim() -and $_ -notmatch '^\s*Building \[' }
     if ($ui.ChkProblems.IsChecked) {
         $lines = $lines | Where-Object { $_ -match '\b(WARN|ERROR)\b|^\s*(warning|error)\b|panicked' }
@@ -161,7 +285,17 @@ function Update-Log {
 function Invoke-Tick {
     if ($showEvent.WaitOne(0)) { Show-Panel }
     $now = Get-Date
-    if ($Phase -eq 'compilando') {
+    if ($Web -and $Web.HasExited) {
+        $ok = $Web.ExitCode -eq 0; $then = $WebThenServer
+        $script:Web = $null
+        Complete-Web $ok $L.webfallo $then
+    }
+    # Vigila src/: al guardar un .ts o .astro se vuelve a compilar (no hace falta reiniciar el servidor).
+    if ($Phase -eq 'marcha' -and -not $Web -and $ui.ChkWatch.IsChecked -and $now -ge $WatchAt) {
+        $script:WatchAt = $now.AddSeconds(2)
+        if ($Stamp -and (Get-SourceStamp $Root) -ne $Stamp) { Start-Web }
+    }
+    if ($Phase -eq 'compilando' -and -not $Web -and $Proc) {
         if ($Proc.HasExited) {
             if ($Proc.ExitCode -eq 0 -and (Test-Path -LiteralPath $Exe)) { Start-Server } else { Set-Phase 'error' $L.fallocomp }
         } else {
@@ -199,12 +333,7 @@ function Invoke-Tick {
         if ($srv) { $ui.VMem.Text = '{0:N0} MB' -f ($srv.WorkingSet64 / 1MB) }
         if ($ui.ChkAuto.IsChecked -and $now -ge $CronAt) { Invoke-Cron }
     }
-    if ($CronTask -and $CronTask.IsCompleted) {
-        if ($CronTask.Status -ne 'RanToCompletion') { $ui.CronNote.Text = $L.fallocron -f $CronTask.Exception.GetBaseException().Message }
-        else { $ui.CronNote.Text = ''; $script:HealthAt = $now }
-        $script:CronTask = $null; $script:CronAt = $now.AddSeconds(60)
-        $ui.BtnCron.Content = $L.ahora; $ui.BtnCron.IsEnabled = $Phase -eq 'marcha'
-    }
+    if ($CronTask -and $CronTask.IsCompleted) { Complete-Cron }
     Write-PageState $Data @{ phase = $Phase; pct = [int]$Pct; detail = $Msg; url = $Info.Url; lang = $(if ($L -eq $TXT['es']) { 'es' } else { 'en' }); title = $L[$Phase] }
     if ($win.IsVisible) { Update-Log }
 }
@@ -219,7 +348,32 @@ function Stop-App {
 $ui.BtnOpen.Add_Click({ Open-Browser $Info.Url })
 $ui.BtnRestart.Add_Click({ Start-All })
 $ui.BtnStop.Add_Click({ if (@('parado', 'error') -contains $Phase) { Start-All } else { Stop-Tree; Set-Phase 'parado' } })
-$ui.BtnCron.Add_Click({ Invoke-Cron })
+$ui.BtnCron.Add_Click({ Request-Cron $L.tareas 'admin' })
+$ui.BtnWeb.Add_Click({ if (Test-Bun) { Show-Result $L.t_web $L.webc; Start-Web } else { Show-Result $L.t_web $L.nobun } })
+$ui.BtnAi.Add_Click({ Request-Cron $L.t_ia 'admin' '&debug=1&force=1' })
+$ui.BtnReminders.Add_Click({ Request-Cron $L.t_avisos 'reminders' '&debug=1' })
+$ui.BtnNews.Add_Click({ Request-Cron $L.t_news 'news' '&debug=1&force=1' })
+$ui.BtnFeeds.Add_Click({ Request-Cron $L.t_feeds 'news-check' })
+$ui.BtnClean.Add_Click({ Request-Cron $L.t_limpieza 'housekeeping' })
+$ui.BtnMail.Add_Click({
+    $to = $ui.MailTo.Text.Trim()
+    if ($to -notmatch '^[^@\s]+@[^@\s]+$') { Show-Result $L.t_correo $L.malcorreo; return }
+    Request-Cron $L.t_correo 'test-mail' "&to=$([Uri]::EscapeDataString($to))"
+})
+$ui.BtnDiag.Add_Click({ Show-Diagnostics })
+$ui.BtnConfig.Add_Click({ Show-Result $L.t_config (@(Get-ConfigReport (Read-DotEnv $EnvFile) $L) -join "`r`n") })
+$ui.BtnUrl.Add_Click({
+    [Windows.Clipboard]::SetText((Get-CronUrl 'admin' '&debug=1'))
+    Show-Result $L.t_url $L.urlok
+})
+$ui.BtnSecret.Add_Click({
+    if (-not (Test-Path -LiteralPath $EnvFile)) { Show-Result $L.t_secreto $L.noenv; return }
+    Add-CronSecret $EnvFile
+    Start-All
+    Show-Result $L.t_secreto $L.secretook
+})
+$ui.BtnBack.Add_Click({ Show-Log })
+$ui.BtnCopy.Add_Click({ if ($ui.Log.Text) { [Windows.Clipboard]::SetText($ui.Log.Text); $ui.BtnCopy.Content = $L.copiado } })
 $ui.BtnEnv.Add_Click({ Start-Process notepad.exe -ArgumentList "`"$(Join-Path $Backend '.env')`"" })
 $ui.BtnLogs.Add_Click({ Start-Process explorer.exe -ArgumentList "`"$Data`"" })
 $ui.BtnQuit.Add_Click({ Stop-App })

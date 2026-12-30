@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Genera docs/archivos-capacidades.md a partir de app/js/files/filetypes.js (fuente de verdad). Uso: bun scripts/gen-capabilities.ts
+// Genera docs/archivos-capacidades.md a partir de src/app/js/files/filetypes.ts (fuente de verdad; antes, bun run build). Uso: bun scripts/gen-capabilities.ts
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,7 +19,7 @@ const CAT_ES = { audio: 'Audio', code: 'Código', archive: 'Comprimidos', data: 
 const rows = F.all();
 let md = `# Matriz de capacidades por tipo de archivo
 
-> **Generado** con \`bun scripts/gen-capabilities.ts\` a partir de \`app/js/files/filetypes.js\` (fuente de verdad). No editar a mano.
+> **Generado** con \`bun scripts/gen-capabilities.ts\` a partir de \`src/app/js/files/filetypes.ts\` (fuente de verdad). No editar a mano.
 > Las columnas de vista previa, intérprete, conversión y compresión son **decisiones de diseño** para los Bloques 4 y 5: hoy solo el icono y la
 > categoría están implementados en la interfaz.
 

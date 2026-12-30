@@ -7,7 +7,7 @@
 | [`ARQUITECTURA.md`](ARQUITECTURA.md) | Cómo encajan la interfaz y el servidor |
 | [`CAMBIOS.md`](CAMBIOS.md) | Registro de trabajo por bloques (bugs, destacados, iconos…), con lo verificado y lo no verificado |
 | [`migration/`](migration/) | Migración de PHP a Rust + PostgreSQL: plan y estado (`00`), arquitectura, endpoints, esquema, Drive, ZIP y conversión, IAs, correo y cron |
-| [`archivos-capacidades.md`](archivos-capacidades.md) | Matriz de capacidades por tipo de archivo (generada con `node scripts/gen-capabilities.js`; no editar a mano) |
+| [`archivos-capacidades.md`](archivos-capacidades.md) | Matriz de capacidades por tipo de archivo (generada con `bun scripts/gen-capabilities.ts`; no editar a mano) |
 | [`voz-esfera.md`](voz-esfera.md) | Modo voz a pantalla completa (esfera animada) |
 | [`visor.md`](visor.md) | Visor de archivos e intérprete (Bloque 4): visores, analizadores, librerías vendorizadas (`app/vendor`), estado y pendientes |
 | [`mapa-php-legacy.md`](mapa-php-legacy.md) | Mapa archivo por archivo de la versión PHP (solo referencia histórica) |

@@ -1,6 +1,6 @@
 # Matriz de capacidades por tipo de archivo
 
-> **Generado** con `node scripts/gen-capabilities.js` a partir de `app/js/files/filetypes.js` (fuente de verdad). No editar a mano.
+> **Generado** con `bun scripts/gen-capabilities.ts` a partir de `src/app/js/files/filetypes.ts` (fuente de verdad). No editar a mano.
 > Las columnas de vista previa, intérprete, conversión y compresión son **decisiones de diseño** para los Bloques 4 y 5: hoy solo el icono y la
 > categoría están implementados en la interfaz.
 

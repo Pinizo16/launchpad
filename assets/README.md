@@ -8,4 +8,4 @@
 | `media/posters/` | Pósters de los vídeos |
 | `media/shots/` | Capturas de la aplicación |
 | `site/{css,js,fonts}/` | Salida compilada de `landing/` (no editar a mano) |
-| `theme-init.js` | Aplica el tema antes del primer pintado |
+| `theme-init.js` | Aplica el tema antes del primer pintado (generado desde `src/assets/theme-init.ts`) |

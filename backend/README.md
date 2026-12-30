@@ -14,7 +14,7 @@ cargo test
 | `migrations/` | Esquema de la base de datos ([detalle](migrations/README.md)) |
 | `Cargo.toml, Cargo.lock` | Dependencias |
 | `.env.example` | Plantilla de configuración |
-| `iniciar_launchpad.bat` | Arranque en Windows y apertura en Opera GX |
+| `iniciar_launchpad.bat` | Arranque en Windows y apertura en Opera GX. El panel compila la web (Bun 1.4.4+) y Rust, recompila al guardar en `src/` y lanza las tareas del cron (IA, correos, noticias, limpieza) con `LP_CRON_SECRET` |
 
 ## Variables de entorno
 

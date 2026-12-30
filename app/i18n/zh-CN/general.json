@@ -1267,5 +1267,6 @@
  "files.hide": "隐藏",
  "files.show": "展示",
  "home.quickChat": "简短的交流",
- "files.manage": "管理"
+ "files.manage": "管理",
+ "ai.emptyNote": "人工智能系统返回了空回复{0}。"
 }

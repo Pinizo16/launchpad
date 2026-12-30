@@ -25,7 +25,7 @@ Cómo encajan las piezas de la versión actual. El inventario archivo por archiv
 
 ## Decisiones que conviene conocer
 
-- **Sin compilación en la interfaz.** Los módulos se cargan bajo demanda (`ext.js`).
+- **TypeScript sin empaquetar.** El código está en `src/` y Bun genera cada `.js` en la misma ruta dentro de `app/` (las tablas nombran esos `.js`). Los módulos se cargan bajo demanda (`ext.js`).
 - **Mismo contrato que PHP.** Rutas, códigos de error y reglas CSRF se conservaron para no reescribir la interfaz. Lo no migrado responde 501 `not_migrated`.
 - **Saneado en el servidor.** Todo lo que escribe el cliente pasa por `clean.rs`.
 - **Datos.** PostgreSQL empieza vacío: no se importan los JSON de la versión PHP.

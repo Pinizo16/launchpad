@@ -1264,5 +1264,6 @@
  "files.hide": "隠す",
  "files.show": "表示する",
  "home.quickChat": "短い会話",
- "files.manage": "管理"
+ "files.manage": "管理",
+ "ai.cuCodeHelp": "リクエストは、Guzzle (PHP) の形式で記述してください。これは単に読み取り専用であり、実行されることはありません。各メッセージで変更されるものを、プレースホルダーで置き換えてください：{{request-type}} (GET/POST)、{{web}}、{{entry-type}}、{{token}} (APIキー)、{{prompt}} (指示 + 会話)、{{last}} (最後のメッセージ)、{{system}}、{{messages}} (役割/コンテンツリスト)、{{model}}、{{temperature}}、{{max_tokens}}。サポートされているキー：headers、json、form_params、query、body。コードにAPIキーを貼り付けないでください。{{token}}を使用してください。"
 }

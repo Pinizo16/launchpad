@@ -2011,6 +2011,7 @@ pub async fn cron_ai_recommendations(
             details.push(json!({
                 "user": sub,
                 "items": r.items.len(),
+                "suggestions": r.items.iter().map(|i| json!({ "kind": i["kind"], "title": i["title"], "detail": i["detail"] })).collect::<Vec<_>>(),
                 "proposed_by_ai": dbg.and_then(|d| d.get("proposed")),
                 "accepted_after_validation": dbg.and_then(|d| d.get("accepted")),
                 "fallback_used": dbg.and_then(|d| d.get("fallback_used")),
