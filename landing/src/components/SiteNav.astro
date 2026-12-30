@@ -66,7 +66,7 @@ const isExplore = currentPath === '/explorar/';
         <span>Cambiar tema</span>
       </button>
           <label>Idioma de la app<select id="langPref"><option value="">Automático</option><option value="es">Español</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ko">한국어</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="da">Dansk</option><option value="ja">日本語</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="bs">Bosanski</option><option value="ar">العربية</option><option value="no">Norsk</option><option value="pt-BR">Português (Brasil)</option><option value="th">ไทย</option><option value="tr">Türkçe</option><option value="uk">Українська</option><option value="bn">বাংলা</option><option value="el">Ελληνικά</option><option value="vi">Tiếng Việt</option></select></label>
-          <small>Esta web aún está en español; la documentación, en español e inglés.</small>
+          <script is:inline src="/assets/site/web-i18n.js" defer></script>
         </div>
       </details>
 
@@ -435,6 +435,23 @@ const isExplore = currentPath === '/explorar/';
   :global(html[data-theme='light']) .prefs-menu { background: #fff; color: #171a21; }
   .prefs-menu .prefs-theme { width: 100%; display: flex; gap: 0.5rem; justify-content: center; }
   .prefs-menu label { display: grid; gap: 0.35rem; font-size: 0.85rem; }
-  .prefs-menu select { padding: 0.45rem; border-radius: 0.5rem; background: inherit; color: inherit; }
-  .prefs-menu small { opacity: 0.7; }
+  .prefs-menu select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 0.55rem 2.25rem 0.55rem 0.75rem;
+    border: 1px solid rgba(128,128,128,0.35);
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(45deg, transparent 50%, currentColor 50%) right 1rem center / 5px 5px no-repeat,
+      linear-gradient(135deg, currentColor 50%, transparent 50%) right calc(1rem - 5px) center / 5px 5px no-repeat,
+      transparent;
+    color: inherit;
+    cursor: pointer;
+    color-scheme: dark;
+  }
+  .prefs-menu select:hover, .prefs-menu select:focus-visible { border-color: #6366f1; }
+  .prefs-menu option { background: #171a21; color: #e8eaf0; }
+  :global(html[data-theme='light']) .prefs-menu select { color-scheme: light; }
+  :global(html[data-theme='light']) .prefs-menu option { background: #fff; color: #171a21; }
 </style>

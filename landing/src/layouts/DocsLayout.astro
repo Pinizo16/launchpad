@@ -22,7 +22,6 @@ const links = [
   <SiteNav currentPath="/docs/" />
   <main id="main" class="container docs-grid" data-title-es={titleEs} data-title-en={titleEn}>
     <aside class="docs-side">
-      {bilingual && <button type="button" class="btn btn-secondary button-sm" id="langToggle">ES / EN</button>}
       <nav aria-label="Documentación">
         {links.map((l) => (
           <a class="body-5" href={l.href} aria-current={l.id === slug ? 'page' : undefined}>
@@ -41,7 +40,6 @@ const links = [
   const main = document.getElementById('main')!;
   const stored = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
   const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
-  const toggle = document.getElementById('langToggle');
 
   function setLang(lang: string) {
     root.lang = lang;
@@ -50,12 +48,7 @@ const links = [
   }
   // Las páginas legales solo existen en español
   const pref = stored('launchpad_lang') || (navigator.language.startsWith('en') ? 'en' : 'es');
-  setLang(toggle && pref === 'en' ? 'en' : 'es');
-  toggle?.addEventListener('click', () => {
-    const next = root.dataset.lang === 'es' ? 'en' : 'es';
-    setLang(next);
-    save('launchpad_lang', next);
-  });
+  setLang(main.querySelector('[data-i18n-en]') && pref === 'en' ? 'en' : 'es');
   // El tema elegido aquí se comparte con la app
   document.addEventListener('click', (e) => {
     if ((e.target as Element).closest('#themeToggle')) save('launchpad_theme', root.dataset.theme!);
