@@ -1266,5 +1266,7 @@
  "files.hide": "লুকানো",
  "files.show": "দেখান",
  "home.quickChat": "দ্রুত কথোপকথন",
- "files.manage": "ব্যবস্থাপনা"
+ "files.manage": "ব্যবস্থাপনা",
+ "files.upFinishedErr": "{0} আপলোড করা হয়েছে, এবং {1} এর মধ্যে {2} আপলোড করা যায়নি।",
+ "conv.batch.nOk": "{0} সম্পন্ন"
 }

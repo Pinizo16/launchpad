@@ -113,5 +113,6 @@
  "files.owner": "소유주",
  "files.share": "공유",
  "files.hide": "숨기다",
- "files.show": "방송"
+ "files.show": "방송",
+ "fx.search.noSizeSkipped": "{0}개의 항목 중 크기가 지정되지 않은 항목(예: 구글 문서)은 크기를 기준으로 필터링할 때 제외됩니다."
 }

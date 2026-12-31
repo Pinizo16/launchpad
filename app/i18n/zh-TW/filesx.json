@@ -113,5 +113,6 @@
  "files.owner": "所有者",
  "files.share": "分享",
  "files.hide": "隐藏",
- "files.show": "展示"
+ "files.show": "展示",
+ "fx.search.noSizeSkipped": "当按尺寸筛选时，不包含尺寸信息（例如 Google Docs）的 {0} 个项目。"
 }

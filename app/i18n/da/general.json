@@ -1263,5 +1263,6 @@
  "files.hide": "Skjul",
  "files.show": "Vis",
  "home.quickChat": "Kort samtale",
- "files.manage": "Administrér"
+ "files.manage": "Administrér",
+ "ai.fileTooBig": "\"{{0}}\" er for stort."
 }
