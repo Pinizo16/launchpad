@@ -1262,5 +1262,6 @@
  "files.hide": "Gizle",
  "files.show": "Göster",
  "home.quickChat": "Hızlı bir sohbet",
- "files.manage": "Yönet"
+ "files.manage": "Yönet",
+ "link.urlPlaceholder": "example.com"
 }

@@ -1266,5 +1266,6 @@
  "files.hide": "Ẩn",
  "files.show": "Hiển thị",
  "home.quickChat": "Cuộc trò chuyện nhanh chóng",
- "files.manage": "Quản lý"
+ "files.manage": "Quản lý",
+ "link.urlPlaceholder": "ví dụ.com"
 }

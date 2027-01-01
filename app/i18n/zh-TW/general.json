@@ -1266,5 +1266,6 @@
  "files.hide": "隐藏",
  "files.show": "展示",
  "home.quickChat": "简短的交流",
- "files.manage": "管理"
+ "files.manage": "管理",
+ "link.urlPlaceholder": "example.com"
 }

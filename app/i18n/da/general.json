@@ -1264,5 +1264,6 @@
  "files.show": "Vis",
  "home.quickChat": "Kort samtale",
  "files.manage": "Administrér",
- "ai.fileTooBig": "\"{{0}}\" er for stort."
+ "ai.fileTooBig": "\"{{0}}\" er for stort.",
+ "link.urlPlaceholder": "example.com"
 }

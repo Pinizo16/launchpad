@@ -1262,5 +1262,6 @@
  "files.hide": "숨기다",
  "files.show": "방송",
  "home.quickChat": "간단한 대화",
- "files.manage": "관리"
+ "files.manage": "관리",
+ "link.urlPlaceholder": "example.com"
 }

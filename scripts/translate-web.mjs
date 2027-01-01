@@ -21,7 +21,7 @@ function extract(html) {
   const stack = [];
   const add = (raw) => {
     const t = clean(raw), inEn = stack.some((e) => e.en);
-    if (!/\p{L}{2}/u.test(t) || stack.some((e) => e.es && bilingual)) return;
+    if (!/\p{L}{2}/u.test(t) || stack.some((e) => e.no) || stack.some((e) => e.es && bilingual)) return;
     texts.set(t, inEn ? 'English' : 'Spanish');
   };
   const body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|svg|pre|code)\b[\s\S]*?<\/\1>/gi, '');
@@ -31,14 +31,14 @@ function extract(html) {
     if (!name) continue;
     if (tok[1] === '/') { const i = stack.map((e) => e.name).lastIndexOf(name); if (i >= 0) stack.length = i; continue; }
     for (const m of tok.matchAll(/\s(?:title|aria-label|placeholder|alt)="([^"]*)"/g)) add(m[1]);
-    if (!VOID.has(name) && !tok.endsWith('/>')) stack.push({ name, en: /\sdata-i18n-en\b/.test(tok), es: /\sdata-i18n-es\b/.test(tok) });
+    if (!VOID.has(name) && !tok.endsWith('/>')) stack.push({ name, en: /\sdata-i18n-en\b/.test(tok), es: /\sdata-i18n-es\b/.test(tok), no: /\stranslate="no"/.test(tok) });
   }
 }
 
 if (!existsSync(join(root, 'dist'))) { console.error('Falta landing/dist: compila antes la landing.'); process.exit(1); }
 for (const f of readdirSync(join(root, 'dist'), { recursive: true })) if (f.endsWith('.html')) extract(readFileSync(join(root, 'dist', f), 'utf8'));
 mkdirSync(OUT, { recursive: true });
-let pending = 0;
+let pending = 0, failed = 0, streak = 0;
 for (const lang of only ? [only] : Object.keys(NAMES)) {
   const file = join(OUT, lang + '.json');
   const dict = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
@@ -48,10 +48,25 @@ for (const lang of only ? [only] : Object.keys(NAMES)) {
   let n = 0;
   for (const [text, from] of jobs) {
     const content = `You are a professional ${from} to ${NAMES[lang]} translator. Produce only the ${NAMES[lang]} translation, without explanations. Keep product names unchanged. Please translate the following ${from} text into ${NAMES[lang]}:\n\n\n${text}`;
-    const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', signal: AbortSignal.timeout(300000), body: JSON.stringify({ model: MODEL, stream: false, options: { temperature: 0.2 }, messages: [{ role: 'user', content }] }) });
-    if (!r.ok) throw new Error(`Ollama HTTP ${r.status}`);
-    dict[text] = (await r.json()).message.content.trim();
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', signal: AbortSignal.timeout(300000), body: JSON.stringify({ model: MODEL, stream: false, options: { temperature: 0.2, num_ctx: 2048 }, messages: [{ role: 'user', content }] }) });
+        if (!r.ok) throw new Error(`Ollama HTTP ${r.status}: ${(await r.text()).slice(0, 300)}`);
+        dict[text] = (await r.json()).message.content.trim();
+        streak = 0;
+        break;
+      } catch (e) {
+        console.error(`${lang} intento ${attempt}/3: ${e.message}`);
+        if (attempt < 3) await new Promise((ok) => setTimeout(ok, 10000));
+        else { failed++; streak++; }
+      }
+    }
+    if (streak >= 5) {
+      writeFileSync(file, JSON.stringify(dict, null, 1) + '\n');
+      console.error('Demasiados fallos seguidos. Reinicia Ollama y vuelve a lanzar el script: seguirá donde quedó.');
+      process.exit(1);
+    }
     if (++n % 25 === 0 || n === jobs.length) { writeFileSync(file, JSON.stringify(dict, null, 1) + '\n'); console.log(lang, `${n}/${jobs.length}`); }
   }
 }
-console.log(DRY ? `Faltan ${pending} textos (${texts.size} distintos en la web)` : 'Terminado');
+console.log(DRY ? `Faltan ${pending} textos (${texts.size} distintos en la web)` : `Terminado. Sin traducir: ${failed}`);

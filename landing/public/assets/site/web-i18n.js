@@ -9,6 +9,7 @@
     if (!d) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = walker.nextNode());) {
+      if (n.parentElement.closest('[translate="no"]')) continue;
       const t = d[key(n.nodeValue)];
       if (t) n.nodeValue = n.nodeValue.match(/^\s*/)[0] + t + n.nodeValue.match(/\s*$/)[0];
     }

@@ -1267,5 +1267,6 @@
  "files.hide": "Sakriti",
  "files.show": "Prikaži",
  "home.quickChat": "Brzi razgovor",
- "files.manage": "Upravljati"
+ "files.manage": "Upravljati",
+ "link.urlPlaceholder": "example.com"
 }

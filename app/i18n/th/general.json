@@ -1267,5 +1267,6 @@
  "files.hide": "ซ่อน",
  "files.show": "แสดง",
  "home.quickChat": "การสนทนาสั้นๆ",
- "files.manage": "จัดการ"
+ "files.manage": "จัดการ",
+ "link.urlPlaceholder": "example.com"
 }

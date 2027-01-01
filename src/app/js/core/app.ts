@@ -2096,7 +2096,7 @@
       <label>${t('common.name')}</label>
       <input type="text" id="mName" placeholder="${t('links.namePh')}" autofocus>
       <label>URL</label>
-      <input type="text" id="mUrl" placeholder="ejemplo.com">
+      <input type="text" id="mUrl" placeholder="${t('link.urlPlaceholder')}">
       <label>${t('links.iconDevice')}</label>
       <div class="icon-upload-row">
         <input type="text" id="mImg" placeholder="${t('links.imgPh')}">

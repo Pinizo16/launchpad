@@ -1266,5 +1266,6 @@
  "files.hide": "Skjule",
  "files.show": "Vis",
  "home.quickChat": "Kort prat",
- "files.manage": "Administrer"
+ "files.manage": "Administrer",
+ "link.urlPlaceholder": "example.com"
 }

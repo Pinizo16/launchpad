@@ -1264,5 +1264,6 @@
  "files.hide": "إخفاء",
  "files.show": "اعرض",
  "home.quickChat": "محادثة سريعة",
- "files.manage": "إدارة"
+ "files.manage": "إدارة",
+ "link.urlPlaceholder": "example.com"
 }

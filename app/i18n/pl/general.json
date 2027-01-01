@@ -1265,5 +1265,6 @@
  "files.hide": "Ukryj",
  "files.show": "Pokaz",
  "home.quickChat": "Szybka rozmowa",
- "files.manage": "Zarządzać"
+ "files.manage": "Zarządzać",
+ "link.urlPlaceholder": "example.com"
 }

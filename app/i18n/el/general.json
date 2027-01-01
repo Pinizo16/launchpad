@@ -1265,5 +1265,6 @@
  "files.hide": "Κρύψτε",
  "files.show": "Εμφάνιση",
  "home.quickChat": "Γρήγορη συζήτηση",
- "files.manage": "Διαχείριση"
+ "files.manage": "Διαχείριση",
+ "link.urlPlaceholder": "example.com"
 }
